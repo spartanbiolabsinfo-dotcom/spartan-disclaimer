@@ -141,7 +141,7 @@
   /* ===== Ops additions ===== */
   [hidden]{display:none !important}
   .lockbtn{padding:9px 14px}
-  .opstabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:5px;margin-bottom:16px;position:sticky;top:env(safe-area-inset-top,0px);z-index:20}
+  .opstabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:5px;margin-bottom:16px;position:sticky;top:env(safe-area-inset-top,0px);z-index:20}
   .opstabs button{border:none;background:transparent;color:var(--muted);padding:11px 6px;border-radius:8px;font:600 14px var(--body);display:flex;align-items:center;justify-content:center;gap:6px}
   .opstabs button[aria-selected="true"]{background:var(--gold);color:#16130c}
   .badge{background:var(--bad);color:#fff;border-radius:999px;font:700 11px/1 var(--body);padding:3px 7px}
@@ -274,6 +274,32 @@
   .sup-hist b{color:var(--text);font-weight:600}
   .sup-notes{font-size:13px;color:#d9d2c3}
 
+  /* ---- Quick sale ---- */
+  .qs{margin-bottom:14px}
+  .qs-lines{display:grid;gap:10px}
+  .qs-line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--panel-2)}
+  .qs-line select{grid-column:1/-1}
+  .qs-q{display:flex;align-items:center;gap:6px}
+  .qs-q button{width:44px;height:44px;padding:0;font-size:20px;flex:none}
+  .qs-q input{width:56px;text-align:center;font:600 17px var(--mono);padding:9px 4px}
+  .qs-p{display:flex;align-items:center;gap:6px;justify-self:end}
+  .qs-p span{font-size:13px;color:var(--muted);white-space:nowrap}
+  .qs-p input{width:96px;text-align:right;font:600 17px var(--mono);padding:9px 10px}
+  .qs-meta{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--muted)}
+  .qs-meta .bad{color:var(--bad);font-weight:600} .qs-meta .low{color:var(--due);font-weight:600}
+  .qs-meta button{background:none;border:none;padding:0;color:var(--bad);font:600 12.5px var(--body);text-decoration:underline}
+  .qs-add{justify-self:start;border-style:dashed}
+  .qs .chips{margin:0;padding:0;flex-wrap:wrap}
+  .qs .chip{padding:9px 14px;font-size:14px}
+  .qs-tot{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:12px}
+  .qs-tot span{color:var(--muted);font-size:14px} .qs-tot b{font:700 26px var(--mono);color:var(--gold-hi)}
+  .qs-go{width:100%;padding:16px;font-size:16px}
+  .qs-go.warn{background:var(--due);border-color:var(--due)}
+  .qs-h{margin:18px 0 10px;font:600 13px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--gold-hi)}
+  .ord.qsale{border-left-color:var(--brand)}
+  .qs-more{width:100%;margin-top:10px}
+  @media (min-width:900px){ #tab-quick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 22px;align-items:start} #tab-quick[hidden]{display:none} #qsStats{grid-column:1/-1} #tab-quick .qs-h{margin-top:0} #qsForm{grid-row:2/4} }
+
   /* ===== Light workspace theme (white cards, navy actions, gold kept for the brand) ===== */
   input,select,textarea,.discs,.ord-confirm,.confirm{background:#fff}
   input:focus,select:focus,textarea:focus{outline:2px solid rgba(31,58,95,.25);border-color:var(--gold)}
@@ -336,6 +362,7 @@
   <div class="installbar" id="installBar" hidden><img src="../icons/ops-192.png" alt=""><span id="installTxt">Install <b>Spartan Ops</b> on your phone: opens full screen and stays signed in.</span><button type="button" id="installBtn">Install</button><button type="button" class="x" id="installX" aria-label="Not now">✕</button></div>
   <nav class="opstabs" role="tablist" aria-label="Sections">
     <button type="button" role="tab" data-tab="invoice" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3h8l4 4v14h-12z"/><path d="M14.5 3v4h4M9 12h6M9 15.5h6"/></svg>Invoice</button>
+    <button type="button" role="tab" data-tab="quick" aria-selected="false" class="admin-only"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2.5 4.5 13.5H11l-1 8 8.5-11H12z"/></svg>Quick sale</button>
     <button type="button" role="tab" data-tab="orders" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/></svg>Orders <span class="badge" id="ordCount" hidden></span></button>
     <button type="button" role="tab" data-tab="stock" aria-selected="false" class="admin-only"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="13" width="7" height="7" rx="1.2"/><rect x="13" y="13" width="7" height="7" rx="1.2"/><rect x="8.5" y="4" width="7" height="7" rx="1.2"/></svg>Inventory</button>
     <button type="button" role="tab" data-tab="supply" aria-selected="false" class="admin-only"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 6.5h11v9h-11z"/><path d="M13.5 9.5h4l3.5 3.5v2.5h-7.5"/><circle cx="6.5" cy="17" r="1.8"/><circle cx="17" cy="17" r="1.8"/></svg>Supply</button>
@@ -433,6 +460,26 @@
       <div class="paper" id="paper"></div>
     </aside>
   </div>
+  </section>
+
+  <section class="tabp" id="tab-quick" hidden>
+    <div class="stats" id="qsStats"></div>
+    <form class="step qs" id="qsForm" autocomplete="off">
+      <h2>Quick sale</h2>
+      <div class="qs-lines" id="qsLines"></div>
+      <button type="button" class="ghost qs-add" id="qsAdd">+ Another product</button>
+      <div class="chips" id="qsPay" role="group" aria-label="Paid with"></div>
+      <div class="row2">
+        <label>Who (optional)<input id="qsName" placeholder="First name or nickname" maxlength="60"></label>
+        <label>Date<input id="qsDate" type="date"></label>
+      </div>
+      <label>Note (optional)<input id="qsNote" placeholder="e.g. owes $20 till Friday" maxlength="200"></label>
+      <div class="qs-tot"><span id="qsCount">1 item</span><b id="qsTotal">$0</b></div>
+      <button type="submit" class="primary qs-go" id="qsGo">Record sale</button>
+      <p class="hint">Comes out of stock right away and counts toward your sales. No receipt, no customer contact details.</p>
+    </form>
+    <h3 class="qs-h">Recent quick sales</h3>
+    <div class="ordlist" id="qsList"></div>
   </section>
 
   <section class="tabp" id="tab-orders" hidden>
@@ -560,6 +607,7 @@ window.setOpsCatalog = list => {
   const tab = (document.querySelector('.opstabs [aria-selected="true"]') || {}).dataset;
   if (tab && tab.tab === "stock") renderStock();
   if (tab && tab.tab === "orders") renderOrders();
+  if (tab && tab.tab === "quick" && !(a && a.closest && a.closest("#tab-quick"))) renderQuick();
 };
 const label = p => `${p.name} ${p.spec}`;
 const norm = s => String(s).toLowerCase().replace(/[^a-z0-9+]/g, "");
@@ -997,6 +1045,7 @@ function showTab(name){
   try { history.replaceState(history.state, "", name === "invoice" ? location.pathname : "#" + name); } catch (e) {}
   try { localStorage.setItem("sp_last", "ops:" + name); } catch (e) {}
   if (name === "orders") renderOrders();
+  if (name === "quick") renderQuick();
   if (name === "stock") renderStock();
   if (name === "supply") renderSupply();
   window.scrollTo(0, 0);
@@ -1195,7 +1244,9 @@ function renderOrderCount(){
 }
 function orderTotals(o){ return money2(o.total || 0); }
 function vialCount(o){ return (o.items || []).reduce((s, it) => s + it.qty, 0); }
+const shipOrders = () => orders.filter(o => o.source !== "quick");   // quick sales live on their own tab
 function renderOrders(){
+  const orders = shipOrders();
   const counts = Object.fromEntries(STATUSES.map(s => [s.id, orders.filter(o => o.status === s.id).length]));
   const filters = [["open", "Open", orders.filter(o => OPEN.includes(o.status)).length], ["all", "All", orders.length], ...STATUSES.map(s => [s.id, s.label, counts[s.id]])];
   $("ordFilters").innerHTML = filters.map(([id, lab, n]) => `<button type="button" class="chip" aria-pressed="${ordFilter === id}" data-f="${id}">${lab} <span>${n}</span></button>`).join("");
@@ -1304,7 +1355,7 @@ function closeLabel(){ hideLabel(); if (history.state && history.state.label) hi
 // phone back button: close the label first, otherwise go back to the tab in the address
 addEventListener("popstate", () => {
   if (!$("labelDlg").hidden) { hideLabel(); return; }
-  const t = location.hash.slice(1); showTab(["orders", "stock", "supply"].includes(t) ? t : "invoice");
+  const t = location.hash.slice(1); showTab(["orders", "quick", "stock", "supply"].includes(t) ? t : "invoice");
 });
 $("lblClose").onclick = closeLabel;
 $("labelDlg").addEventListener("click", e => { if (e.target === $("labelDlg")) closeLabel(); });
@@ -1359,6 +1410,125 @@ $("recvBtn").onclick = () => {
   inv[pid].onHand += n; saveInv(); renderStock(); $("recvQty").value = ""; toast(`Added ${n} × ${label(byId[pid])}`);
 };
 $("recvPid").innerHTML = CATALOG.map(p => `<option value="${p.id}">${esc(label(p))}</option>`).join("");
+
+// ----- Quick sale: a vial here and there at a custom price. No receipt, no contact details.
+// Saved as an order (source "quick", already paid and handed over) so it syncs, takes stock out, and counts as money in.
+const QS_PAYS = ["Cash", "Zelle", "Venmo", "Cash App", "Crypto", "Other"];
+let qsLines = [], qsPay = "Cash", qsShowAll = false, qsArmed = false;
+const qsProducts = () => CATALOG.filter(p => !p.hidden || qsLines.some(l => l.pid === p.id));
+function qsNewLine(){ const p = CATALOG.find(x => !x.hidden) || CATALOG[0]; return { pid: p.id, qty: 1, price: p.price }; }
+function qsReset(){ qsLines = [qsNewLine()]; $("qsName").value = ""; $("qsNote").value = ""; $("qsDate").value = today(); qsArmed = false; }
+// products this sale needs more of than are on hand
+function qsShort(){
+  const need = {}; qsLines.forEach(l => need[l.pid] = (need[l.pid] || 0) + l.qty);
+  return Object.entries(need).filter(([pid, n]) => n > ((inv[pid] || {}).onHand || 0));
+}
+const qsTotal = () => Math.round(qsLines.reduce((s, l) => s + l.qty * (+l.price || 0), 0) * 100) / 100;
+function qsSummary(){
+  const n = qsLines.reduce((s, l) => s + l.qty, 0), t = qsTotal();
+  $("qsCount").textContent = `${n} item${n === 1 ? "" : "s"}`; $("qsTotal").textContent = money(t);
+  if (!qsShort().length) qsArmed = false;
+  $("qsGo").classList.toggle("warn", qsArmed);
+  $("qsGo").textContent = qsArmed ? "Not enough in stock · tap again to record anyway" : `Record sale · ${money(t)}`;
+}
+function qsDrawLines(){
+  const opts = qsProducts();
+  $("qsLines").innerHTML = qsLines.map((l, i) => {
+    const p = byId[l.pid] || {}, r = inv[l.pid] || {}, on = r.onHand || 0;
+    const used = qsLines.filter(x => x.pid === l.pid).reduce((s, x) => s + x.qty, 0);
+    const stock = on <= 0 ? `<span class="bad">Out of stock</span>` : used > on ? `<span class="bad">Only ${on} in stock</span>`
+      : `<span class="${on - used <= (r.lowAt || 0) ? "low" : ""}">${on} in stock</span>`;
+    return `<div class="qs-line" data-i="${i}">
+      <select data-f="pid" aria-label="Product">${opts.map(o => `<option value="${o.id}"${o.id === l.pid ? " selected" : ""}>${esc(label(o))}</option>`).join("")}</select>
+      <div class="qs-q"><button type="button" data-d="-1" aria-label="One less">−</button><input type="number" inputmode="numeric" min="1" value="${l.qty}" data-f="qty" aria-label="How many"><button type="button" data-d="1" aria-label="One more">+</button></div>
+      <label class="qs-p"><span>$ each</span><input type="number" inputmode="decimal" min="0" step="0.01" value="${l.price}" data-f="price" aria-label="Price each"></label>
+      <div class="qs-meta">${stock}<span>${p.price != null ? `List ${money(p.price)}` : ""}${qsLines.length > 1 ? ` · <button type="button" data-rm="1">Remove</button>` : ""}</span></div>
+    </div>`;
+  }).join("");
+  qsSummary();
+}
+const qsSales = () => orders.filter(o => o.source === "quick")
+  .sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(b.created).localeCompare(String(a.created)));
+function renderQuick(){
+  if (!qsLines.length) qsReset();
+  qsLines.forEach(l => { if (!byId[l.pid]) l.pid = (CATALOG[0] || {}).id; });
+  $("qsPay").innerHTML = QS_PAYS.map(p => `<button type="button" class="chip" aria-pressed="${p === qsPay}" data-pay="${p}">${p}</button>`).join("");
+  qsDrawLines();
+  const sales = qsSales(), t = today(), m = t.slice(0, 7);
+  const sum = list => list.reduce((s, o) => s + (+o.total || 0), 0);
+  const day = sales.filter(o => o.date === t), mon = sales.filter(o => String(o.date).startsWith(m));
+  $("qsStats").innerHTML = `<div><b>${money(sum(day))}</b><span>Today</span></div><div><b>${money(sum(mon))}</b><span>This month</span></div><div><b>${mon.reduce((s, o) => s + vialCount(o), 0)}</b><span>Items this month</span></div>`;
+  if (!sales.length) { $("qsList").innerHTML = `<div class="empty"><b>No quick sales yet</b>Record one and it shows up here.</div>`; return; }
+  const show = qsShowAll ? sales : sales.slice(0, 15);
+  $("qsList").innerHTML = show.map(o => {
+    const lines = (o.items || []).map(it => { const p = byId[it.pid]; return `${it.qty} × ${esc(p ? label(p) : it.pid)} <span class="mono">@ ${money(+it.price || 0)}</span>`; }).join("<br>");
+    const n = vialCount(o);
+    return `<article class="ord qsale" data-id="${esc(o.id)}">
+      <div class="ord-top">
+        <div style="min-width:0"><div class="ord-name">${esc(o.name || "Quick sale")}</div><div class="ord-meta">${esc(niceDate(o.date))} · ${esc(o.pay || "")}</div></div>
+        <div class="ord-right"><b class="mono">${money2(o.total || 0)}</b></div>
+      </div>
+      <div class="ord-lines">${lines}</div>
+      ${o.notes ? `<div class="sup-notes">${esc(o.notes)}</div>` : ""}
+      <div class="ord-acts"><button type="button" data-q="undo" class="danger">Undo sale</button></div>
+      <div class="ord-confirm" hidden><span>Delete this sale and put ${n} item${n === 1 ? "" : "s"} back in stock?</span><button type="button" data-q="keep">Keep</button><button type="button" data-q="yes" class="danger">Undo sale</button></div>
+    </article>`;
+  }).join("") + (sales.length > show.length ? `<button type="button" class="ghost qs-more" data-q="all">Show all ${sales.length}</button>` : "");
+}
+$("qsLines").addEventListener("click", e => {
+  const line = e.target.closest(".qs-line"); if (!line) return;
+  const i = +line.dataset.i, l = qsLines[i], d = e.target.closest("[data-d]");
+  if (d) { l.qty = Math.max(1, l.qty + +d.dataset.d); qsDrawLines(); }
+  else if (e.target.closest("[data-rm]")) { qsLines.splice(i, 1); qsDrawLines(); }
+});
+$("qsLines").addEventListener("change", e => {
+  const el = e.target, line = el.closest(".qs-line"); if (!line || !el.dataset.f) return;
+  const l = qsLines[+line.dataset.i];
+  if (el.dataset.f === "pid") { l.pid = el.value; l.price = (byId[l.pid] || {}).price || 0; qsDrawLines(); }
+  if (el.dataset.f === "qty") { l.qty = Math.max(1, parseInt(el.value, 10) || 1); qsDrawLines(); }
+  if (el.dataset.f === "price") { l.price = Math.max(0, Math.round((+el.value || 0) * 100) / 100); el.value = l.price; qsSummary(); }
+});
+$("qsLines").addEventListener("input", e => {
+  const el = e.target, line = el.closest(".qs-line"); if (!line) return;
+  const l = qsLines[+line.dataset.i];
+  if (el.dataset.f === "price") { l.price = Math.max(0, Math.round((+el.value || 0) * 100) / 100); qsSummary(); }
+  if (el.dataset.f === "qty" && parseInt(el.value, 10) > 0) { l.qty = parseInt(el.value, 10); qsSummary(); }
+});
+$("qsAdd").onclick = () => { qsLines.push(qsNewLine()); qsDrawLines(); const s = $("qsLines").querySelectorAll("select"); s[s.length - 1].focus(); };
+$("qsPay").addEventListener("click", e => {
+  const b = e.target.closest("[data-pay]"); if (!b) return;
+  qsPay = b.dataset.pay; $("qsPay").querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", String(c === b)));
+});
+$("qsForm").onsubmit = e => {
+  e.preventDefault();
+  const lines = qsLines.filter(l => byId[l.pid] && l.qty > 0);
+  if (!lines.length) { toast("Pick a product first"); return; }
+  if (qsShort().length && !qsArmed) { qsArmed = true; qsSummary(); return; }
+  const date = $("qsDate").value || today(), now = new Date().toISOString(), total = qsTotal();
+  const o = {
+    id: `QS-${date.replace(/-/g, "").slice(2)}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`, source: "quick",
+    date, name: $("qsName").value.trim(), notes: $("qsNote").value.trim(), addr: "", pay: qsPay,
+    items: lines.map(l => ({ pid: l.pid, qty: l.qty, price: +l.price || 0 })),
+    shipping: 0, subtotal: total, total, status: "delivered", paidDate: date, tracking: "",
+    created: now, updated: now, deducted: true
+  };
+  o.items.forEach(it => { if (inv[it.pid]) inv[it.pid].onHand = Math.max(0, (inv[it.pid].onHand || 0) - it.qty); });
+  orders.unshift(o); saveInv(); saveOrders();
+  const n = vialCount(o);
+  qsReset(); renderQuick(); toast(`Sale recorded: ${money(total)} · ${n} item${n === 1 ? "" : "s"} out of stock`);
+};
+$("qsList").addEventListener("click", e => {
+  const b = e.target.closest("[data-q]"); if (!b) return;
+  if (b.dataset.q === "all") { qsShowAll = true; renderQuick(); return; }
+  const card = b.closest(".ord"), o = orders.find(x => x.id === card.dataset.id); if (!o) return;
+  if (b.dataset.q === "undo") card.querySelector(".ord-confirm").hidden = false;
+  if (b.dataset.q === "keep") card.querySelector(".ord-confirm").hidden = true;
+  if (b.dataset.q === "yes") {
+    if (o.deducted) (o.items || []).forEach(it => { if (inv[it.pid]) inv[it.pid].onHand = (inv[it.pid].onHand || 0) + it.qty; });
+    orders = orders.filter(x => x !== o); saveInv(); saveOrders(); renderQuick(); toast("Sale undone, stock put back");
+  }
+});
+$("qsDate").value = today();
 
 // ----- Supply: the orders we place (stands alone, touches nothing else) -----
 const SUP_KEY = "sc_supply";
@@ -1492,11 +1662,12 @@ window.OpsSync = (() => {
   let redrawLater = false;
   function redraw(){
     const a = document.activeElement;
-    if (a && a.matches("input,textarea,select") && a.closest("#tab-orders,#tab-stock,#tab-supply")) { redrawLater = true; return; }
+    if (a && a.matches("input,textarea,select") && a.closest("#tab-orders,#tab-quick,#tab-stock,#tab-supply")) { redrawLater = true; return; }
     renderOrderCount();
     const tab = (document.querySelector('.opstabs [aria-selected="true"]') || {}).dataset;
     if (tab && tab.tab === "orders") renderOrders();
     if (tab && tab.tab === "stock") renderStock();
+    if (tab && tab.tab === "quick") renderQuick();
     if (tab && tab.tab === "supply") renderSupply();
   }
   document.addEventListener("focusout", () => setTimeout(() => { if (redrawLater) { redrawLater = false; redraw(); } }, 50));
@@ -1586,7 +1757,7 @@ window.OpsSync = (() => {
     ["setZelle","setCrypto","setCard","setWa"].forEach(k => { $(k).readOnly = rep; });
     $("setLockNote").hidden = !rep;
     const cur = (document.querySelector('.opstabs [aria-selected="true"]') || {}).dataset;
-    if (rep && cur && (cur.tab === "stock" || cur.tab === "supply")) showTab("orders");
+    if (rep && cur && (cur.tab === "stock" || cur.tab === "supply" || cur.tab === "quick")) showTab("orders");
     $("authUser").textContent = name;
     gate.hidden = true; document.body.classList.remove("auth-lock");
     ["orders","supply","inventory"].forEach(k => { if (!migrated(k)) last[k] = null; });
@@ -1625,7 +1796,7 @@ window.OpsSync = (() => {
 
 renderOrderCount();
 // Refresh stays on the tab you were on (#orders, #stock, #supply)
-{ const t = location.hash.slice(1); if (["orders", "stock", "supply"].includes(t)) showTab(t); }
+{ const t = location.hash.slice(1); if (["orders", "quick", "stock", "supply"].includes(t)) showTab(t); }
 </script>
 <script type="module">
 // ===== Spartan Ops cloud: Firebase sign-in + Firestore sync =====
