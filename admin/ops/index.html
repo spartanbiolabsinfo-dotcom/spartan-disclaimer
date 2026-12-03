@@ -279,12 +279,12 @@
   .qs-lines{display:grid;gap:10px}
   .qs-line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--panel-2)}
   .qs-line select{grid-column:1/-1}
-  .qs-q{display:flex;align-items:center;gap:6px}
+  .qs-q{display:flex;align-items:center;gap:4px}
   .qs-q button{width:44px;height:44px;padding:0;font-size:20px;flex:none}
-  .qs-q input{width:56px;text-align:center;font:600 17px var(--mono);padding:9px 4px}
+  .qs-q input{width:48px;text-align:center;font:600 17px var(--mono);padding:9px 4px}
   .qs-p{display:flex;align-items:center;gap:6px;justify-self:end}
   .qs-p span{font-size:13px;color:var(--muted);white-space:nowrap}
-  .qs-p input{width:96px;text-align:right;font:600 17px var(--mono);padding:9px 10px}
+  .qs-p input{width:84px;text-align:right;font:600 17px var(--mono);padding:9px 10px}
   .qs-meta{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--muted)}
   .qs-meta .bad{color:var(--bad);font-weight:600} .qs-meta .low{color:var(--due);font-weight:600}
   .qs-meta button{background:none;border:none;padding:0;color:var(--bad);font:600 12.5px var(--body);text-decoration:underline}
@@ -294,6 +294,8 @@
   .qs-tot{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:12px}
   .qs-tot span{color:var(--muted);font-size:14px} .qs-tot b{font:700 26px var(--mono);color:var(--gold-hi)}
   .qs-go{width:100%;padding:16px;font-size:16px}
+  .qs.editing{border-color:var(--brand);box-shadow:0 0 0 2px rgba(184,145,47,.25)}
+  #qsCancel{width:100%}
   .qs-go.warn{background:var(--due);border-color:var(--due)}
   .qs-h{margin:18px 0 10px;font:600 13px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--gold-hi)}
   .qs-rows{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
@@ -309,7 +311,7 @@
   .qs-det{padding:4px 14px 12px;display:grid;gap:4px;font-size:13.5px;background:var(--panel-2)}
   .qs-sub{color:var(--muted);font-size:12.5px}
   .qs-undo{display:flex;justify-content:flex-end;margin-top:6px}
-  .qs-undo span{display:flex;align-items:center;gap:8px;font-size:13px;flex-wrap:wrap;justify-content:flex-end}
+  .qs-undo > span{display:flex;align-items:center;gap:8px;font-size:13px;flex-wrap:wrap;justify-content:flex-end}
   .qs-undo button{padding:8px 12px;font-size:13px}
   .qs-more{width:100%;margin-top:10px}
   @media (min-width:900px){ #tab-quick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 22px;align-items:start} #tab-quick[hidden]{display:none} #qsStats{grid-column:1/-1} #tab-quick .qs-h{margin-top:0} #qsForm{grid-row:2/4} }
@@ -479,7 +481,7 @@
   <section class="tabp" id="tab-quick" hidden>
     <div class="stats" id="qsStats"></div>
     <form class="step qs" id="qsForm" autocomplete="off">
-      <h2>Quick sale</h2>
+      <h2 id="qsTitle">Quick sale</h2>
       <div class="qs-lines" id="qsLines"></div>
       <button type="button" class="ghost qs-add" id="qsAdd">+ Another product</button>
       <div class="chips" id="qsPay" role="group" aria-label="Paid with"></div>
@@ -490,6 +492,7 @@
       <label>Note (optional)<input id="qsNote" placeholder="e.g. owes $20 till Friday" maxlength="200"></label>
       <div class="qs-tot"><span id="qsCount">1 item</span><b id="qsTotal">$0</b></div>
       <button type="submit" class="primary qs-go" id="qsGo">Record sale</button>
+      <button type="button" class="ghost" id="qsCancel" hidden>Cancel edit</button>
       <p class="hint">Comes out of stock right away and counts toward your sales. No receipt, no customer contact details.</p>
     </form>
     <h3 class="qs-h">Recent quick sales</h3>
@@ -1428,14 +1431,25 @@ $("recvPid").innerHTML = CATALOG.map(p => `<option value="${p.id}">${esc(label(p
 // ----- Quick sale: a vial here and there at a custom price. No receipt, no contact details.
 // Saved as an order (source "quick", already paid and handed over) so it syncs, takes stock out, and counts as money in.
 const QS_PAYS = ["Cash", "Zelle", "Venmo", "Cash App", "Crypto", "Other"];
-let qsLines = [], qsPay = "Cash", qsShowAll = false, qsArmed = false;
+let qsLines = [], qsPay = "Cash", qsShowAll = false, qsArmed = false, qsEditing = null;
+const qsEditSale = () => qsEditing && orders.find(o => o.id === qsEditing && o.source === "quick");
+// while editing, the sale's own items count as available again (they go back before the new amounts come out)
+const qsHeld = pid => { const o = qsEditSale(); return o && o.deducted ? (o.items || []).filter(it => it.pid === pid).reduce((s, it) => s + it.qty, 0) : 0; };
+const qsOnHand = pid => ((inv[pid] || {}).onHand || 0) + qsHeld(pid);
 const qsProducts = () => CATALOG.filter(p => !p.hidden || qsLines.some(l => l.pid === p.id));
 function qsNewLine(){ const p = CATALOG.find(x => !x.hidden) || CATALOG[0]; return { pid: p.id, qty: 1, price: p.price }; }
-function qsReset(){ qsLines = [qsNewLine()]; $("qsName").value = ""; $("qsNote").value = ""; $("qsDate").value = today(); qsArmed = false; }
+function qsReset(){ qsEditing = null; qsLines = [qsNewLine()]; $("qsName").value = ""; $("qsNote").value = ""; $("qsDate").value = today(); qsArmed = false; qsMode(); }
+function qsMode(){ const ed = !!qsEditing; $("qsTitle").textContent = ed ? "Edit sale" : "Quick sale"; $("qsCancel").hidden = !ed; $("qsForm").classList.toggle("editing", ed); }
+function qsStartEdit(o){
+  qsEditing = o.id; qsArmed = false;
+  qsLines = (o.items || []).map(it => ({ pid: it.pid, qty: it.qty, price: +it.price || 0 }));
+  qsPay = o.pay || "Cash"; $("qsName").value = o.name || ""; $("qsNote").value = o.notes || ""; $("qsDate").value = o.date || today();
+  qsMode(); renderQuick(); $("qsForm").scrollIntoView({ block: "start", behavior: "smooth" });
+}
 // products this sale needs more of than are on hand
 function qsShort(){
   const need = {}; qsLines.forEach(l => need[l.pid] = (need[l.pid] || 0) + l.qty);
-  return Object.entries(need).filter(([pid, n]) => n > ((inv[pid] || {}).onHand || 0));
+  return Object.entries(need).filter(([pid, n]) => n > qsOnHand(pid));
 }
 const qsTotal = () => Math.round(qsLines.reduce((s, l) => s + l.qty * (+l.price || 0), 0) * 100) / 100;
 function qsSummary(){
@@ -1443,12 +1457,12 @@ function qsSummary(){
   $("qsCount").textContent = `${n} item${n === 1 ? "" : "s"}`; $("qsTotal").textContent = money(t);
   if (!qsShort().length) qsArmed = false;
   $("qsGo").classList.toggle("warn", qsArmed);
-  $("qsGo").textContent = qsArmed ? "Not enough in stock · tap again to record anyway" : `Record sale · ${money(t)}`;
+  $("qsGo").textContent = qsArmed ? "Not enough in stock · tap again to save anyway" : `${qsEditing ? "Save changes" : "Record sale"} · ${money(t)}`;
 }
 function qsDrawLines(){
   const opts = qsProducts();
   $("qsLines").innerHTML = qsLines.map((l, i) => {
-    const p = byId[l.pid] || {}, r = inv[l.pid] || {}, on = r.onHand || 0;
+    const p = byId[l.pid] || {}, r = inv[l.pid] || {}, on = qsOnHand(l.pid);
     const used = qsLines.filter(x => x.pid === l.pid).reduce((s, x) => s + x.qty, 0);
     const stock = on <= 0 ? `<span class="bad">Out of stock</span>` : used > on ? `<span class="bad">Only ${on} in stock</span>`
       : `<span class="${on - used <= (r.lowAt || 0) ? "low" : ""}">${on} in stock</span>`;
@@ -1464,6 +1478,7 @@ function qsDrawLines(){
 const qsSales = () => orders.filter(o => o.source === "quick")
   .sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(b.created).localeCompare(String(a.created)));
 function renderQuick(){
+  if (qsEditing && !qsEditSale()) qsReset();                 // the sale was undone or deleted elsewhere
   if (!qsLines.length) qsReset();
   qsLines.forEach(l => { if (!byId[l.pid]) l.pid = (CATALOG[0] || {}).id; });
   $("qsPay").innerHTML = QS_PAYS.map(p => `<button type="button" class="chip" aria-pressed="${p === qsPay}" data-pay="${p}">${p}</button>`).join("");
@@ -1484,8 +1499,8 @@ function renderQuick(){
       <div class="qs-det">
         ${lines}
         <div class="qs-sub">${esc(niceDate(o.date))} · ${esc(o.pay || "")}${o.notes ? ` · ${esc(o.notes)}` : ""}</div>
-        <div class="qs-undo"><button type="button" data-q="undo" class="danger">Undo sale</button>
-        <span hidden>Put ${n} item${n === 1 ? "" : "s"} back in stock? <button type="button" data-q="keep">Keep</button> <button type="button" data-q="yes" class="danger">Undo</button></span></div>
+        <div class="qs-undo"><span class="qs-btns"><button type="button" data-q="edit">Edit</button> <button type="button" data-q="undo" class="danger">Undo sale</button></span>
+        <span class="qs-ask" hidden>Put ${n} item${n === 1 ? "" : "s"} back in stock? <button type="button" data-q="keep">Keep</button> <button type="button" data-q="yes" class="danger">Undo</button></span></div>
       </div>
     </details>`;
   }).join("") + `</div>` + (sales.length > show.length ? `<button type="button" class="ghost qs-more" data-q="all">Show all ${sales.length}</button>` : "");
@@ -1520,6 +1535,15 @@ $("qsForm").onsubmit = e => {
   if (!lines.length) { toast("Pick a product first"); return; }
   if (qsShort().length && !qsArmed) { qsArmed = true; qsSummary(); return; }
   const date = $("qsDate").value || today(), now = new Date().toISOString(), total = qsTotal();
+  const old = qsEditSale();
+  if (old) {
+    if (old.deducted) (old.items || []).forEach(it => { if (inv[it.pid]) inv[it.pid].onHand = (inv[it.pid].onHand || 0) + it.qty; });
+    Object.assign(old, { date, name: $("qsName").value.trim(), notes: $("qsNote").value.trim(), pay: qsPay,
+      items: lines.map(l => ({ pid: l.pid, qty: l.qty, price: +l.price || 0 })), subtotal: total, total, paidDate: date, updated: now, deducted: true });
+    old.items.forEach(it => { if (inv[it.pid]) inv[it.pid].onHand = Math.max(0, (inv[it.pid].onHand || 0) - it.qty); });
+    saveInv(); saveOrders(); qsReset(); renderQuick(); toast(`Sale updated: ${money(total)}, stock adjusted`);
+    return;
+  }
   const o = {
     id: `QS-${date.replace(/-/g, "").slice(2)}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`, source: "quick",
     date, name: $("qsName").value.trim(), notes: $("qsNote").value.trim(), addr: "", pay: qsPay,
@@ -1536,14 +1560,18 @@ $("qsList").addEventListener("click", e => {
   const b = e.target.closest("[data-q]"); if (!b) return;
   if (b.dataset.q === "all") { qsShowAll = true; renderQuick(); return; }
   const card = b.closest(".qs-row"), o = orders.find(x => x.id === card.dataset.id); if (!o) return;
-  const ask = card.querySelector(".qs-undo span"), undo = card.querySelector("[data-q=undo]");
-  if (b.dataset.q === "undo") { ask.hidden = false; undo.hidden = true; }
-  if (b.dataset.q === "keep") { ask.hidden = true; undo.hidden = false; }
+  const ask = card.querySelector(".qs-ask"), btns = card.querySelector(".qs-btns");
+  if (b.dataset.q === "edit") { qsStartEdit(o); return; }
+  if (b.dataset.q === "undo") { ask.hidden = false; btns.hidden = true; }
+  if (b.dataset.q === "keep") { ask.hidden = true; btns.hidden = false; }
   if (b.dataset.q === "yes") {
     if (o.deducted) (o.items || []).forEach(it => { if (inv[it.pid]) inv[it.pid].onHand = (inv[it.pid].onHand || 0) + it.qty; });
-    orders = orders.filter(x => x !== o); saveInv(); saveOrders(); renderQuick(); toast("Sale undone, stock put back");
+    orders = orders.filter(x => x !== o); saveInv(); saveOrders();
+    if (qsEditing === o.id) qsReset();
+    renderQuick(); toast("Sale undone, stock put back");
   }
 });
+$("qsCancel").onclick = () => { qsReset(); renderQuick(); };
 $("qsDate").value = today();
 
 // ----- Supply: the orders we place (stands alone, touches nothing else) -----
