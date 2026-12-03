@@ -296,7 +296,21 @@
   .qs-go{width:100%;padding:16px;font-size:16px}
   .qs-go.warn{background:var(--due);border-color:var(--due)}
   .qs-h{margin:18px 0 10px;font:600 13px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--gold-hi)}
-  .ord.qsale{border-left-color:var(--brand)}
+  .qs-rows{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .qs-row + .qs-row{border-top:1px solid var(--line)}
+  .qs-row summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 14px;cursor:pointer}
+  .qs-row summary::-webkit-details-marker{display:none}
+  .qs-who,.qs-amt{display:grid;min-width:0}
+  .qs-amt{text-align:right;flex:none}
+  .qs-who b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .qs-who small,.qs-amt small{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .qs-amt b{font-size:15px}
+  .qs-row[open] summary{background:var(--panel-2)}
+  .qs-det{padding:4px 14px 12px;display:grid;gap:4px;font-size:13.5px;background:var(--panel-2)}
+  .qs-sub{color:var(--muted);font-size:12.5px}
+  .qs-undo{display:flex;justify-content:flex-end;margin-top:6px}
+  .qs-undo span{display:flex;align-items:center;gap:8px;font-size:13px;flex-wrap:wrap;justify-content:flex-end}
+  .qs-undo button{padding:8px 12px;font-size:13px}
   .qs-more{width:100%;margin-top:10px}
   @media (min-width:900px){ #tab-quick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 22px;align-items:start} #tab-quick[hidden]{display:none} #qsStats{grid-column:1/-1} #tab-quick .qs-h{margin-top:0} #qsForm{grid-row:2/4} }
 
@@ -1459,21 +1473,22 @@ function renderQuick(){
   const day = sales.filter(o => o.date === t), mon = sales.filter(o => String(o.date).startsWith(m));
   $("qsStats").innerHTML = `<div><b>${money(sum(day))}</b><span>Today</span></div><div><b>${money(sum(mon))}</b><span>This month</span></div><div><b>${mon.reduce((s, o) => s + vialCount(o), 0)}</b><span>Items this month</span></div>`;
   if (!sales.length) { $("qsList").innerHTML = `<div class="empty"><b>No quick sales yet</b>Record one and it shows up here.</div>`; return; }
-  const show = qsShowAll ? sales : sales.slice(0, 15);
-  $("qsList").innerHTML = show.map(o => {
-    const lines = (o.items || []).map(it => { const p = byId[it.pid]; return `${it.qty} × ${esc(p ? label(p) : it.pid)} <span class="mono">@ ${money(+it.price || 0)}</span>`; }).join("<br>");
-    const n = vialCount(o);
-    return `<article class="ord qsale" data-id="${esc(o.id)}">
-      <div class="ord-top">
-        <div style="min-width:0"><div class="ord-name">${esc(o.name || "Quick sale")}</div><div class="ord-meta">${esc(niceDate(o.date))} · ${esc(o.pay || "")}</div></div>
-        <div class="ord-right"><b class="mono">${money2(o.total || 0)}</b></div>
+  const show = qsShowAll ? sales : sales.slice(0, 5);
+  $("qsList").innerHTML = `<div class="qs-rows">` + show.map(o => {
+    const its = o.items || [], n = vialCount(o);
+    const first = its[0] ? byId[its[0].pid] : null;
+    const what = its.length === 1 ? `${its[0].qty}× ${esc(first ? label(first) : its[0].pid)}` : `${n} items`;
+    const lines = its.map(it => { const p = byId[it.pid]; return `<div>${it.qty} × ${esc(p ? label(p) : it.pid)} <span class="mono">@ ${money(+it.price || 0)}</span></div>`; }).join("");
+    return `<details class="qs-row" data-id="${esc(o.id)}">
+      <summary><span class="qs-who"><b>${esc(o.name || "Quick sale")}</b><small>${what}</small></span><span class="qs-amt"><b class="mono">${money(o.total || 0)}</b><small>${esc(shortDate(o.date))}</small></span></summary>
+      <div class="qs-det">
+        ${lines}
+        <div class="qs-sub">${esc(niceDate(o.date))} · ${esc(o.pay || "")}${o.notes ? ` · ${esc(o.notes)}` : ""}</div>
+        <div class="qs-undo"><button type="button" data-q="undo" class="danger">Undo sale</button>
+        <span hidden>Put ${n} item${n === 1 ? "" : "s"} back in stock? <button type="button" data-q="keep">Keep</button> <button type="button" data-q="yes" class="danger">Undo</button></span></div>
       </div>
-      <div class="ord-lines">${lines}</div>
-      ${o.notes ? `<div class="sup-notes">${esc(o.notes)}</div>` : ""}
-      <div class="ord-acts"><button type="button" data-q="undo" class="danger">Undo sale</button></div>
-      <div class="ord-confirm" hidden><span>Delete this sale and put ${n} item${n === 1 ? "" : "s"} back in stock?</span><button type="button" data-q="keep">Keep</button><button type="button" data-q="yes" class="danger">Undo sale</button></div>
-    </article>`;
-  }).join("") + (sales.length > show.length ? `<button type="button" class="ghost qs-more" data-q="all">Show all ${sales.length}</button>` : "");
+    </details>`;
+  }).join("") + `</div>` + (sales.length > show.length ? `<button type="button" class="ghost qs-more" data-q="all">Show all ${sales.length}</button>` : "");
 }
 $("qsLines").addEventListener("click", e => {
   const line = e.target.closest(".qs-line"); if (!line) return;
@@ -1520,9 +1535,10 @@ $("qsForm").onsubmit = e => {
 $("qsList").addEventListener("click", e => {
   const b = e.target.closest("[data-q]"); if (!b) return;
   if (b.dataset.q === "all") { qsShowAll = true; renderQuick(); return; }
-  const card = b.closest(".ord"), o = orders.find(x => x.id === card.dataset.id); if (!o) return;
-  if (b.dataset.q === "undo") card.querySelector(".ord-confirm").hidden = false;
-  if (b.dataset.q === "keep") card.querySelector(".ord-confirm").hidden = true;
+  const card = b.closest(".qs-row"), o = orders.find(x => x.id === card.dataset.id); if (!o) return;
+  const ask = card.querySelector(".qs-undo span"), undo = card.querySelector("[data-q=undo]");
+  if (b.dataset.q === "undo") { ask.hidden = false; undo.hidden = true; }
+  if (b.dataset.q === "keep") { ask.hidden = true; undo.hidden = false; }
   if (b.dataset.q === "yes") {
     if (o.deducted) (o.items || []).forEach(it => { if (inv[it.pid]) inv[it.pid].onHand = (inv[it.pid].onHand || 0) + it.qty; });
     orders = orders.filter(x => x !== o); saveInv(); saveOrders(); renderQuick(); toast("Sale undone, stock put back");
