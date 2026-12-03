@@ -182,15 +182,34 @@
   .recv{margin-bottom:12px}
   .recv-row{display:grid;grid-template-columns:minmax(0,1fr) 110px auto;gap:8px}
   @media (max-width:480px){.recv-row{grid-template-columns:1fr 1fr}.recv-row select{grid-column:1/-1}}
-  .stk{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--paid);border-radius:10px;padding:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center}
-  .stk.st-low{border-left-color:var(--due)} .stk.st-out{border-left-color:var(--bad)}
-  .stk-name b{display:block} .stk-name span{font-size:12.5px;color:var(--muted)}
-  .stk-q{display:flex;align-items:center;gap:6px}
-  .stk-q button{width:40px;height:40px;padding:0;font-size:18px}
-  .stk-q input{width:70px;text-align:center;font:600 16px var(--mono);padding:8px 4px}
-  .stk-info{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
-  .stk-low{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:12.5px}
-  .stk-low input{width:72px;padding:6px 8px;font-size:14px}
+  .stk-top{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+  .stk-top .chips{flex:1;margin:0;padding:0}
+  .stk-top > button{flex:none;padding:8px 12px;font-size:13.5px}
+  .recv h2{display:flex;justify-content:space-between;align-items:center}
+  .recv h2 button{padding:6px 10px;font-size:12.5px;letter-spacing:0;text-transform:none}
+  .stk-rows{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+  .stk + .stk{border-top:1px solid var(--line)}
+  .stk summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 14px;cursor:pointer}
+  .stk summary::-webkit-details-marker{display:none}
+  .stk[open] summary,.stk-det{background:var(--panel-2)}
+  .stk-name{display:flex;align-items:center;gap:10px;min-width:0}
+  .stk-name i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--paid)}
+  .stk.st-low .stk-name i{background:var(--due)} .stk.st-out .stk-name i{background:var(--bad)}
+  .stk-name span{display:grid;min-width:0}
+  .stk-name b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stk-name small,.stk-n small{font-size:12.5px;color:var(--muted);white-space:nowrap}
+  .stk-n{display:grid;text-align:right;flex:none}
+  .stk-n b{font:600 16px var(--mono);font-variant-numeric:tabular-nums}
+  .stk.st-low .stk-n small{color:var(--due);font-weight:600} .stk.st-out .stk-n small{color:var(--bad);font-weight:600}
+  .stk-det{padding:6px 14px 14px;display:grid;gap:10px}
+  .stk-line{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13.5px}
+  .stk .stk-q{display:flex;flex:none;align-items:center;gap:6px}
+  .stk .stk-q button{flex:none;width:40px;height:40px;padding:0;font-size:18px}
+  .stk .stk-q input{flex:none;width:70px;text-align:center;font:600 16px var(--mono);padding:8px 4px}
+  .stk .stk-line > input{flex:none;width:70px;text-align:center;padding:8px 4px;font-size:15px}
+  .stk-res{font-size:12.5px;color:var(--muted)}
+  .stk-empty{padding:18px 14px;text-align:center;color:var(--muted);font-size:13.5px}
+  .stk-hint{margin-top:10px}
   .backup{margin-top:16px}
   .filebtn{display:inline-flex;align-items:center;border:1px solid var(--gold);color:var(--gold-hi);border-radius:8px;padding:11px 14px;font:600 14px var(--body);cursor:pointer;position:relative}
   .filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
@@ -323,7 +342,7 @@
   button.primary:hover{background:#2c5282;border-color:#2c5282}
   button{background:#fff}
   .toast{background:#18202e;color:#fff}
-  .step,.ord,.stats div,.stk,.opstabs{box-shadow:0 1px 2px rgba(16,24,40,.05)}
+  .step,.ord,.stats div,.opstabs{box-shadow:0 1px 2px rgba(16,24,40,.05)}
   .bar{background:rgba(255,255,255,.97);box-shadow:0 -4px 16px rgba(16,24,40,.06)}
   header.top h1{color:#1f3a5f}
   header.top img{border-radius:8px}
@@ -530,16 +549,20 @@
 
   <section class="tabp" id="tab-stock" hidden>
     <div class="stats" id="stkStats"></div>
-    <div class="recv step">
-      <h2>Stock arrived</h2>
+    <div class="stk-top">
+      <div class="chips" id="stkFilters" aria-label="Show"></div>
+      <button type="button" class="primary" id="recvOpen">+ Stock arrived</button>
+    </div>
+    <div class="recv step" id="recvBox" hidden>
+      <h2>Stock arrived <button type="button" class="ghost" id="recvClose">Close</button></h2>
       <div class="recv-row">
         <select id="recvPid" aria-label="Product received"></select>
         <input id="recvQty" type="number" min="1" inputmode="numeric" placeholder="How many" aria-label="How many arrived">
         <button type="button" class="primary" id="recvBtn">Add</button>
       </div>
-      <p class="hint">Shipped orders take their items out of stock automatically. Cancelling a shipped order puts them back.</p>
     </div>
-    <div class="stklist" id="stkList"></div>
+    <div class="stk-rows" id="stkList"></div>
+    <p class="hint stk-hint">Tap a product to change its count or low-stock alert. Shipped orders take their items out of stock automatically; cancelling a shipped order puts them back.</p>
   </section>
 </div>
 
@@ -1392,27 +1415,46 @@ $("lblSaveTrack").onclick = () => { if (!labelOrder) return; labelOrder.tracking
 function reservedFor(pid){
   return orders.filter(o => ["awaiting","paid","packed"].includes(o.status)).reduce((s, o) => s + (o.items || []).filter(it => it.pid === pid).reduce((a, it) => a + it.qty, 0), 0);
 }
+let stkFilter = "all";
+const stkOpen = new Set();   // products whose details are open, kept across redraws (sync, +/−)
 function renderStock(){
   let low = 0, total = 0;
-  const rows = CATALOG.map(p => {
+  const all = CATALOG.map(p => {
     const r = inv[p.id], res = reservedFor(p.id), avail = r.onHand - res;
     total += r.onHand;
     const state = r.onHand <= 0 ? "out" : (avail <= r.lowAt ? "low" : "ok");
     if (state !== "ok") low++;
-    return `<div class="stk st-${state}" data-pid="${p.id}">
-      <div class="stk-name"><b>${esc(p.name)}</b><span>${esc(p.spec)}</span></div>
-      <div class="stk-q">
-        <button type="button" data-d="-1" aria-label="One less ${esc(label(p))}">−</button>
-        <input type="number" inputmode="numeric" min="0" value="${r.onHand}" data-f="onHand" aria-label="On hand, ${esc(label(p))}">
-        <button type="button" data-d="1" aria-label="One more ${esc(label(p))}">+</button>
+    return { p, r, res, avail, state };
+  });
+  if (stkFilter === "low" && !low) stkFilter = "all";
+  const rows = all.filter(x => stkFilter === "all" || x.state !== "ok").map(({ p, r, res, avail, state }) => {
+    const tag = state === "out" ? "Out" : state === "low" ? "Low" : "on hand";
+    return `<details class="stk st-${state}" data-pid="${p.id}"${stkOpen.has(p.id) ? " open" : ""}>
+      <summary><span class="stk-name"><i></i><span><b>${esc(p.name)}</b><small>${esc(p.spec)}${res ? ` · ${avail} free` : ""}</small></span></span>
+        <span class="stk-n"><b>${r.onHand}</b><small>${tag}</small></span></summary>
+      <div class="stk-det">
+        <div class="stk-line"><span>On hand</span><div class="stk-q">
+          <button type="button" data-d="-1" aria-label="One less ${esc(label(p))}">−</button>
+          <input type="number" inputmode="numeric" min="0" value="${r.onHand}" data-f="onHand" aria-label="On hand, ${esc(label(p))}">
+          <button type="button" data-d="1" aria-label="One more ${esc(label(p))}">+</button>
+        </div></div>
+        <label class="stk-line"><span>Mark as low at</span><input type="number" inputmode="numeric" min="0" value="${r.lowAt}" data-f="lowAt" aria-label="Low-stock alert level, ${esc(label(p))}"></label>
+        <div class="stk-res">${res ? `${res} held for open orders · ${avail} free to sell` : "None held for open orders"}</div>
       </div>
-      <div class="stk-info"><span>${res ? `${res} on open orders · ${avail} free` : "None reserved"}</span><span class="pill ${state}">${state === "out" ? "Out" : state === "low" ? "Low" : "OK"}</span></div>
-      <label class="stk-low">Low at <input type="number" inputmode="numeric" min="0" value="${r.lowAt}" data-f="lowAt" aria-label="Low-stock alert level, ${esc(label(p))}"></label>
-    </div>`;
+    </details>`;
   }).join("");
   $("stkStats").innerHTML = `<div><b>${total}</b><span>Items on hand</span></div><div><b>${low}</b><span>Low or out</span></div><div><b>${CATALOG.length}</b><span>Products</span></div>`;
-  $("stkList").innerHTML = rows;
+  $("stkFilters").innerHTML = [["all", "All", CATALOG.length], ["low", "Low or out", low]]
+    .map(([k, t, n]) => `<button type="button" class="chip" data-sf="${k}" aria-pressed="${stkFilter === k}">${t}<span>${n}</span></button>`).join("");
+  $("stkList").innerHTML = rows || `<div class="stk-empty">Everything is stocked.</div>`;
 }
+$("stkFilters").addEventListener("click", e => {
+  const b = e.target.closest("[data-sf]"); if (!b) return; stkFilter = b.dataset.sf; renderStock();
+});
+$("stkList").addEventListener("toggle", e => {
+  const d = e.target; if (!d.classList || !d.classList.contains("stk")) return;
+  d.open ? stkOpen.add(d.dataset.pid) : stkOpen.delete(d.dataset.pid);
+}, true);
 $("stkList").addEventListener("click", e => {
   const b = e.target.closest("[data-d]"); if (!b) return;
   const pid = b.closest(".stk").dataset.pid; inv[pid].onHand = Math.max(0, inv[pid].onHand + +b.dataset.d); saveInv(); renderStock();
@@ -1421,6 +1463,8 @@ $("stkList").addEventListener("change", e => {
   const el = e.target; if (!el.dataset.f) return;
   const pid = el.closest(".stk").dataset.pid; inv[pid][el.dataset.f] = Math.max(0, parseInt(el.value, 10) || 0); saveInv(); renderStock();
 });
+$("recvOpen").onclick = () => { $("recvBox").hidden = false; $("recvOpen").hidden = true; $("recvQty").focus(); };
+$("recvClose").onclick = () => { $("recvBox").hidden = true; $("recvOpen").hidden = false; };
 $("recvBtn").onclick = () => {
   const pid = $("recvPid").value, n = parseInt($("recvQty").value, 10);
   if (!n || n < 1) { toast("Enter how many arrived"); return; }
