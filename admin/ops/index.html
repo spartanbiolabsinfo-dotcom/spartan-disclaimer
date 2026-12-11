@@ -333,6 +333,16 @@
   .qs-undo > span{display:flex;align-items:center;gap:8px;font-size:13px;flex-wrap:wrap;justify-content:flex-end}
   .qs-undo button{padding:8px 12px;font-size:13px}
   .qs-more{width:100%;margin-top:10px}
+  #qsRcptDlg .btns button{flex:1;padding:13px 14px;font-size:15px}
+  #qsRcptDlg .paper{font-size:13px}
+  #qrPaper .p-head{padding:14px 14px;gap:10px}
+  #qrPaper .p-head img{width:34px}
+  #qrPaper .p-brand b{color:#e8c874;font-size:15px;letter-spacing:.06em;white-space:nowrap}
+  #qrPaper .p-brand span{font-size:7.5px;letter-spacing:.12em;white-space:nowrap}
+  #qrPaper .p-doc b{font-size:14px}
+  #qrPaper .p-doc span{font-size:10px}
+  .qr-cols{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 14px}
+  .qr-thanks{text-align:center;font:600 14px var(--display);letter-spacing:.06em;color:var(--paper-ink)}
   @media (min-width:900px){ #tab-quick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 22px;align-items:start} #tab-quick[hidden]{display:none} #qsStats{grid-column:1/-1} #tab-quick .qs-h{margin-top:0} #qsForm{grid-row:2/4} }
 
   /* ===== Light workspace theme (white cards, navy actions, gold kept for the brand) ===== */
@@ -512,7 +522,7 @@
       <div class="qs-tot"><span id="qsCount">1 item</span><b id="qsTotal">$0</b></div>
       <button type="submit" class="primary qs-go" id="qsGo">Record sale</button>
       <button type="button" class="ghost" id="qsCancel" hidden>Cancel edit</button>
-      <p class="hint">Comes out of stock right away and counts toward your sales. No receipt, no customer contact details.</p>
+      <p class="hint">Comes out of stock right away and counts toward your sales. A receipt opens after you save (also under each sale below). No customer contact details are kept.</p>
     </form>
     <h3 class="qs-h">Recent quick sales</h3>
     <div class="ordlist" id="qsList"></div>
@@ -582,6 +592,18 @@
       <button type="button" class="primary" id="lblShip">Mark shipped</button>
     </div>
     <p class="flash ok" id="lblMsg" role="status"></p>
+  </div>
+</div>
+
+<div class="dlg" id="qsRcptDlg" role="dialog" aria-modal="true" aria-labelledby="qrTitle" hidden>
+  <div class="dlg-card">
+    <div class="dlg-top"><h2 id="qrTitle">Receipt</h2><button type="button" class="ghost" id="qrClose" aria-label="Close">✕</button></div>
+    <div class="paper" id="qrPaper"></div>
+    <div class="btns">
+      <button type="button" class="ghost" id="qrDl">Download PDF</button>
+      <button type="button" class="primary" id="qrShare">Share receipt</button>
+    </div>
+    <p class="flash" id="qrMsg" role="status"></p>
   </div>
 </div>
 
@@ -1395,6 +1417,7 @@ function closeLabel(){ hideLabel(); if (history.state && history.state.label) hi
 // phone back button: close the label first, otherwise go back to the tab in the address
 addEventListener("popstate", () => {
   if (!$("labelDlg").hidden) { hideLabel(); return; }
+  if (!$("qsRcptDlg").hidden) { hideQsReceipt(); return; }
   const t = location.hash.slice(1); showTab(["orders", "quick", "stock", "supply"].includes(t) ? t : "invoice");
 });
 $("lblClose").onclick = closeLabel;
@@ -1472,7 +1495,7 @@ $("recvBtn").onclick = () => {
 };
 $("recvPid").innerHTML = CATALOG.map(p => `<option value="${p.id}">${esc(label(p))}</option>`).join("");
 
-// ----- Quick sale: a vial here and there at a custom price. No receipt, no contact details.
+// ----- Quick sale: a vial here and there at a custom price. Receipt on demand, no contact details.
 // Saved as an order (source "quick", already paid and handed over) so it syncs, takes stock out, and counts as money in.
 const QS_PAYS = ["Cash", "Zelle", "Venmo", "Cash App", "Crypto", "Other"];
 let qsLines = [], qsPay = "Cash", qsShowAll = false, qsArmed = false, qsEditing = null;
@@ -1543,7 +1566,7 @@ function renderQuick(){
       <div class="qs-det">
         ${lines}
         <div class="qs-sub">${esc(niceDate(o.date))} · ${esc(o.pay || "")}${o.notes ? ` · ${esc(o.notes)}` : ""}</div>
-        <div class="qs-undo"><span class="qs-btns"><button type="button" data-q="edit">Edit</button> <button type="button" data-q="undo" class="danger">Undo sale</button></span>
+        <div class="qs-undo"><span class="qs-btns"><button type="button" data-q="rcpt">Receipt</button> <button type="button" data-q="edit">Edit</button> <button type="button" data-q="undo" class="danger">Undo sale</button></span>
         <span class="qs-ask" hidden>Put ${n} item${n === 1 ? "" : "s"} back in stock? <button type="button" data-q="keep">Keep</button> <button type="button" data-q="yes" class="danger">Undo</button></span></div>
       </div>
     </details>`;
@@ -1599,12 +1622,14 @@ $("qsForm").onsubmit = e => {
   orders.unshift(o); saveInv(); saveOrders();
   const n = vialCount(o);
   qsReset(); renderQuick(); toast(`Sale recorded: ${money(total)} · ${n} item${n === 1 ? "" : "s"} out of stock`);
+  openQsReceipt(o);
 };
 $("qsList").addEventListener("click", e => {
   const b = e.target.closest("[data-q]"); if (!b) return;
   if (b.dataset.q === "all") { qsShowAll = true; renderQuick(); return; }
   const card = b.closest(".qs-row"), o = orders.find(x => x.id === card.dataset.id); if (!o) return;
   const ask = card.querySelector(".qs-ask"), btns = card.querySelector(".qs-btns");
+  if (b.dataset.q === "rcpt") { openQsReceipt(o); return; }
   if (b.dataset.q === "edit") { qsStartEdit(o); return; }
   if (b.dataset.q === "undo") { ask.hidden = false; btns.hidden = true; }
   if (b.dataset.q === "keep") { ask.hidden = true; btns.hidden = false; }
@@ -1616,6 +1641,162 @@ $("qsList").addEventListener("click", e => {
   }
 });
 $("qsCancel").onclick = () => { qsReset(); renderQuick(); };
+
+// ----- Quick sale receipt: what was sold, at what price, paid how. Only a first name, never contact details;
+// the private note stays off it.
+let qrSale = null;
+function qrData(o){
+  const lines = (o.items || []).map(it => {
+    const p = byId[it.pid], price = +it.price || 0;
+    return { name: p ? p.name : it.pid, spec: p ? p.spec : "", qty: it.qty, price, amount: Math.round(it.qty * price * 100) / 100 };
+  });
+  return { id: o.id, date: o.date, paidDate: o.paidDate || o.date, name: o.name || "", pay: o.pay || "Cash", lines,
+    total: +o.total || lines.reduce((s, l) => s + l.amount, 0), count: vialCount(o), wa: ($("setWa").value || "").trim() || DEFAULT_WA };
+}
+function qrPreview(d){
+  const rows = d.lines.map(l => `<tr><td>${esc(l.name)}<br><span style="color:var(--paper-muted)">${esc(l.spec)}</span></td><td class="r">${l.qty}</td><td class="r">${money2(l.price)}</td><td class="r">${money2(l.amount)}</td></tr>`).join("");
+  return `
+    <div class="p-head">
+      <img src="${LOGO}" alt="">
+      <div class="p-brand"><b>SPARTAN BIOLABS</b><span>PRECISION · VERIFICATION · RESEARCH</span></div>
+      <div class="p-doc"><b>RECEIPT</b><span>${esc(d.id)}</span><span>${esc(niceDate(d.date))}</span></div>
+    </div>
+    <div class="p-body">
+      <span class="stamp paid">Paid</span>
+      <div class="qr-cols">
+        ${d.name ? `<div><div class="p-k">Sold to</div><div class="p-v"><b>${esc(d.name)}</b></div></div>` : ""}
+        <div><div class="p-k">Paid with</div><div class="p-v">${esc(d.pay)}</div></div>
+        <div><div class="p-k">Date paid</div><div class="p-v">${esc(niceDate(d.paidDate))}</div></div>
+      </div>
+      <table class="p-t"><thead><tr><th>Item</th><th class="r">Qty</th><th class="r">Each</th><th class="r">Amount</th></tr></thead><tbody>${rows}</tbody></table>
+      <div class="p-tot">
+        <div><span>${d.count} item${d.count === 1 ? "" : "s"}</span><span></span></div>
+        <div class="grand"><span>Total paid</span><span>${money2(d.total)}</span></div>
+      </div>
+      <div class="qr-thanks">Thank you!</div>
+    </div>
+    <div class="p-foot">
+      <div>Every peptide lot is third-party tested. Ask us for the COA for your lot.</div>
+      <div>Questions? WhatsApp ${esc(d.wa)}</div>
+      <div><b>Research use only. Not for human or veterinary use.</b></div>
+    </div>`;
+}
+// a receipt-sized PDF (5.5 in wide) whose height fits the items
+function buildQsPdf(d){
+  const { jsPDF } = window.jspdf;
+  const W = 396, M = 28, R = W - M;
+  const INK = [27,24,18], MUTED = [111,103,84], LINE = [226,219,201], GOLD = [207,165,67], GOLDHI = [232,200,116], GREEN = [47,122,76];
+  const clean = s => String(s ?? "").replace(/[−–—]/g, "-").replace(/[×]/g, "x").replace(/[^\x20-\x7E -ÿ\n]/g, "");
+  const cQty = R - 150, cUnit = R - 76, nameW = cQty - M - 34;
+  const probe = new jsPDF({ unit:"pt", format:[W, 600] }); probe.setFont("helvetica","bold"); probe.setFontSize(10);
+  const wrapped = d.lines.map(l => probe.splitTextToSize(clean(l.name), nameW));
+  const rowsH = wrapped.reduce((s, w) => s + 22 + w.length * 12, 0);
+  const H = Math.max(420, 92 + 26 + 34 + 44 + 22 + rowsH + 60 + 34 + 70);
+  const doc = new jsPDF({ unit:"pt", format:[W, H] });
+  const k = (t, x, yy, opt) => { doc.setFont("helvetica","bold"); doc.setFontSize(7); doc.setTextColor(...MUTED); doc.text(t, x, yy, Object.assign({ charSpace: 1 }, opt || {})); };
+
+  // header band
+  doc.setFillColor(11,10,8); doc.rect(0, 0, W, 90, "F");
+  doc.setFillColor(...GOLD); doc.rect(0, 90, W, 2.5, "F");
+  doc.addImage(LOGO, "JPEG", M, 15, 45, 60);
+  doc.setTextColor(...GOLDHI); doc.setFont("times","bold"); doc.setFontSize(15);
+  doc.text("SPARTAN BIOLABS", M + 55, 43, { charSpace: 1 });
+  doc.setTextColor(163,154,135); doc.setFont("helvetica","normal"); doc.setFontSize(5.8);
+  doc.text("PRECISION  ·  VERIFICATION  ·  RESEARCH", M + 56, 55, { charSpace: 0.9 });
+  doc.setTextColor(239,233,220); doc.setFont("times","bold"); doc.setFontSize(14);
+  doc.text("RECEIPT", R - doc.getTextWidth("RECEIPT") - 1.6 * 7, 37, { charSpace: 1.6 });   // align:"right" ignores charSpace
+  doc.setFont("courier","normal"); doc.setFontSize(8.5); doc.setTextColor(207,198,178);
+  doc.text(clean(d.id), R, 52, { align:"right" });
+  doc.text(clean(niceDate(d.date)), R, 64, { align:"right" });
+
+  // PAID stamp
+  let y = 118;
+  doc.setFont("helvetica","bold"); doc.setFontSize(8.5);
+  const sw = doc.getTextWidth("PAID") + 4 * 1.4 + 18;
+  doc.setFillColor(230,243,234); doc.setDrawColor(...GREEN); doc.setTextColor(...GREEN);
+  doc.setLineWidth(1.1); doc.roundedRect(M, y - 12, sw, 20, 3, 3, "FD");
+  doc.text("PAID", M + 9, y + 2, { charSpace: 1.4 });
+  y += 34;
+
+  // sold to / paid with / date
+  const cols = [];
+  if (d.name) cols.push(["SOLD TO", d.name, true]);
+  cols.push(["PAID WITH", d.pay, false], ["DATE PAID", niceDate(d.paidDate), false]);
+  const cw = (R - M) / cols.length;
+  cols.forEach(([a, b, bold], i) => {
+    const x = M + i * cw; k(a, x, y);
+    doc.setFont("helvetica", bold ? "bold" : "normal"); doc.setFontSize(10.5); doc.setTextColor(...INK);
+    doc.text(doc.splitTextToSize(clean(b), cw - 10)[0], x, y + 15);
+  });
+  y += 44;
+
+  // items
+  k("ITEM", M, y); k("QTY", cQty, y, { align:"right", charSpace: 0 }); k("EACH", cUnit, y, { align:"right", charSpace: 0 }); k("AMOUNT", R, y, { align:"right", charSpace: 0 });
+  y += 7; doc.setDrawColor(...INK); doc.setLineWidth(1.2); doc.line(M, y, R, y); y += 15;
+  d.lines.forEach((l, i) => {
+    const w = wrapped[i];
+    doc.setFont("helvetica","bold"); doc.setFontSize(10); doc.setTextColor(...INK);
+    doc.text(w, M, y);
+    doc.setFont("helvetica","normal"); doc.setFontSize(8.5); doc.setTextColor(...MUTED);
+    doc.text(clean(l.spec), M, y + w.length * 12);
+    doc.setFont("helvetica","normal"); doc.setFontSize(10); doc.setTextColor(...INK);
+    doc.text(String(l.qty), cQty, y, { align:"right" });
+    doc.text(money2(l.price), cUnit, y, { align:"right" });
+    doc.text(money2(l.amount), R, y, { align:"right" });
+    y += w.length * 12 + 8; doc.setDrawColor(...LINE); doc.setLineWidth(0.7); doc.line(M, y, R, y); y += 14;
+  });
+
+  // total
+  const tl = R - 170;
+  y += 6;
+  doc.setFont("helvetica","normal"); doc.setFontSize(9.5); doc.setTextColor(...MUTED);
+  doc.text(`${d.count} item${d.count === 1 ? "" : "s"}`, tl, y); y += 12;
+  doc.setDrawColor(...INK); doc.setLineWidth(1.2); doc.line(tl, y, R, y); y += 17;
+  doc.setFont("helvetica","bold"); doc.setFontSize(12.5); doc.setTextColor(...INK);
+  doc.text("Total paid", tl, y); doc.text(money2(d.total), R, y, { align:"right" });
+  y += 34;
+  doc.setFont("times","bold"); doc.setFontSize(13); doc.setTextColor(...INK);
+  doc.text("Thank you!", W / 2, y, { align:"center", charSpace: 0.6 });
+
+  // footer, pinned to the bottom
+  const fy = H - 46;
+  doc.setDrawColor(...LINE); doc.setLineWidth(0.7); doc.line(M, fy - 13, R, fy - 13);
+  doc.setFont("helvetica","normal"); doc.setFontSize(7.5); doc.setTextColor(...MUTED);
+  doc.text("Every peptide lot is third-party tested. Ask us for the COA for your lot.", M, fy);
+  doc.text("Questions? WhatsApp " + clean(d.wa), M, fy + 11);
+  doc.setFont("helvetica","bold"); doc.setTextColor(...INK);
+  doc.text("Research use only. Not for human or veterinary use.", M, fy + 22);
+  return doc;
+}
+function qrFile(){
+  if (!qrSale) return null;
+  if (!window.jspdf) { flash("qrMsg", "The PDF tool didn't load. Check your connection and reload.", "bad"); return null; }
+  const d = qrData(qrSale), name = `Spartan-Receipt-${d.id.replace(/[^A-Za-z0-9-]/g, "")}.pdf`;
+  const blob = buildQsPdf(d).output("blob");
+  return { d, name, blob, file: new File([blob], name, { type: "application/pdf" }) };
+}
+function openQsReceipt(o){
+  qrSale = o; $("qrPaper").innerHTML = qrPreview(qrData(o)); flash("qrMsg", "", "");
+  $("qsRcptDlg").hidden = false; document.body.classList.add("modal-open"); $("qsRcptDlg").scrollTop = 0; $("qrShare").focus();
+  if (!(history.state && history.state.rcpt)) { try { history.pushState({ rcpt: 1 }, "", location.href); } catch (e) {} }
+}
+function hideQsReceipt(){ $("qsRcptDlg").hidden = true; document.body.classList.remove("modal-open"); qrSale = null; }
+function closeQsReceipt(){ hideQsReceipt(); if (history.state && history.state.rcpt) history.back(); }
+$("qrClose").onclick = closeQsReceipt;
+$("qsRcptDlg").addEventListener("click", e => { if (e.target === $("qsRcptDlg")) closeQsReceipt(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("qsRcptDlg").hidden) closeQsReceipt(); });
+$("qrShare").onclick = async () => {
+  const f = qrFile(); if (!f) return;
+  const text = `Spartan Biolabs receipt ${f.d.id}. Total paid ${money2(f.d.total)}. Thank you!`;
+  if (navigator.canShare && navigator.canShare({ files: [f.file] })) {
+    try { await navigator.share({ files: [f.file], title: f.name, text }); flash("qrMsg", `Shared ${f.name}.`, "ok"); }
+    catch (e) { if (e && e.name !== "AbortError") { downloadBlob(f.blob, f.name); flash("qrMsg", "Sharing didn't open, so the PDF was downloaded instead.", "warn"); } }
+  } else {
+    downloadBlob(f.blob, f.name);
+    flash("qrMsg", "This browser can't share files, so the PDF was downloaded.", "warn");
+  }
+};
+$("qrDl").onclick = () => { const f = qrFile(); if (!f) return; downloadBlob(f.blob, f.name); flash("qrMsg", `Downloaded ${f.name}.`, "ok"); };
 $("qsDate").value = today();
 
 // ----- Supply: the orders we place (stands alone, touches nothing else) -----
