@@ -236,11 +236,6 @@ const shipHtml = `
         <h4>Lost packages</h4><p>${esc(POLICY.lost)}</p>
         <h4>Changes and cancellations</h4><p>${esc(POLICY.cancel)}</p>
       </div>
-      <h3 class="info-sub">Research use only</h3>
-      <div class="pol">
-        <p>All products are intended strictly for laboratory research use only. They are not intended for human or veterinary use, consumption, clinical use, diagnostic purposes, or therapeutic applications. Buyers must be 21 or older.</p>
-        <p>By purchasing, the buyer accepts responsibility for handling, storing and using all products in line with applicable laws, regulations and appropriate laboratory practices. Spartan Biolabs makes no representations about the suitability of its products for any purpose outside of laboratory research.</p>
-      </div>
       <div class="info-more"><a class="cta" href="/faq/">Read the FAQ</a><a class="cta gold" href="/products/">Shop the catalog</a></div>
     </div>
 `;
