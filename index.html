@@ -609,6 +609,9 @@
   .g-k{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold-hi);margin-top:10px}
   .g-hint{font-size:12px;color:var(--muted);margin:5px 0 0}
   .g-mine{margin-top:10px}
+  .g-prods{margin-top:16px;border:1px solid #e6dcc4;border-radius:12px;padding:12px 14px;background:#fbf8f0}
+  .g-prods > b{display:block;font-size:13px;color:var(--text);margin-bottom:6px}
+  .g-prods ul{margin:0;padding-left:18px;display:grid;gap:3px;font-size:15px;color:var(--text)}
   .g-mine > b{display:block;font-size:13px;color:var(--text);margin-bottom:6px}
   .g-mine .g-opts label{flex:0 1 auto;padding:9px 12px;font-size:13px}
   .g-q{margin-top:14px}
@@ -724,8 +727,9 @@
           <label for="revOrder" id="revOrderL">Order number</label>
           <input id="revOrder" spellcheck="false" autocapitalize="characters" autocomplete="off" maxlength="20" placeholder="SB-261123-AB12">
           <p class="g-hint" id="revHint">It's on your PDF copy and at the top of your WhatsApp order message.</p>
-          <label for="revProduct">Product</label><select id="revProduct"></select>
-          <label for="revLot">Lot number (optional)</label><input id="revLot" spellcheck="false" autocapitalize="characters" maxlength="24" placeholder="From your vial label">
+          <div class="g-prods" id="revProds" hidden></div>
+          <div id="revPick"><label for="revProduct">Product</label><select id="revProduct"></select>
+          <label for="revLot">Lot number (optional)</label><input id="revLot" spellcheck="false" autocapitalize="characters" maxlength="24" placeholder="From your vial label"></div>
         </div>
         <div class="g-step" data-step="2" hidden>
           <div class="g-k">Step 2 of 3</div>
@@ -1925,7 +1929,9 @@ loadCustomer();
 // Moderated: visitors can only add a "pending" rating; the owner approves it before it counts.
 // Verified buyers only: the review is saved under its order number, so the Firestore rules can check the order
 // exists and has shipped, and each order can leave just one review. No name, email or phone is ever asked for.
-// Customers who ordered in person get a one-time link from Admin instead (reviews/PL-XXXXXXXX, checked against reviewLinks).
+// Customers who ordered in person get a one-time link from Admin instead, for one or several products. They rate once and
+// one review is saved per product (reviews/PL-XXXXXXXX~<product>, checked against reviewLinks). The overall score counts
+// each customer once; product scores count it for each product.
 // (The earlier version with written comments is in git history: commit ff05f7d.)
 const RATE_TOPICS = [
   { k:"packaging",label:"Packaging", hint:"Sealed, labeled and well packed" },
@@ -1972,7 +1978,8 @@ var Reviews = (() => {
     linkProduct();
     load();
     const real = (list || []).filter(r => vals(r).length);
-    const rows = real;
+    // one in-person link can cover several products: those count once in the overall numbers
+    const seen = new Set(), rows = real.filter(r => { const k = String(r._id || "").split("~")[0]; if (!k) return true; if (seen.has(k)) return false; seen.add(k); return true; });
     renderHomeTeaser(rows);
     if (!rows.length){ box.innerHTML = list ? `<div class="rate-empty">No reviews yet. Ordered from us? Once your order ships, be the first to review it.</div>` : ""; return; }
     const overall = mean(rows.map(r => mean(vals(r))));
@@ -2004,13 +2011,15 @@ var Reviews = (() => {
     $("revNext").textContent = n === 3 ? "Send review" : "Next";
   }
   const ORDER_RE = /^SB-\d{6}-[A-Z0-9]{4}$/;
-  // Personal-order links from the team (#review/PL-XXXXXXXX/<product>): one product, works once
+  // Personal-order links from the team (#review/PL-XXXXXXXX/<product>,<product>…): one or several products, works once
   const LINK_RE = /^PL-[A-HJ-NP-Z2-9]{8}$/;
-  let viaLink = false, linkProd = "";
-  // the live catalog can arrive after the link opens the form: pick the link's product once it's there
+  let viaLink = false, linkProds = [];
+  const pname = id => { const p = PRODUCTS.find(x => x.id === id); return p ? (p.name + " " + p.spec).trim() : id; };
+  // the live catalog can arrive after the link opens the form, so the names are filled in again once it's there
   function linkProduct(){
-    if (!viaLink || !linkProd || $("revForm").hidden || $("revProduct").value === linkProd) return;
-    if (PRODUCTS.some(p => p.id === linkProd)){ fillProducts(null, linkProd); $("revProduct").value = linkProd; }
+    if (!viaLink || !linkProds.length || $("revForm").hidden) return;
+    $("revPick").hidden = true; $("revProds").hidden = false;
+    $("revProds").innerHTML = `<b>${linkProds.length === 1 ? "You're rating" : `You're rating ${linkProds.length} products`}</b><ul>${linkProds.map(id => `<li>${esc(pname(id))}</li>`).join("")}</ul>`;
   }
   function fillProducts(order, only){
     const items = order && Array.isArray(order.items) ? order.items : null;
@@ -2020,7 +2029,8 @@ var Reviews = (() => {
   }
   function linkMode(on){
     viaLink = on;
-    $("revOrder").readOnly = on; if (!on) linkProd = "";
+    $("revOrder").readOnly = on;
+    if (!on){ linkProds = []; $("revPick").hidden = false; $("revProds").hidden = true; }
     $("revH1").textContent = on ? "Rate your order" : "Which order are you reviewing?";
     $("revOrderL").textContent = on ? "Your review link" : "Order number";
     $("revHint").textContent = on ? "This link is just for you and works once." : "It's on your PDF copy and at the top of your WhatsApp order message.";
@@ -2045,7 +2055,7 @@ var Reviews = (() => {
     $("revForm").reset(); go(1);
     if (prefill && LINK_RE.test(prefill)){
       linkMode(true); $("revOrder").value = prefill; $("revMine").hidden = true;
-      linkProd = prod || "";
+      linkProds = String(prod || "").split(",").map(x => x.trim()).filter(x => /^[a-z0-9-]{1,60}$/.test(x)).slice(0, 10);
     }
     else if (prefill && ORDER_RE.test(prefill)){                 // came from the "Rate your order" link in our WhatsApp message
       $("revOrder").value = prefill;
@@ -2062,7 +2072,7 @@ var Reviews = (() => {
     if (step === 1){
       const o = $("revOrder").value.trim().toUpperCase(); $("revOrder").value = o;
       if (!ORDER_RE.test(o) && !LINK_RE.test(o)) return err("Enter your order number, like SB-261123-AB12.");
-      if (!$("revProduct").value) return err("Choose the product you're reviewing.");
+      if (viaLink ? !linkProds.length : !$("revProduct").value) return err(viaLink ? "This link is missing its products. Message us on WhatsApp for a new one." : "Choose the product you're reviewing.");
       return go(2);
     }
     if (step === 2){ if (!Object.keys(ratingsNow()).length) return err("Tap the stars for at least one line."); return go(3); }
@@ -2071,7 +2081,12 @@ var Reviews = (() => {
     RATE_CHOICES.forEach(c => { const x = document.querySelector(`input[name="ch-${c.k}"]:checked`); if (x) rec[c.k] = x.value; });
     $("revNext").disabled = true;
     try {
-      await new Promise((res, rej) => whenCloud(c => c.submitReview(rec).then(res, rej)));
+      if (viaLink){                                   // one review per product on the link, sent together
+        const { order, product: _p, productName: _n, lot: _l, ...common } = rec;
+        const recs = linkProds.map(id => ({ ...common, product: id, productName: pname(id).slice(0, 80) }));
+        await new Promise((res, rej) => whenCloud(c => c.submitLinkReviews(order, recs).then(res, rej)));
+      }
+      else await new Promise((res, rej) => whenCloud(c => c.submitReview(rec).then(res, rej)));
       close(); $("revOpen").parentNode.hidden = true; $("revDone").hidden = false;
     } catch (x) {
       err(x && x.code === "permission-denied"
@@ -2096,7 +2111,7 @@ refreshAll(); route(); Stats.visit();
 <script type="module">
 // Reads the live catalog, COAs and store settings from Firebase. Visitors can only read; edits happen on admin/.
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
-import { getFirestore, doc, getDoc, getDocs, setDoc, collection, increment, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore-lite.js";
+import { getFirestore, doc, getDoc, getDocs, setDoc, collection, increment, query, where, serverTimestamp, writeBatch } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore-lite.js";
 const app = initializeApp({
   apiKey: "AIzaSyB0p79ljDiBWzE9Pv0xJxQYg4nYOMMLFig",
   authDomain: "spartan-ops.firebaseapp.com",
@@ -2113,9 +2128,15 @@ window.StoreCloud = {
   bump(month, field, key){ return setDoc(doc(db, "stats", month + "~" + key), { [field]: increment(1) }, { merge: true }); },
   // Ratings: anyone can send one as "pending"; only ratings the owner approved can be read here
   submitReview({ order, ...r }){ return setDoc(doc(db, "reviews", order), { ...r, status: "pending", created: serverTimestamp() }); },
+  // in-person link: all its products in one go (reviews/<code>~<product>), so it's all or nothing
+  submitLinkReviews(code, recs){
+    const b = writeBatch(db);
+    recs.forEach(r => b.set(doc(db, "reviews", code + "~" + r.product), { ...r, status: "pending", created: serverTimestamp() }));
+    return b.commit();
+  },
   async reviews(){
     const s = await getDocs(query(collection(db, "reviews"), where("status", "==", "approved")));
-    return s.docs.map(d => d.data());
+    return s.docs.map(d => ({ ...d.data(), _id: d.id }));
   },
   async image(id){ const s = await getDoc(doc(db, "storeImages", id)); return s.exists() ? s.data().data || null : null; },
   coaFile(c){

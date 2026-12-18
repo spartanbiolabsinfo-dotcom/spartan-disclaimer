@@ -74,18 +74,23 @@ service cloud.firestore {
 
     // ----- Customer reviews (guided: stars + preset answers, no free text, no email/phone) -----
     // Each review's ID is its order number. Only a Shipped or Delivered order can leave one, once.
-    // Customers who ordered in person get a one-time link from Admin: their review's ID is the link code
-    // (PL-XXXXXXXX), the link must still exist, and the product must match the one the link was made for.
+    // Customers who ordered in person get a one-time link from Admin for one or more products. Each product's review
+    // is saved as <link code>~<product> (PL-XXXXXXXX~bpc-157-10mg): the link must still exist and list that product,
+    // so each product on a link can be reviewed once. (Links made before multi-product only have "product".)
     // Reviews start "pending"; the site shows only ones an admin set to "approved".
     function star(m, k) { return !(k in m) || (m[k] is int && m[k] >= 1 && m[k] <= 5); }
+    function linkHas(code, p) {
+      let l = get(/databases/$(database)/documents/reviewLinks/$(code)).data;
+      return p == l.product || p in l.get('products', []);
+    }
     function validReview(id, d) {
       return (
           (id.matches('^SB-[0-9]{6}-[A-Z0-9]{4}$')
             && exists(/databases/$(database)/documents/orders/$(id))
             && get(/databases/$(database)/documents/orders/$(id)).data.status in ['shipped', 'delivered'])
-          || (id.matches('^PL-[A-HJ-NP-Z2-9]{8}$')
-            && exists(/databases/$(database)/documents/reviewLinks/$(id))
-            && get(/databases/$(database)/documents/reviewLinks/$(id)).data.product == d.product)
+          || (id.matches('^PL-[A-HJ-NP-Z2-9]{8}~[a-z0-9-]{1,60}$')
+            && id.split('~')[1] == d.product
+            && linkHas(id.split('~')[0], d.product))
         )
         && d.keys().hasOnly(['product', 'productName', 'lot', 'ratings', 'again', 'delivery', 'status', 'created'])
         && d.keys().hasAll(['product', 'ratings', 'status', 'created'])
@@ -109,9 +114,11 @@ service cloud.firestore {
     match /reviewLinks/{id} {
       allow read, delete: if isAdmin();
       allow create: if isAdmin() && id.matches('^PL-[A-HJ-NP-Z2-9]{8}$')
-        && request.resource.data.keys().hasOnly(['name', 'product', 'productName', 'created'])
+        && request.resource.data.keys().hasOnly(['name', 'product', 'products', 'productName', 'created'])
         && str(request.resource.data.name, 0, 60) && str(request.resource.data.product, 1, 60)
-        && str(request.resource.data.productName, 0, 80);
+        && (!('products' in request.resource.data) || (request.resource.data.products is list
+              && request.resource.data.products.size() >= 1 && request.resource.data.products.size() <= 10))
+        && str(request.resource.data.productName, 0, 200);
     }
 
     // ----- Public store: anyone can view, only admins can change -----
