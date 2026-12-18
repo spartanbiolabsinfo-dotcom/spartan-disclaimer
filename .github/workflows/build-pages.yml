@@ -1,0 +1,31 @@
+# Rebuilds the product pages, FAQ, shipping page and sitemap from the live store data,
+# so they follow what you change in Admin. Runs every day, and any time from
+# GitHub > Actions > "Build product pages" > Run workflow.
+name: Build product pages
+on:
+  schedule:
+    - cron: "17 9 * * *"     # daily, about 2 AM Pacific
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["tools/build-pages.mjs"]
+permissions:
+  contents: write
+concurrency: build-pages
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/build-pages.mjs
+      - name: Commit if anything changed
+        run: |
+          git add -A products faq shipping images/p sitemap.xml
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git config user.name "spartan-pages-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update product pages from the store"
+          git push
