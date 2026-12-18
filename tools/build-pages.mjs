@@ -154,7 +154,6 @@ const FAQ = [
   ]],
   ["Testing & COAs", [
     ["Are your products tested?", `<p>Yes. Every peptide lot is sent to an independent, third-party laboratory before it is sold. The lab checks identity and purity and the amount of peptide in the vial, and qualifying products are also screened for endotoxin and heavy metals. If a lot fails, none of it is sold: the whole lot is destroyed. See <a href="/about/">how every lot is verified</a>.</p>`],
-    ["Which labs do the testing?", `<p>Our lots are currently tested by Bioviridian Labs. We also work with Freedom Diagnostics and Janoshik Analytical. Each certificate shows which lab tested that lot.</p>`],
     ["How do I find the COA for my vial?", `<p>Find the lot number printed on your vial label, then enter it in the <a href="/#coa">COA Library</a>. You can also browse every certificate there, or open the certificates for one product from its <a href="/products/">product page</a>.</p>`],
     ["What does purity mean on a COA?", `<p>Purity is the share of the sample that is the target peptide, measured by HPLC (high-performance liquid chromatography). A purity of 99.8% means 99.8% of what the lab measured was the listed compound.</p>`],
     ["Does a COA come with my order?", `<p>Yes. A copy of the certificate for your lot is included in every box, and it stays in the COA Library online.</p>`],
