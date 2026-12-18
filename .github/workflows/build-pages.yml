@@ -20,10 +20,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Install the PDF tool for COA previews
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
       - run: node tools/build-pages.mjs
       - name: Commit if anything changed
         run: |
-          git add -A index.html products faq shipping about images/p sitemap.xml
+          git add -A index.html products faq shipping about images/p images/coa sitemap.xml
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git config user.name "spartan-pages-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

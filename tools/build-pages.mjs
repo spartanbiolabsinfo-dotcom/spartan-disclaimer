@@ -11,7 +11,9 @@
 //
 // Wording for policies lives in POLICY below; edit it there and re-run.
 
-import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync, readdirSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync, readdirSync, mkdtempSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -127,6 +129,41 @@ for (const p of products){
   if (!p.img && existsSync(join(ROOT, repoImg))) p.img = repoImg;
 }
 
+// ---------- COA previews: a small picture of page 1 of each certificate -> images/coa/<lot>-v<version>.jpg ----------
+// Needs pdftoppm (poppler-utils). Without it, previews are skipped and the site shows none.
+const coaThumbs = {};
+{
+  let hasTool = true; try { execFileSync("pdftoppm", ["-v"], { stdio: "ignore" }); } catch (e) { hasTool = false; console.warn("pdftoppm not found: COA previews skipped"); }
+  const dir = join(ROOT, "images/coa"), keep = new Set();
+  if (hasTool){
+    mkdirSync(dir, { recursive: true });
+    const tmp = mkdtempSync(join(tmpdir(), "coa-"));
+    for (const c of coas){
+      if (!c.file) continue;
+      const ver = typeof c.file === "object" ? (c.file.v || 0) + "-" + (c.file.parts || 0) : "r";
+      const name = `${slugify(c.lot)}-v${slugify(String(ver))}.jpg`, rel = `images/coa/${name}`;
+      keep.add(name);
+      if (!existsSync(join(ROOT, rel))){
+        try {
+          let pdf;
+          if (typeof c.file === "string") pdf = readFileSync(join(ROOT, "coas", c.file));
+          else {
+            const parts = [];
+            for (let i = 0; i < (c.file.parts || 0); i++) parts.push(obj((await get(`storeCoaFiles/${encodeURIComponent((c.file.key || c._id) + "_" + i)}`)).fields || {}).data || "");
+            pdf = Buffer.from(parts.join(""), "base64");
+          }
+          const src = join(tmp, "in.pdf"); writeFileSync(src, pdf);
+          execFileSync("pdftoppm", ["-jpeg", "-jpegopt", "quality=82", "-f", "1", "-l", "1", "-scale-to-x", "360", "-scale-to-y", "-1", "-singlefile", src, join(tmp, "out")]);
+          writeFileSync(join(ROOT, rel), readFileSync(join(tmp, "out.jpg")));
+        } catch (e) { console.warn("COA preview", c.lot, e.message); keep.delete(name); continue; }
+      }
+      coaThumbs[c.lot] = rel;
+    }
+    rmSync(tmp, { recursive: true, force: true });
+    for (const f of readdirSync(dir)) if (!keep.has(f)) rmSync(join(dir, f));   // old versions
+  }
+}
+
 // ---------- helpers for page copies ----------
 const ORG = { "@type": "Organization", "@id": `${SITE}/#org`, name: "Spartan Biolabs", url: `${SITE}/` };
 const crumbs = items => ({ "@type": "BreadcrumbList", itemListElement: items.map(([name, url], i) => ({ "@type": "ListItem", position: i + 1, name, item: url })) });
@@ -218,7 +255,7 @@ for (const [k, html] of [["faq", faqHtml], ["shipping", shipHtml]]){
   TEMPLATE = TEMPLATE.replace(re, () => `<!--gen:${k}-->${html}<!--/gen:${k}-->`);
 }
 write("index.html", TEMPLATE);
-write("products/slugs.js", `// Made by tools/build-pages.mjs: product id -> its page address /products/<slug>/\nwindow.SLUGS = ${JSON.stringify(slugs)};\n`);
+write("products/slugs.js", `// Made by tools/build-pages.mjs: product id -> its page address /products/<slug>/, and COA lot -> preview picture\nwindow.SLUGS = ${JSON.stringify(slugs)};\nwindow.COA_THUMBS = ${JSON.stringify(coaThumbs)};\n`);
 
 // ---------- static copies of the store, one per address, so Google can read each page ----------
 function setMeta(html, { path, title, description, image, jsonld }){

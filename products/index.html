@@ -713,6 +713,22 @@
     nav.tabs .t-long{display:none}
   }
 
+  /* ===== COA previews (page 1 of each certificate, made by tools/build-pages.mjs) ===== */
+  .coa.has-th{grid-template-columns:auto minmax(0,1fr) auto}
+  .coa-th{display:block;width:92px;align-self:start;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff;box-shadow:0 2px 8px rgba(28,24,16,.1);transition:transform .15s,box-shadow .15s}
+  .coa-th:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(28,24,16,.16);border-color:var(--gold)}
+  .coa-th img{display:block;width:100%;height:auto}
+  @media (max-width:560px){
+    .coa.has-th{grid-template-columns:72px minmax(0,1fr)}
+    .coa.has-th .coa-th{width:72px;grid-row:span 2}
+    .coa.has-th .coa-acts{grid-column:2;flex-direction:row;min-width:0}
+    .coa.has-th .coa-acts .coa-btn{flex:1}
+  }
+  .pd-lot-l{display:inline-flex;align-items:center;gap:10px;white-space:nowrap}
+  .pd-lot{align-items:center}
+  .pd-lot > span:last-child{white-space:nowrap;text-align:right;font-size:13.5px}
+  .pd-lot-th{width:34px;height:auto;border:1px solid var(--line);border-radius:3px;background:#fff;flex:none}
+
   /* ===== About page ===== */
   #panel-about{max-width:760px;margin-left:auto;margin-right:auto}
   .about-hero{text-align:center;margin:8px 0 6px}
@@ -2027,7 +2043,9 @@ function coaMatches(q){
 }
 function coaCard(c){
   const st = c.result === "fail" ? "fail" : c.result === "pending" ? "pending" : "pass";
-  return `<article class="coa ${st}">
+  const th = c.file && (window.COA_THUMBS || {})[c.lot];
+  return `<article class="coa ${st}${th ? " has-th" : ""}">
+    ${th ? `<a class="coa-th" href="#coa/${encodeURIComponent(c.lot)}" aria-label="View COA for lot ${esc(c.lot)}"><img src="${esc(th)}" alt="Certificate of analysis for lot ${esc(c.lot)}, page 1" loading="lazy" width="360" height="466"></a>` : ""}
     <div class="coa-main">
       <div class="coa-lot">${esc(c.lot)}</div>
       <div class="coa-prod">${esc(c.product || "")}</div>
@@ -2127,7 +2145,7 @@ async function fillProductLots(p){
   if ($("pdLots") !== box) return;
   const lots = coaList.filter(c => c.productId === p.id).sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
   box.innerHTML = lots.length
-    ? `<div class="pd-lots-k">Verified lots</div>` + lots.map(c => `<a class="pd-lot" href="#coa/${encodeURIComponent(c.lot)}"><span>${esc(c.lot)}</span><span>${c.purity ? esc(c.purity) + "% · " : ""}View COA →</span></a>`).join("")
+    ? `<div class="pd-lots-k">Verified lots</div>` + lots.map(c => `<a class="pd-lot" href="#coa/${encodeURIComponent(c.lot)}"><span class="pd-lot-l">${(window.COA_THUMBS || {})[c.lot] ? `<img class="pd-lot-th" src="${esc(window.COA_THUMBS[c.lot])}" alt="" loading="lazy" width="360" height="466">` : ""}${esc(c.lot)}</span><span>${c.purity ? esc(c.purity) + "% · " : ""}View COA →</span></a>`).join("")
     : `<div class="pd-lots-k">Verified lots</div><div class="pd-lot-none">The COA for this product's current lot will be posted here.</div>`;
 }
 // ----- Live store data: catalog, COAs and settings come from Firebase (edited on admin/) -----

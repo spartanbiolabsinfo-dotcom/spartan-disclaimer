@@ -1,2 +1,3 @@
-// Made by tools/build-pages.mjs: product id -> its page address /products/<slug>/
+// Made by tools/build-pages.mjs: product id -> its page address /products/<slug>/, and COA lot -> preview picture
 window.SLUGS = {"reta30":"glp-3-rt-30mg","reta10":"glp-3-rt-10mg","tesamorelin":"tesamorelin-10mg","cjc-ipa":"cjc-1295-ipamorelin-10mg-blend","wolverine":"wolverine10-10mg-blend","klow80":"klow80-80mg-blend","nad":"nad-plus-1000mg","motsc":"mots-c-20mg","pt141":"pt-141-10mg","hcg":"hcg-10000-iu","ghkcu":"ghk-cu-50mg","bacwater":"bacteriostatic-water-10ml"};
+window.COA_THUMBS = {"KW80-12-26":"images/coa/kw80-12-26-v1-6.jpg","RT10-12-26":"images/coa/rt10-12-26-v1-5.jpg","RT30-08-26":"images/coa/rt30-08-26-vr.jpg","RT30-09-26":"images/coa/rt30-09-26-v1-3.jpg","RT30-12-26":"images/coa/rt30-12-26-v1-5.jpg","TS10-26":"images/coa/ts10-26-v2-6.jpg"};
