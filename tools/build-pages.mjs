@@ -2,7 +2,7 @@
 //   products/index.html            list of every visible product
 //   products/<slug>/index.html     one page per visible product
 //   faq/index.html                 FAQ
-//   shipping/index.html            shipping, payment and returns
+//   shipping/index.html            shipping and payment
 //   sitemap.xml                    all of the above + the home page
 //   images/p/<slug>.jpg            each product's first photo
 //
@@ -27,11 +27,9 @@ const POLICY = {
   delivery: "UPS Standard usually takes 1–5 business days within the continental US.",
   where: "We ship within the United States only.",
   tracking: "Once your order ships, we send the UPS tracking number to you on WhatsApp.",
-  damaged: "If a package arrives damaged, or an item is wrong or missing, message us on WhatsApp within 7 days of delivery with a photo of the package and vials. We will send a replacement or refund that item.",
-  lost: "If tracking shows no movement for 7 business days, message us and we will open a claim with UPS and make it right.",
-  returns: "Because these are research materials, we cannot take back opened vials or vials that have left our hands in good condition. Sealed, unopened orders can be returned within 14 days of delivery for a refund of the product price; return shipping is paid by the buyer.",
-  cancel: "You can cancel any time before your order ships, and any payment is refunded in full.",
-  refunds: "Refunds go back the way you paid (Zelle, crypto or card) within 5 business days of approval.",
+  damaged: "If a package arrives damaged, or an item is wrong or missing, message us on WhatsApp within 7 days of delivery with a photo of the package and vials. We will send a replacement for that item. We do not give refunds.",
+  lost: "If tracking shows no movement for 7 business days, message us and we will open a claim with UPS and send a replacement.",
+  cancel: "You can change or cancel your order any time before you pay.",
 };
 
 // ---------- Firestore REST helpers ----------
@@ -183,7 +181,7 @@ ${JSON.stringify(jsonld, null, 1).replace(/</g, "\\u003c")}
   </header>
 ${body}
   <footer>
-    <nav aria-label="Footer"><a href="/">Shop</a><a href="/products/">All products</a><a href="/#coa">COA Library</a><a href="/#reviews">Reviews</a><a href="/faq/">FAQ</a><a href="/shipping/">Shipping &amp; returns</a></nav>
+    <nav aria-label="Footer"><a href="/">Shop</a><a href="/products/">All products</a><a href="/#coa">COA Library</a><a href="/#reviews">Reviews</a><a href="/faq/">FAQ</a><a href="/shipping/">Shipping &amp; payment</a></nav>
     <p>Every Spartan Biolabs peptide lot is independently verified by a third-party laboratory.</p>
     <p><a href="https://wa.me/${WA}" target="_blank" rel="noopener">WhatsApp: ${fmtPhone(WA)}</a></p>
     <p class="ruo-line">Research Use Only. Not for human or veterinary use.</p>
@@ -248,7 +246,7 @@ for (const p of products){
     ${lotsHtml}
     <div class="ruo"><b>Research use only</b>${esc(name)} is sold strictly for laboratory research. It is not for human or veterinary use, and we cannot give advice on using it outside the lab.</div>
     ${others.length ? `<h2>More in ${esc(p.cat)}</h2><div class="grid">${others.map(card).join("")}</div>` : ""}
-    <div class="more"><a href="/faq/">Questions? Read the FAQ</a><a href="/shipping/">Shipping, payment &amp; returns</a></div>
+    <div class="more"><a href="/faq/">Questions? Read the FAQ</a><a href="/shipping/">Shipping &amp; payment</a></div>
   </main>
   <script>
   // Price and stock straight from the store, in case they changed since this page was built.
@@ -313,7 +311,7 @@ const FAQ = [
     ["When will my order ship?", `<p>${esc(POLICY.processing)} ${esc(POLICY.delivery)}</p>`],
     ["How do I track my order?", `<p>${esc(POLICY.tracking)}</p>`],
     ["Do you ship internationally?", `<p>${esc(POLICY.where)}</p>`],
-    ["What if my package arrives damaged?", `<p>${esc(POLICY.damaged)} See <a href="/shipping/">Shipping, payment &amp; returns</a> for the full policy.</p>`],
+    ["What if my package arrives damaged?", `<p>${esc(POLICY.damaged)} See <a href="/shipping/">Shipping &amp; payment</a> for the full policy.</p>`],
   ]],
   ["Testing & COAs", [
     ["Are your products tested?", `<p>Yes. Every peptide lot is sent to an independent, third-party laboratory before it is sold. The lab checks identity and purity, and for most lots the amount of peptide in the vial.</p>`],
@@ -349,12 +347,12 @@ const FAQ = [
     description: "Answers on ordering, payment, shipping, tracking, certificates of analysis and storage for Spartan Biolabs research peptides.", jsonld, body, current: "/faq/" }));
 }
 
-// ---------- Shipping, payment & returns ----------
+// ---------- Shipping & payment ----------
 {
   const body = `
   <main>
-    <div class="crumbs"><a href="/">Home</a> › Shipping, payment &amp; returns</div>
-    <h1>Shipping, Payment &amp; Returns</h1>
+    <div class="crumbs"><a href="/">Home</a> › Shipping &amp; payment</div>
+    <h1>Shipping &amp; Payment</h1>
     <p class="lead">Last updated ${today}. Questions? <a href="https://wa.me/${WA}" target="_blank" rel="noopener">Message us on WhatsApp</a>.</p>
 
     <h2 id="shipping">Shipping</h2>
@@ -377,13 +375,11 @@ const FAQ = [
       </ul>
     </div>
 
-    <h2 id="returns">Returns &amp; refunds</h2>
+    <h2 id="problems">Damaged or lost orders</h2>
     <div class="box">
       <h3>Damaged, wrong or missing items</h3><p>${esc(POLICY.damaged)}</p>
       <h3>Lost packages</h3><p>${esc(POLICY.lost)}</p>
-      <h3>Returns</h3><p>${esc(POLICY.returns)}</p>
-      <h3>Cancellations</h3><p>${esc(POLICY.cancel)}</p>
-      <h3>Refunds</h3><p>${esc(POLICY.refunds)}</p>
+      <h3>Changes and cancellations</h3><p>${esc(POLICY.cancel)}</p>
     </div>
 
     <h2 id="terms">Research use only</h2>
@@ -394,10 +390,10 @@ const FAQ = [
     <div class="more"><a href="/faq/">Read the FAQ</a><a href="/products/">Browse products</a></div>
   </main>`;
   const jsonld = { "@context": "https://schema.org", "@graph": [
-    { "@type": "WebPage", "@id": `${SITE}/shipping/#page`, url: `${SITE}/shipping/`, name: "Shipping, Payment & Returns", dateModified: today, publisher: { "@id": `${SITE}/#org` } },
-    crumbs([["Home", `${SITE}/`], ["Shipping, payment & returns", `${SITE}/shipping/`]]), ORG ] };
-  const html = page({ path: "/shipping/", title: "Shipping, Payment & Returns | Spartan Biolabs",
-    description: `Flat ${money(SHIPPING)} UPS shipping, payment by Zelle, crypto or card, and our policy for damaged, lost and returned orders.`, jsonld, body, current: "/shipping/" });
+    { "@type": "WebPage", "@id": `${SITE}/shipping/#page`, url: `${SITE}/shipping/`, name: "Shipping & Payment", dateModified: today, publisher: { "@id": `${SITE}/#org` } },
+    crumbs([["Home", `${SITE}/`], ["Shipping & payment", `${SITE}/shipping/`]]), ORG ] };
+  const html = page({ path: "/shipping/", title: "Shipping & Payment | Spartan Biolabs",
+    description: `Flat ${money(SHIPPING)} UPS shipping, payment by Zelle, crypto or card, and what happens if an order arrives damaged or gets lost.`, jsonld, body, current: "/shipping/" });
   // keep the old date when nothing else changed, so the page isn't rewritten every day
   const prev = (() => { try { return readFileSync(join(ROOT, "shipping/index.html"), "utf8"); } catch (e) { return ""; } })();
   const m = /Last updated (\d{4}-\d{2}-\d{2})/.exec(prev);
