@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["tools/build-pages.mjs"]
+    paths: ["tools/build-pages.mjs", "index.html"]
 permissions:
   contents: write
 concurrency: build-pages
@@ -23,7 +23,7 @@ jobs:
       - run: node tools/build-pages.mjs
       - name: Commit if anything changed
         run: |
-          git add -A products faq shipping images/p sitemap.xml
+          git add -A index.html products faq shipping images/p sitemap.xml
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git config user.name "spartan-pages-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

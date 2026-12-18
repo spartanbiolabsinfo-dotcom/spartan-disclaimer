@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<base href="/">
+<script src="/products/slugs.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Spartan Biolabs | Third-Party Tested Research Peptides</title>
 <meta name="description" content="Research-use-only peptides with an independent certificate of analysis (COA) for every lot. Look up any COA by lot number. Flat-rate UPS shipping.">
@@ -464,6 +466,24 @@
   .coa-hero-all{display:inline-block;margin-top:14px;color:var(--gold-hi);font-weight:600;font-size:14px}
   .why{display:grid;gap:10px;margin:22px 0 4px}
   @media (min-width:640px){ .why{grid-template-columns:repeat(3,1fr)} }
+  /* ===== FAQ and Shipping pages ===== */
+  #panel-faq,#panel-shipping{max-width:760px;margin-left:auto;margin-right:auto}
+  .info-lead{color:var(--muted);font-size:14.5px;margin:4px 0 6px;text-align:center}
+  .info h3.info-sub{font:600 13px Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.1em;color:var(--gold-hi);margin:26px 0 8px}
+  details.qa{border:1px solid var(--line);border-radius:12px;background:#fff;margin:8px 0;box-shadow:0 1px 2px rgba(28,24,16,.05),0 6px 18px rgba(28,24,16,.06)}
+  details.qa summary{cursor:pointer;padding:14px 16px;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:12px;color:var(--text)}
+  details.qa summary::-webkit-details-marker{display:none}
+  details.qa summary::after{content:"+";color:var(--gold-hi);font-weight:700;font-size:18px;line-height:1}
+  details.qa[open] summary::after{content:"\2212"}
+  details.qa .a{padding:0 16px 14px;color:#4f4a3f;font-size:14.5px;line-height:1.6}
+  details.qa .a p+p{margin-top:8px}
+  .pol{border:1px solid var(--line);border-radius:12px;background:#fff;padding:16px 18px;margin:8px 0 4px;box-shadow:0 1px 2px rgba(28,24,16,.05),0 6px 18px rgba(28,24,16,.06);color:#3d3930;font-size:14.5px;line-height:1.6}
+  .pol ul{margin:0 0 0 18px}
+  .pol li+li{margin-top:6px}
+  .pol h4{font-size:14.5px;margin:14px 0 2px;color:var(--text)}
+  .pol h4:first-child{margin-top:0}
+  .info .ruo-note{text-align:center;font-size:11.5px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-top:14px}
+  .info-more{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:22px 0 6px}
   .foot-links{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin:10px 0 4px;font-size:13px}
   .foot-links a{color:var(--text);text-decoration:none}
   .foot-links a:hover{color:var(--gold-hi)}
@@ -716,7 +736,7 @@
   <nav class="tabs">
     <a href="#home" data-tab="home" class="active">Home</a>
     <span class="tdiv" aria-hidden="true"></span>
-    <a href="#catalog" data-tab="catalog">Shop</a>
+    <a href="/products/" data-tab="catalog">Shop</a>
     <span class="tdiv" aria-hidden="true"></span>
     <a href="#coa" data-tab="coa">COA Library</a>
     <span class="tdiv" aria-hidden="true"></span>
@@ -803,6 +823,78 @@
     </section>
   </section>
 
+  <!-- ===== FAQ (content written by tools/build-pages.mjs) ===== -->
+  <section class="panel" id="panel-faq">
+<!--gen:faq-->
+    <div class="info">
+      <h2 class="sect">FAQ</h2>
+      <p class="info-lead">Can't find your answer? <a class="wa-link" href="https://wa.me/12089571737" target="_blank" rel="noopener">Message us on WhatsApp</a>.</p>
+      <h3 class="info-sub">Ordering &amp; payment</h3>
+      <details class="qa"><summary>How do I place an order?</summary><div class="a"><p>Add products on the <a href="/#catalog">Shop</a> tab, tap <b>Review Order</b>, fill in your shipping details and tap <b>Place Order</b>. Your order opens in WhatsApp, ready to send. We reply with a confirmed quote and payment details.</p></div></details>
+      <details class="qa"><summary>Do I need an account?</summary><div class="a"><p>No. There are no accounts and no passwords. Your order goes to us on WhatsApp, and a PDF copy stays on your device under <b>My orders</b>.</p></div></details>
+      <details class="qa"><summary>Which payment methods do you take?</summary><div class="a"><p>Zelle, crypto and card. Paying with Crypto or Zelle takes 10% off your order. Payment details come with your quote on WhatsApp.</p></div></details>
+      <details class="qa"><summary>Do you offer bulk pricing?</summary><div class="a"><p>Yes. Message us on WhatsApp with the products and amounts you need and we will quote you.</p></div></details>
+      <details class="qa"><summary>Can I change or cancel my order?</summary><div class="a"><p>You can change or cancel your order any time before you pay. Just message us on WhatsApp.</p></div></details>
+      <h3 class="info-sub">Shipping</h3>
+      <details class="qa"><summary>How much is shipping?</summary><div class="a"><p>A flat $25 per order, sent UPS Standard.</p></div></details>
+      <details class="qa"><summary>When will my order ship?</summary><div class="a"><p>Orders ship within 1–2 business days after payment is confirmed. UPS Standard usually takes 1–5 business days within the continental US.</p></div></details>
+      <details class="qa"><summary>How do I track my order?</summary><div class="a"><p>Once your order ships, we send the UPS tracking number to you on WhatsApp.</p></div></details>
+      <details class="qa"><summary>Do you ship internationally?</summary><div class="a"><p>We ship within the United States only.</p></div></details>
+      <details class="qa"><summary>What if my package arrives damaged?</summary><div class="a"><p>If a package arrives damaged, or an item is wrong or missing, message us on WhatsApp within 7 days of delivery with a photo of the package and vials. We will send a replacement for that item. We do not give refunds. See <a href="/shipping/">Shipping &amp; payment</a> for the full policy.</p></div></details>
+      <h3 class="info-sub">Testing &amp; COAs</h3>
+      <details class="qa"><summary>Are your products tested?</summary><div class="a"><p>Yes. Every peptide lot is sent to an independent, third-party laboratory before it is sold. The lab checks identity and purity, and for most lots the amount of peptide in the vial.</p></div></details>
+      <details class="qa"><summary>How do I find the COA for my vial?</summary><div class="a"><p>Find the lot number printed on your vial label, then enter it in the <a href="/#coa">COA Library</a>. You can also browse every certificate there, or open the certificates for one product from its <a href="/products/">product page</a>.</p></div></details>
+      <details class="qa"><summary>What does purity mean on a COA?</summary><div class="a"><p>Purity is the share of the sample that is the target peptide, measured by HPLC (high-performance liquid chromatography). A purity of 99.8% means 99.8% of what the lab measured was the listed compound.</p></div></details>
+      <details class="qa"><summary>Does a COA come with my order?</summary><div class="a"><p>Yes. A copy of the certificate for your lot is included in every box, and it stays in the COA Library online.</p></div></details>
+      <h3 class="info-sub">Products</h3>
+      <details class="qa"><summary>What does “research use only” mean?</summary><div class="a"><p>Our products are sold only for laboratory and in-vitro research. They are not for human or veterinary use, not food or supplements, and not drugs. You must be 21 or older to buy.</p></div></details>
+      <details class="qa"><summary>Can you tell me how to use a product?</summary><div class="a"><p>No. Because our products are for research use only, we cannot give dosing, usage or health advice. Each product page lists published research areas only.</p></div></details>
+      <details class="qa"><summary>What form do the peptides come in?</summary><div class="a"><p>Most peptides ship as lyophilized powder, single vial. The form for each product is listed on its <a href="/products/">product page</a>.</p></div></details>
+      <details class="qa"><summary>How should vials be stored?</summary><div class="a"><p>Keep sealed vials cool, dry and away from light. For storage longer than a few weeks, standard lab practice is a refrigerator or freezer. Let a cold vial reach room temperature before opening it, so moisture doesn't collect inside.</p></div></details>
+      <h3 class="info-sub">Reviews</h3>
+      <details class="qa"><summary>Are the reviews real?</summary><div class="a"><p>Yes. A review can only be left with the order number of a real order that has shipped, once per order, and our team checks each one before it counts. See them on the <a href="/#reviews">Reviews</a> tab.</p></div></details>
+      <div class="info-more"><a class="cta" href="/shipping/">Shipping &amp; payment</a><a class="cta gold" href="/products/">Shop the catalog</a></div>
+      <div class="ruo-note">Research use only · Not for human or veterinary use</div>
+    </div>
+<!--/gen:faq-->
+  </section>
+
+  <!-- ===== SHIPPING & PAYMENT (content written by tools/build-pages.mjs) ===== -->
+  <section class="panel" id="panel-shipping">
+<!--gen:shipping-->
+    <div class="info">
+      <h2 class="sect">Shipping &amp; Payment</h2>
+      <p class="info-lead">Questions? <a class="wa-link" href="https://wa.me/12089571737" target="_blank" rel="noopener">Message us on WhatsApp</a>.</p>
+      <h3 class="info-sub">Shipping</h3>
+      <div class="pol"><ul>
+        <li><b>Cost:</b> a flat $25 per order, UPS Standard.</li>
+        <li><b>When it ships:</b> Orders ship within 1–2 business days after payment is confirmed.</li>
+        <li><b>Delivery time:</b> UPS Standard usually takes 1–5 business days within the continental US.</li>
+        <li><b>Where we ship:</b> We ship within the United States only.</li>
+        <li><b>Tracking:</b> Once your order ships, we send the UPS tracking number to you on WhatsApp.</li>
+      </ul></div>
+      <h3 class="info-sub">Payment</h3>
+      <div class="pol"><ul>
+        <li><b>Methods:</b> Zelle, crypto and card.</li>
+        <li><b>Discount:</b> 10% off when you pay with Crypto or Zelle.</li>
+        <li><b>How it works:</b> after you send your order on WhatsApp, we reply with a confirmed quote and payment details. Your order ships once payment is received.</li>
+      </ul></div>
+      <h3 class="info-sub">Damaged or lost orders</h3>
+      <div class="pol">
+        <h4>Damaged, wrong or missing items</h4><p>If a package arrives damaged, or an item is wrong or missing, message us on WhatsApp within 7 days of delivery with a photo of the package and vials. We will send a replacement for that item. We do not give refunds.</p>
+        <h4>Lost packages</h4><p>If tracking shows no movement for 7 business days, message us and we will open a claim with UPS and send a replacement.</p>
+        <h4>Changes and cancellations</h4><p>You can change or cancel your order any time before you pay.</p>
+      </div>
+      <h3 class="info-sub">Research use only</h3>
+      <div class="pol">
+        <p>All products are intended strictly for laboratory research use only. They are not intended for human or veterinary use, consumption, clinical use, diagnostic purposes, or therapeutic applications. Buyers must be 21 or older.</p>
+        <p>By purchasing, the buyer accepts responsibility for handling, storing and using all products in line with applicable laws, regulations and appropriate laboratory practices. Spartan Biolabs makes no representations about the suitability of its products for any purpose outside of laboratory research.</p>
+      </div>
+      <div class="info-more"><a class="cta" href="/faq/">Read the FAQ</a><a class="cta gold" href="/products/">Shop the catalog</a></div>
+    </div>
+<!--/gen:shipping-->
+  </section>
+
   <!-- ===== CATALOG (Shop) ===== -->
   <section class="panel" id="panel-catalog">
     <p class="note" style="margin-top:14px">Every peptide lot is third-party tested. COA included with each order. Tap any product for details.</p>
@@ -811,7 +903,7 @@
 
   <!-- ===== PRODUCT PAGE ===== -->
   <section class="panel" id="panel-product">
-    <a href="#catalog" class="back">← Back to shop</a>
+    <a href="/products/" class="back">← Back to shop</a>
     <div id="productView"></div>
   </section>
 
@@ -891,7 +983,7 @@
     <p>Every Spartan Biolabs peptide lot is independently verified by a third-party laboratory.</p>
     <p><a class="wa-link" href="https://wa.me/12089571737" target="_blank" rel="noopener">WhatsApp: <span class="wa-num">+1 (208) 957-1737</span></a></p>
     <div class="social-line foot"><a href="https://www.instagram.com/Spartan.bio.labs" target="_blank" rel="noopener" aria-label="Spartan Biolabs on Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg><span>Instagram</span></a><a href="https://www.tiktok.com/@spartanblabs" target="_blank" rel="noopener" aria-label="Spartan Biolabs on TikTok"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 3c.3 2.3 1.7 3.9 4 4.1v3.1c-1.5.1-2.9-.4-4-1.2v6.3c0 3.4-2.6 5.7-5.8 5.7-3.1 0-5.6-2.5-5.6-5.6 0-3.5 3.1-6 6.6-5.4v3.3c-1.6-.4-3.3.7-3.3 2.2 0 1.3 1 2.3 2.3 2.3 1.4 0 2.4-1 2.4-2.6V3h3.4z"/></svg><span>TikTok</span></a><a href="https://linktr.ee/spartanbiolabs.info" target="_blank" rel="noopener" aria-label="All Spartan Biolabs links on Linktree"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 13.5V21"/><path d="M12 3v7"/><path d="M5.5 5.5 12 10l6.5-4.5"/><path d="M4 11h16"/><path d="M5.5 16.5 12 12l6.5 4.5"/></svg><span>Linktree</span></a></div>
-    <nav class="foot-links" aria-label="More pages"><a href="/products/">All products</a><a href="/faq/">FAQ</a><a href="/shipping/">Shipping &amp; payment</a></nav>
+    <nav class="foot-links" aria-label="More pages"><a href="/products/">Shop</a><a href="/faq/">FAQ</a><a href="/shipping/">Shipping &amp; payment</a></nav>
     <p style="font-size:11px;color:#555;margin-top:10px">Research Use Only. Not for human or veterinary use.</p>
   </footer>
 </div>
@@ -1092,7 +1184,7 @@ function renderCatalog(){
     const items = PRODUCTS.filter(p => p.cat === cat);
     if (!items.length) return "";
     return `<h2 class="sect">${cat}</h2><div class="grid">` + items.map(p => `
-      <a class="card ${qty[p.id] ? "in" : ""}" href="#p/${p.id}">
+      <a class="card ${qty[p.id] ? "in" : ""}" href="${pUrl(p.id)}">
         ${photo(p)}
         <div class="cn">${esc(p.name)}</div>
         <div class="cs">${esc(p.spec)}</div>
@@ -1108,15 +1200,15 @@ function renderHome(){
   const feat = PRODUCTS.filter(p => p.featured).slice(0, 2);
   $("homeFeatured").innerHTML = !feat.length ? "" : `<h2 class="sect">Featured</h2><div class="feat-grid ${feat.length === 1 ? "one" : ""}">` + feat.map(p => `
     <article class="feat">
-      <a class="feat-ph" href="#p/${p.id}">${photo(p, "", true)}</a>
+      <a class="feat-ph" href="${pUrl(p.id)}">${photo(p, "", true)}</a>
       <div class="feat-body">
         <div class="feat-cat">${esc(p.cat)}</div>
         ${rateTag(p.id)}
-        <a class="feat-name" href="#p/${p.id}">${esc(p.name)} <span>${esc(p.spec)}</span></a>
+        <a class="feat-name" href="${pUrl(p.id)}">${esc(p.name)} <span>${esc(p.spec)}</span></a>
         <p class="feat-desc">${esc(p.desc)}</p>
         <div class="feat-price">${money(p.price)}${p.soon ? '<span class="soldout soon">Coming soon</span>' : p.soldOut ? '<span class="soldout">Sold out</span>' : qty[p.id] ? `<span class="badge">${qty[p.id]} in order</span>` : ""}</div>
         <div class="feat-acts">
-          <a class="cta" href="#p/${p.id}">Details</a>
+          <a class="cta" href="${pUrl(p.id)}">Details</a>
           ${p.soldOut || p.soon ? "" : `<button type="button" class="cta gold" data-feat-add="${esc(p.id)}">Add to order</button>`}
         </div>
       </div>
@@ -1168,12 +1260,12 @@ function galSync(p){
   document.querySelectorAll(".gal-th").forEach((b, j) => b.classList.toggle("on", j === i));
 }
 $("productView").addEventListener("click", e => {
-  const p = byId[(location.hash.match(/^#p\/(.+)$/) || [])[1]]; if (!p) return;
+  const p = byId[curPid()]; if (!p) return;
   const st = e.target.closest("[data-gstep]"); if (st) { galGo(galIndex() + +st.dataset.gstep); return; }
   const to = e.target.closest("[data-gto]"); if (to) { galGo(+to.dataset.gto); return; }
   const z = e.target.closest("[data-zoom]"); if (z) openZoom(p, +z.dataset.zoom);
 });
-$("productView").addEventListener("scroll", e => { if (e.target.id === "galTrack") { clearTimeout(window.__galT); window.__galT = setTimeout(() => { const p = byId[location.hash.slice(3)]; if (p) galSync(p); }, 60); } }, true);
+$("productView").addEventListener("scroll", e => { if (e.target.id === "galTrack") { clearTimeout(window.__galT); window.__galT = setTimeout(() => { const p = byId[curPid()]; if (p) galSync(p); }, 60); } }, true);
 // Full-size photo (pinch to zoom on phones)
 function openZoom(p, i){
   const e = photosOf(p)[i]; const src = imgSrc(e); if (!src) return;
@@ -1188,7 +1280,7 @@ function openZoom(p, i){
 // ----- Product page -----
 function renderProduct(id){
   const p = byId[id];
-  if (!p) { location.hash = "#catalog"; return; }
+  if (!p) { if (!window.__storeLoaded) return; nav("/products/"); return; }
   const facts = { ...(p.facts || {}), "Form": p.form || DEFAULT_FORM, "Verification": p.tested || DEFAULT_TESTED };
   $("productView").innerHTML = `
     <div class="pd">
@@ -1233,7 +1325,7 @@ function renderOrderList(){
   $("products").innerHTML = chosen.map(p => `
     <div class="prod on">
       ${photo(p, "thumb")}
-      <div class="pinfo"><a href="#p/${p.id}"><div class="pname">${esc(p.name)}</div><div class="pspec">${esc(p.spec)}</div></a></div>
+      <div class="pinfo"><a href="${pUrl(p.id)}"><div class="pname">${esc(p.name)}</div><div class="pspec">${esc(p.spec)}</div></a></div>
       <div class="price">${money(p.price)}</div>
       <div class="qty">
         <button aria-label="Remove one" data-id="${p.id}" data-d="-1">−</button>
@@ -1285,11 +1377,50 @@ function refreshAll(){
 
 // ----- Routing: #home (default), #catalog (Shop), #coa, #coa/<lot>, #order, #p/<id> -----
 let view = "home", routedOnce = false;
+// Real page addresses: /products/<slug>/ (one page per product), /products/ (Shop), /faq/, /shipping/.
+// Everything else still uses #home, #coa/<lot> (label QR codes), #review/... and #order on the home address.
+// Each address also has a static copy made by tools/build-pages.mjs so Google can read it.
+const SLUGS = window.SLUGS || {}, ID_BY_SLUG = Object.fromEntries(Object.entries(SLUGS).map(([id, s]) => [s, id]));
+function pUrl(id){ return SLUGS[id] ? "/products/" + SLUGS[id] + "/" : "/#p/" + encodeURIComponent(id); }
+function pathView(){
+  const m = location.pathname.match(/^\/products\/([^/]+)\/?$/);
+  if (m) return { view: "product", pid: ID_BY_SLUG[m[1]] || decodeURIComponent(m[1]) };
+  if (/^\/products\/?$/.test(location.pathname)) return { view: "catalog" };
+  if (/^\/faq\/?$/.test(location.pathname)) return { view: "faq" };
+  if (/^\/shipping\/?$/.test(location.pathname)) return { view: "shipping" };
+  return null;
+}
+function curPid(){
+  const v = pathView(); if (v) return v.view === "product" ? v.pid : "";
+  const m = location.hash.match(/^#p\/(.+)$/); return m ? decodeURIComponent(m[1]) : "";
+}
+function nav(url){ try { history.pushState(null, "", url); } catch (e) { location.href = url; return; } route(); }
+// Links to store pages switch views in place (no reload), so the cart and the entry notice carry over.
+document.addEventListener("click", e => {
+  if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const a = e.target.closest("a[href]"); if (!a || a.target || a.hasAttribute("download")) return;
+  let u; try { u = new URL(a.href, location.href); } catch (x) { return; }
+  if (u.origin !== location.origin || !(u.pathname === "/" || /^\/(products(\/[^/]+)?|faq|shipping)\/?$/.test(u.pathname))) return;
+  if (location.pathname === "/" && u.pathname === "/" && u.search === location.search && u.hash) return;   // plain #tab change on home
+  e.preventDefault();
+  if (u.href !== location.href) nav(u.pathname + u.search + u.hash); else window.scrollTo(0, 0);
+});
+const TITLES = { faq: "FAQ | Ordering, Shipping, COAs | Spartan Biolabs", shipping: "Shipping & Payment | Spartan Biolabs", catalog: "Research Peptides | Third-Party Tested, COA by Lot | Spartan Biolabs" };
+const HOME_TITLE = "Spartan Biolabs | Third-Party Tested Research Peptides";
+let lastRouted = "";
 function route(){
-  const h = location.hash.replace(/^#/, "");
+  // a #tab link followed from a page address goes back to the home address
+  if (location.pathname !== "/" && location.hash.length > 1) { try { history.replaceState(null, "", "/" + location.search + location.hash); } catch (e) {} }
+  // old #p/<id> links forward to the product's own address
+  { const m = location.hash.match(/^#p\/(.+)$/); if (m && SLUGS[decodeURIComponent(m[1])]) try { history.replaceState(null, "", pUrl(decodeURIComponent(m[1])) + location.search); } catch (e) {} }
+  if (routedOnce && location.href === lastRouted) return;      // hashchange and popstate can both fire for one step
+  lastRouted = location.href;
+  const pv = pathView();
+  const h = pv ? "" : location.hash.replace(/^#/, "");
   const prevView = view;
   if (!h.startsWith("coa/") && !$("coaViewer").hidden) hideCoa();   // back button closes an open certificate
-  if (h.startsWith("p/")) { view = "product"; renderProduct(h.slice(2)); }
+  if (pv) { view = pv.view; if (view === "product") renderProduct(pv.pid); }
+  else if (h.startsWith("p/")) { view = "product"; renderProduct(decodeURIComponent(h.slice(2))); }
   else if (h === "order") view = "order";
   else if (h === "coa" || h.startsWith("coa/")) {
     view = "coa";
@@ -1308,7 +1439,8 @@ function route(){
   else { view = "home"; loadCoas().then(renderHomeCoa); }
   document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + view));
   Stats.page(view === "catalog" ? "shop" : view);
-  if (view === "product") Stats.product(h.slice(2));
+  if (view === "product") Stats.product(curPid());
+  { const p = view === "product" && byId[curPid()]; document.title = p ? `${p.name} ${p.spec} | Research Peptide with COA | Spartan Biolabs` : TITLES[view] || HOME_TITLE; }
   const tabFor = { home: "home", catalog: "catalog", product: "catalog", coa: "coa", reviews: "reviews", order: "order" }[view];
   document.querySelectorAll(".tabs a").forEach(a => a.classList.toggle("active", a.dataset.tab === tabFor));
   updateBars();
@@ -1321,6 +1453,7 @@ function updateBars(){
   $("cartBar").classList.toggle("hidden", view === "order" || !has);
 }
 window.addEventListener("hashchange", route);
+window.addEventListener("popstate", route);
 
 // ----- Send / copy -----
 // One order number per order, so the PDF copy and the WhatsApp message match.
@@ -1764,7 +1897,7 @@ async function openCoa(lot){
   $("cvDl").hidden = true;
   const prod = byId[c.productId];
   $("cvShop").hidden = !prod;
-  if (prod) { $("cvShop").href = "#p/" + prod.id; $("cvShop").textContent = `Shop ${prod.name} ${prod.spec} →`; }
+  if (prod) { $("cvShop").href = pUrl(prod.id); $("cvShop").textContent = `Shop ${prod.name} ${prod.spec} →`; }
   $("cvPages").innerHTML = `<p class="cv-msg">Loading certificate…</p>`;
   let url = "";
   try {
@@ -1926,15 +2059,15 @@ function applyStore(data){
 }
 window.storeLoaded = data => {
   cloudDone();
-  if (!data) return;                                   // offline: keep what's showing
+  window.__storeLoaded = true;
+  if (!data || JSON.stringify(data) === storeSig) { if (view === "product") renderProduct(curPid()); return; }   // offline or unchanged: keep what's showing
   const sig = JSON.stringify(data);
-  if (sig === storeSig) return;
   storeSig = sig;
   if (!applyStore(data)) { try { localStorage.removeItem(STORE_KEY); } catch (e) {} return; }
   try { localStorage.setItem(STORE_KEY, sig); } catch (e) {}
   indexCatalog(); applyContact();
   refreshAll();
-  if (view === "product") renderProduct(location.hash.slice(3));
+  if (view === "product") renderProduct(curPid());
   if (view === "coa") loadCoas().then(renderCoaResults);
 };
 // Photos uploaded on the admin page (kept on this device after the first download)
@@ -2014,7 +2147,7 @@ var Reviews = (() => {
       loading = false; byId = null; render();
       if ((list || []).length){                          // product stars appear once scores are in
         renderCatalog(); renderHome();
-        if (view === "product") renderProduct(location.hash.slice(3));
+        if (view === "product") renderProduct(curPid());
       }
     }));
   }
@@ -2051,7 +2184,7 @@ var Reviews = (() => {
         ${again || quick ? `<div class="rate-facts">${again ? `<span>${again}% would order again</span>` : ""}${quick ? `<span>${quick}% delivered within 4 days</span>` : ""}</div>` : ""}
       </div>
       ${prods.length ? `<div class="rate-prods">${prods.map(p => { const v = mean(byProd[p.id]); return `
-        <a class="rate-prod" href="#p/${esc(p.id)}"><div><b>${esc(p.name)}</b><small>${esc(p.spec)}</small></div>
+        <a class="rate-prod" href="${esc(pUrl(p.id))}"><div><b>${esc(p.name)}</b><small>${esc(p.spec)}</small></div>
           <div class="rate-prod-r">${stars(v)}<span>${v.toFixed(1)} · ${byProd[p.id].length} rating${byProd[p.id].length === 1 ? "" : "s"}</span></div></a>`; }).join("")}</div>` : ""}`;
   }
   let step = 1;
