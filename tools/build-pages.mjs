@@ -306,6 +306,14 @@ write(SLUGS_FILE, JSON.stringify(slugs, null, 2) + "\n");
   copyPage("faq/index.html", { path: "/faq/", title: "FAQ | Ordering, Shipping, COAs | Spartan Biolabs",
     description: "Answers on ordering, payment, shipping, tracking, certificates of analysis and storage for Spartan Biolabs research peptides.", jsonld }, "faq");
 }
+// About
+{
+  const jsonld = { "@context": "https://schema.org", "@graph": [
+    { "@type": "AboutPage", "@id": `${SITE}/about/#page`, url: `${SITE}/about/`, name: "About Spartan Biolabs", about: { "@id": `${SITE}/#org` } },
+    crumbs([["Home", `${SITE}/`], ["About", `${SITE}/about/`]]), ORG ] };
+  copyPage("about/index.html", { path: "/about/", title: "About Us | How Every Lot Is Verified | Spartan Biolabs",
+    description: "Who we are and how every Spartan Biolabs peptide lot is independently tested, with a public certificate of analysis for each lot.", jsonld }, "about");
+}
 // Shipping & payment
 {
   const jsonld = { "@context": "https://schema.org", "@graph": [
@@ -325,6 +333,7 @@ write(SLUGS_FILE, JSON.stringify(slugs, null, 2) + "\n");
     entry(`${SITE}/`, `${SITE}/images/share.jpg`, false),
     entry(`${SITE}/products/`, "", changedFiles.has("products/index.html")),
     ...products.map(p => entry(p.url, p.img ? `${SITE}/${p.img}` : "", changedFiles.has(`products/${p.slug}/index.html`))),
+    entry(`${SITE}/about/`, "", changedFiles.has("about/index.html")),
     entry(`${SITE}/faq/`, "", changedFiles.has("faq/index.html")),
     entry(`${SITE}/shipping/`, "", changedFiles.has("shipping/index.html")),
   ];
