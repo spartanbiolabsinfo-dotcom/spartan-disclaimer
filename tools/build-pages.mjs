@@ -197,12 +197,8 @@ const FAQ = [
   ]],
   ["Products", [
     ["What does “research use only” mean?", `<p>Our products are sold only for laboratory and in-vitro research. They are not for human or veterinary use, not food or supplements, and not drugs. You must be 21 or older to buy.</p>`],
-    ["Can you tell me how to use a product?", `<p>No. Because our products are for research use only, we cannot give dosing, usage or health advice. Each product page lists published research areas only.</p>`],
     ["What form do the peptides come in?", `<p>Most peptides ship as ${esc(DEFAULT_FORM.toLowerCase())}. The form for each product is listed on its <a href="/products/">product page</a>.</p>`],
     ["How should vials be stored?", `<p>Keep sealed vials cool, dry and away from light. For storage longer than a few weeks, standard lab practice is a refrigerator or freezer. Let a cold vial reach room temperature before opening it, so moisture doesn't collect inside.</p>`],
-  ]],
-  ["Reviews", [
-    ["Are the reviews real?", `<p>Yes. A review can only be left with the order number of a real order that has shipped, once per order, and our team checks each one before it counts. See them on the <a href="/#reviews">Reviews</a> tab.</p>`],
   ]],
 ];
 
