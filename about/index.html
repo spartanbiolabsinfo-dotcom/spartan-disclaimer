@@ -664,6 +664,8 @@
   .steps li::before{content:counter(st);width:34px;height:34px;border-radius:50%;background:var(--gold);color:#16130a;font:700 15px Inter,system-ui,sans-serif;display:flex;align-items:center;justify-content:center}
   .steps b{display:block;color:var(--text);font-size:15px}
   .steps span{color:#4f4a3f;font-size:14px;line-height:1.55}
+  .story p+p{margin-top:10px}
+  .story-sign{font:600 13px Cinzel,Georgia,serif;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-hi);text-align:center;margin-top:16px !important}
   .coa-read{display:grid;gap:0}
   .coa-read div{display:grid;grid-template-columns:120px 1fr;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
   .coa-read div:first-child{border-top:none;padding-top:0}
@@ -894,9 +896,13 @@
       </div>
 
       <h3 class="info-sub">Our story</h3>
-      <div class="pol">
-        <p>Spartan Biolabs started two years ago in Boise, Idaho, as a small operation sourcing peptides for our own research. Along the way we saw how easy it is to get burned online: mislabeled vials, certificates that don't match the product, and contaminated batches.</p>
-        <p style="margin-top:8px">So we started buying directly at the source and sending every lot to independent labs before trusting it. Now we offer that same standard to other researchers: high-purity research materials, with the lab results to prove it.</p>
+      <div class="pol story">
+        <p>Spartan Biolabs started two years ago as a small operation buying peptides for our own research.</p>
+        <p>It didn't take long to see how broken the online market is. Vials that didn't match their labels. Certificates that looked official but didn't belong to the product in the box. Batches that came back contaminated when they were finally tested. Too many researchers were paying for material they couldn't trust, and had no way of knowing.</p>
+        <p>So we stopped trusting and started verifying. We began buying directly at the source and sending every single lot to an independent third-party lab before using it. If a lot didn't pass, none of it was used: the whole batch was destroyed and reported back to the manufacturer.</p>
+        <p>That standard is what Spartan Biolabs is built on today. Every lot we sell has passed independent testing for identity, purity and content, and qualifying products are also screened for endotoxin and heavy metals. Every result is public in our <a href="#coa">COA Library</a>, matched to the lot number on your vial.</p>
+        <p>Our goal is simple: give researchers access to high-purity materials they don't have to second-guess, with the paperwork to prove it.</p>
+        <p class="story-sign">Precision. Verification. Research.</p>
       </div>
 
       <div class="why">
