@@ -132,7 +132,7 @@ const ORG = { "@type": "Organization", "@id": `${SITE}/#org`, name: "Spartan Bio
 const crumbs = items => ({ "@type": "BreadcrumbList", itemListElement: items.map(([name, url], i) => ({ "@type": "ListItem", position: i + 1, name, item: url })) });
 const avail = s => s === "soldout" ? "https://schema.org/OutOfStock" : s === "soon" ? "https://schema.org/PreOrder" : "https://schema.org/InStock";
 const fullName = p => `${p.name}${p.spec ? " " + p.spec : ""}`;
-const discNames = Object.entries(DISC).filter(([, v]) => +v > 0).map(([k]) => k);
+const discNames = Object.entries(DISC).filter(([, v]) => +v > 0).map(([k]) => k).sort((a, b) => ["Zelle", "Crypto", "Card"].indexOf(a) - ["Zelle", "Crypto", "Card"].indexOf(b));   // fixed order, so pages do not change between runs
 const discLine = discNames.length ? `${pct(DISC[discNames[0]])}% off when you pay with ${discNames.join(" or ")}` : "";
 const clip = (s, n = 160) => s.length > n ? s.slice(0, n - 3).replace(/\s+\S*$/, "") + "…" : s;
 
