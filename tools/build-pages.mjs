@@ -3,6 +3,7 @@
 //   - writes products/slugs.js (product id -> /products/<slug>/), loaded by the store
 //   - writes a copy of index.html for each address, with that page's title, description, Google data
 //     and content already filled in: products/<slug>/, products/ (Shop), faq/, shipping/
+//   - writes the research articles (tools/research/*.mjs) to research/<slug>/ and the list to research/
 //   - writes images/p/<slug>.jpg (each product's first photo, for Google and link previews) and sitemap.xml
 // The copies are the same app, so the store works the same on every address.
 //
@@ -15,7 +16,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync, readdirSync
 import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = "https://" + (existsSync(join(ROOT, "CNAME")) ? readFileSync(join(ROOT, "CNAME"), "utf8").trim() : "spartanbio-labs.com");
@@ -239,6 +240,18 @@ const shipHtml = `
       <div class="info-more"><a class="cta" href="/faq/">Read the FAQ</a><a class="cta gold" href="/products/">Shop the catalog</a></div>
     </div>
 `;
+// ---------- research articles (one file each in tools/research/) ----------
+const RDIR = join(ROOT, "tools/research");
+const articles = [];
+for (const f of existsSync(RDIR) ? readdirSync(RDIR).filter(f => f.endsWith(".mjs")).sort() : []){
+  const a = (await import(pathToFileURL(join(RDIR, f)).href)).default;
+  if (!a || !a.slug || !a.title || !a.body) throw new Error(`tools/research/${f}: needs slug, title and body`);
+  articles.push({ pids: [], facts: [], sources: [], related: [], ...a });
+}
+articles.sort((a, b) => (a.kind === b.kind ? 0 : a.kind === "guide" ? -1 : 1) || a.title.localeCompare(b.title));
+const researchByPid = {};
+for (const a of articles) if (a.kind === "profile") for (const pid of a.pids) researchByPid[pid] = a.slug;
+
 let TEMPLATE = readFileSync(join(ROOT, "index.html"), "utf8");
 for (const [k, html] of [["faq", faqHtml], ["shipping", shipHtml]]){
   const re = new RegExp(`<!--gen:${k}-->[\\s\\S]*?<!--/gen:${k}-->`);
@@ -246,7 +259,7 @@ for (const [k, html] of [["faq", faqHtml], ["shipping", shipHtml]]){
   TEMPLATE = TEMPLATE.replace(re, () => `<!--gen:${k}-->${html}<!--/gen:${k}-->`);
 }
 write("index.html", TEMPLATE);
-write("products/slugs.js", `// Made by tools/build-pages.mjs: product id -> its page address /products/<slug>/, and COA lot -> preview picture\nwindow.SLUGS = ${JSON.stringify(slugs)};\nwindow.COA_THUMBS = ${JSON.stringify(coaThumbs)};\n`);
+write("products/slugs.js", `// Made by tools/build-pages.mjs: product id -> its page address /products/<slug>/, and COA lot -> preview picture\nwindow.SLUGS = ${JSON.stringify(slugs)};\nwindow.COA_THUMBS = ${JSON.stringify(coaThumbs)};\nwindow.RESEARCH = ${JSON.stringify({ byPid: researchByPid })};\n`);
 
 // ---------- static copies of the store, one per address, so Google can read each page ----------
 function setMeta(html, { path, title, description, image, jsonld }){
@@ -283,6 +296,11 @@ function copyPage(rel, opts, panel, fill){
 }
 const card = p => `<a class="card" href="/products/${p.slug}/"><div class="ph">${p.img ? `<img src="/${p.img}" alt="${esc(fullName(p))}" loading="lazy">` : ""}</div><div class="cn">${esc(p.name)}</div><div class="cs">${esc(p.spec)}</div><div class="cd">${esc(p.desc)}</div><div class="cp"><span class="price">${money(p.price)}</span>${p.status === "soldout" ? '<span class="soldout">Sold out</span>' : p.status === "soon" ? '<span class="soldout soon">Coming soon</span>' : ""}</div></a>`;
 
+const lotsHtml = p => p.lots.length
+  ? `<div class="pd-lots-k">Verified lots</div>` + p.lots.map(c => `<a class="pd-lot" href="#coa/${encodeURIComponent(c.lot)}"><span class="pd-lot-l">${coaThumbs[c.lot] ? `<img class="pd-lot-th" src="${esc(coaThumbs[c.lot])}" alt="" loading="lazy" width="360" height="466">` : ""}${esc(c.lot)}</span><span>${c.purity ? esc(c.purity) + "% · " : ""}View COA →</span></a>`).join("")
+  : `<div class="pd-lots-k">Verified lots</div><div class="pd-lot-none">The COA for this product's current lot will be posted here.</div>`;
+const researchLink = p => researchByPid[p.id] ? `<a class="pd-research" href="/research/${researchByPid[p.id]}/"><b>Read the ${esc(p.name)} research profile</b><span>→</span></a>` : "";
+
 // product pages
 for (const p of products){
   const name = fullName(p);
@@ -300,6 +318,7 @@ for (const p of products){
       <div class="bigprice">${money(p.price)}</div>
       <p class="desc">${esc(p.desc)}</p>
       <div class="facts">${Object.entries(facts).map(([k, v]) => `<div><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join("")}</div>
+      ${researchLink(p)}
       ${p.lots.length ? `<div class="pd-lots"><b>Certificates of analysis</b> ${p.lots.map(c => `<a href="/#coa/${encodeURIComponent(c.lot)}">${esc(c.lot)}${c.purity ? ` (${esc(c.purity)}% purity)` : ""}</a>`).join(" · ")}</div>` : ""}
       <div class="ruo-note">Research use only · Not for human or veterinary use</div>
     </div>`;
@@ -351,6 +370,73 @@ write(SLUGS_FILE, JSON.stringify(slugs, null, 2) + "\n");
     description: `Flat ${money(SHIPPING)} UPS shipping, payment by Zelle, crypto or card, and what happens if an order arrives damaged or gets lost.`, jsonld }, "shipping");
 }
 
+// ---------- research articles: /research/<slug>/ and the list at /research/ ----------
+{
+  const bySlug = Object.fromEntries(articles.map(a => [a.slug, a]));
+  const pById = Object.fromEntries(products.map(p => [p.id, p]));
+  const kindName = k => k === "profile" ? "Compound profile" : "Guide";
+  const fmtDate = d => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+  const words = h => h.replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length;
+  const url = a => `${SITE}/research/${a.slug}/`;
+  const fullTitle = a => `${a.seoTitle || a.title} | Spartan Biolabs`;
+  const cardHtml = a => `<a class="ra-card" href="/research/${a.slug}/"><span class="ra-kind">${kindName(a.kind)}</span><b>${esc(a.title)}</b><span>${esc(clip(a.description, 170))}</span><em>Read →</em></a>`;
+  // same markup the store fills in live (fillResearchProds in index.html)
+  const prodBox = p => `<div class="ra-prod" data-pid="${esc(p.id)}"><div class="pd-lots-k">From our catalog</div>
+      <a class="ra-prod-top" href="/products/${p.slug}/"><div class="ra-prod-ph"><div class="ph">${p.img ? `<img src="/${p.img}" alt="${esc(fullName(p))}" loading="lazy">` : ""}</div></div><div class="ra-prod-t"><b>${esc(p.name)}</b><span>${esc(p.spec)}</span><em>${money(p.price)}${p.status === "soldout" ? "<small>Sold out</small>" : p.status === "soon" ? "<small>Coming soon</small>" : ""}</em></div><span class="ra-prod-go">View product →</span></a>
+      <div class="pd-lots">${lotsHtml(p)}</div></div>`;
+  const articleHtml = a => `
+    <article class="ra" data-title="${esc(fullTitle(a))}">
+      <nav class="ra-crumbs" aria-label="Breadcrumb"><a href="/research/">Research</a><span aria-hidden="true">›</span><span>${kindName(a.kind)}</span></nav>
+      <header class="ra-head">
+        <div class="ra-kind">${kindName(a.kind)}</div>
+        <h2 class="ra-title">${esc(a.title)}</h2>
+        <p class="ra-lead">${esc(a.description)}</p>
+        <div class="ra-meta">Updated ${fmtDate(a.updated || a.published)} · ${Math.max(1, Math.round(words(a.body) / 220))} min read</div>
+      </header>
+      ${a.facts.length ? `<div class="ra-facts"><div class="pd-lots-k">Quick facts</div>${a.facts.map(([k, v]) => `<div><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join("")}</div>` : ""}
+      <div class="ra-body">${a.body.trim()}</div>
+      ${a.pids.map(id => pById[id]).filter(Boolean).map(prodBox).join("\n      ")}
+      ${a.sources.length ? `<div class="ra-src"><h3>References</h3><ol>${a.sources.map(([t, u]) => `<li>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener nofollow">${esc(t)}</a>` : esc(t)}</li>`).join("")}</ol></div>` : ""}
+      ${a.related.filter(s => bySlug[s]).length ? `<div class="ra-rel"><div class="pd-lots-k">Keep reading</div><div class="ra-cards">${a.related.filter(s => bySlug[s]).map(s => cardHtml(bySlug[s])).join("")}</div></div>` : ""}
+      <div class="ruo-note">Research use only · Not for human or veterinary use · Not medical advice</div>
+    </article>
+`;
+  const fill = (key, html) => h => h.replace('<div id="researchView"></div>', () => `<div id="researchView" data-slug="${key}">${html}</div>`);
+  for (const a of articles){
+    const html = articleHtml(a);
+    const p0 = a.pids.map(id => pById[id]).find(p => p && p.img);
+    const jsonld = { "@context": "https://schema.org", "@graph": [
+      { "@type": "Article", "@id": url(a) + "#article", headline: a.title.slice(0, 110), description: a.description, url: url(a), mainEntityOfPage: url(a),
+        datePublished: a.published, dateModified: a.updated || a.published, image: p0 ? `${SITE}/${p0.img}` : `${SITE}/images/share.jpg`,
+        author: { "@id": `${SITE}/#org` }, publisher: { "@id": `${SITE}/#org` }, articleSection: kindName(a.kind) },
+      crumbs([["Home", `${SITE}/`], ["Research", `${SITE}/research/`], [a.title, url(a)]]), ORG ] };
+    write(`research/${a.slug}/body.html`, html);
+    copyPage(`research/${a.slug}/index.html`, { path: `/research/${a.slug}/`, title: fullTitle(a), description: clip(a.description), image: p0 && p0.img, jsonld }, "research", fill(a.slug, html));
+  }
+  const group = (k, h) => { const l = articles.filter(a => a.kind === k); return l.length ? `<h3 class="info-sub">${h}</h3>\n      <div class="ra-cards">${l.map(cardHtml).join("")}</div>` : ""; };
+  const hub = `
+    <div class="ra-hub info">
+      <h2 class="sect">Research</h2>
+      <p class="info-lead">Guides to testing, certificates and storage, and profiles of the compounds we carry: chemistry, identifiers and what laboratories have published.</p>
+      ${group("guide", "Guides")}
+      ${group("profile", "Compound profiles")}
+      <div class="info-more"><a class="cta" href="/#coa">Browse the COA Library</a><a class="cta gold" href="/products/">Shop the catalog</a></div>
+      <div class="ruo-note">Research use only · Not for human or veterinary use</div>
+    </div>
+`;
+  const jsonld = { "@context": "https://schema.org", "@graph": [
+    { "@type": "CollectionPage", "@id": `${SITE}/research/#page`, name: "Research Guides & Compound Profiles", url: `${SITE}/research/`,
+      mainEntity: { "@type": "ItemList", itemListElement: articles.map((a, i) => ({ "@type": "ListItem", position: i + 1, url: url(a), name: a.title })) } },
+    crumbs([["Home", `${SITE}/`], ["Research", `${SITE}/research/`]]), ORG ] };
+  write("research/body.html", hub);
+  copyPage("research/index.html", { path: "/research/", title: "Research Guides & Compound Profiles | Spartan Biolabs",
+    description: "Guides to reading peptide certificates of analysis and storing research peptides, plus compound profiles with identifiers and published research.", jsonld }, "research", fill("", hub));
+  // remove pages for articles that were deleted
+  const keep = new Set(articles.map(a => a.slug));
+  for (const d of existsSync(join(ROOT, "research")) ? readdirSync(join(ROOT, "research"), { withFileTypes: true }) : [])
+    if (d.isDirectory() && !keep.has(d.name)) rmSync(join(ROOT, "research", d.name), { recursive: true });
+}
+
 // ---------- sitemap ----------
 {
   const prev = (() => { try { return readFileSync(join(ROOT, "sitemap.xml"), "utf8"); } catch (e) { return ""; } })();
@@ -361,6 +447,8 @@ write(SLUGS_FILE, JSON.stringify(slugs, null, 2) + "\n");
     entry(`${SITE}/`, `${SITE}/images/share.jpg`, false),
     entry(`${SITE}/products/`, "", changedFiles.has("products/index.html")),
     ...products.map(p => entry(p.url, p.img ? `${SITE}/${p.img}` : "", changedFiles.has(`products/${p.slug}/index.html`))),
+    entry(`${SITE}/research/`, "", changedFiles.has("research/index.html")),
+    ...articles.map(a => `  <url>\n    <loc>${SITE}/research/${a.slug}/</loc>\n    <lastmod>${a.updated || a.published}</lastmod>\n  </url>`),
     entry(`${SITE}/about/`, "", changedFiles.has("about/index.html")),
     entry(`${SITE}/faq/`, "", changedFiles.has("faq/index.html")),
     entry(`${SITE}/shipping/`, "", changedFiles.has("shipping/index.html")),
@@ -368,4 +456,4 @@ write(SLUGS_FILE, JSON.stringify(slugs, null, 2) + "\n");
   write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls.join("\n")}\n</urlset>\n`);
 }
 
-console.log(`Built ${products.length} product pages, products list, FAQ, shipping page and sitemap for ${SITE}`);
+console.log(`Built ${products.length} product pages, products list, ${articles.length} research articles, FAQ, shipping page and sitemap for ${SITE}`);

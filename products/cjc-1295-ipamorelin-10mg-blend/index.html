@@ -690,6 +690,59 @@
   .coa-read b{color:var(--text)}
   .coa-read span{color:#4f4a3f}
 
+  /* ===== Research articles ===== */
+  #panel-research{max-width:760px;margin-left:auto;margin-right:auto}
+  .ra-crumbs{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);margin:14px 0 4px}
+  .ra-crumbs a{color:var(--gold-hi);text-decoration:none;font-weight:600}
+  .ra-kind{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-hi);font-weight:600}
+  .ra-head{margin:10px 0 16px}
+  h2.ra-title{font:700 28px/1.2 Cinzel,Georgia,serif;color:var(--text);margin:6px 0 10px;letter-spacing:.01em}
+  @media (max-width:430px){ h2.ra-title{font-size:23px} }
+  .ra-lead{font-size:16px;line-height:1.6;color:#4f4a3f;margin:0}
+  .ra-meta{font-size:12.5px;color:var(--muted);margin-top:10px}
+  .ra-facts,.ra-body,.ra-prod,.ra-src{border:1px solid var(--line);border-radius:12px;background:#fff;padding:16px 18px;margin:12px 0;box-shadow:0 1px 2px rgba(28,24,16,.05),0 6px 18px rgba(28,24,16,.06)}
+  .ra-facts > div:not(.pd-lots-k){display:grid;grid-template-columns:130px 1fr;gap:12px;padding:8px 0;border-top:1px solid #f0eadb;font-size:14px}
+  .ra-facts .pd-lots-k + div{border-top:none}
+  .ra-facts b{color:var(--text);font-weight:600}
+  .ra-facts span{color:#4f4a3f}
+  .ra-body{padding:20px 22px;color:#3d3930;font-size:15.5px;line-height:1.7}
+  .ra-body h3{font:700 19px/1.3 Inter,system-ui,sans-serif;color:var(--text);margin:26px 0 8px}
+  .ra-body h3:first-child{margin-top:0}
+  .ra-body p{margin:0 0 12px}
+  .ra-body ul,.ra-body ol{margin:0 0 14px 20px;padding:0}
+  .ra-body li{margin:6px 0}
+  .ra-body a,.ra-src a{color:var(--gold-hi);font-weight:600}
+  .ra-src a{font-weight:500}
+  .ra-body b{color:var(--text)}
+  .ra-prod{display:grid;gap:10px}
+  .ra-prod-top{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;text-decoration:none;color:var(--text)}
+  .ra-prod-ph .ph{width:64px;height:64px;border-radius:8px;overflow:hidden;border:1px solid var(--line);margin:0;aspect-ratio:1}
+  .ra-prod-ph img{width:100%;height:100%;object-fit:cover}
+  .ra-prod-t{display:grid;gap:2px;min-width:0}
+  .ra-prod-t b{font-size:16px}
+  .ra-prod-t span{color:var(--muted);font-size:13.5px}
+  .ra-prod-t em{font-style:normal;color:var(--gold-hi);font-weight:700;font-size:15px}
+  .ra-prod-t em small{font-weight:600;color:var(--muted);font-size:12px;margin-left:6px}
+  .ra-prod-go{font-weight:600;color:var(--gold-hi);font-size:14px;white-space:nowrap}
+  @media (max-width:430px){ .ra-prod-top{grid-template-columns:56px 1fr} .ra-prod-ph .ph{width:56px;height:56px} .ra-prod-go{grid-column:1 / -1} }
+  .ra-prod .pd-lots{margin-top:0}
+  .ra-src{font-size:13px;line-height:1.55;color:#4f4a3f}
+  .ra-src h3{font:600 13px Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.1em;color:var(--gold-hi);margin:0 0 8px}
+  .ra-src ol{margin:0 0 0 18px;padding:0}
+  .ra-src li{margin:6px 0;word-break:break-word}
+  .ra-cards{display:grid;gap:10px;margin:8px 0 4px}
+  @media (min-width:640px){ .ra-cards{grid-template-columns:repeat(2,1fr)} }
+  .ra-card{display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:12px;background:#fff;border:1px solid var(--line);text-decoration:none;color:var(--text);box-shadow:0 1px 2px rgba(28,24,16,.05),0 6px 18px rgba(28,24,16,.06)}
+  .ra-card:hover{border-color:var(--gold)}
+  .ra-card b{font-size:16px;line-height:1.3}
+  .ra-card > span:not(.ra-kind){color:#4f4a3f;font-size:13.5px;line-height:1.5}
+  .ra-card em{font-style:normal;font-weight:600;color:var(--gold-hi);font-size:14px;margin-top:auto}
+  .ra-rel{margin-top:18px}
+  .ra .ruo-note,.ra-hub .ruo-note{text-align:center;font-size:11.5px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-top:18px}
+  .pd-research{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#fbf8f0;text-decoration:none;color:var(--text);font-size:14px}
+  .pd-research b{font-weight:600}
+  .pd-research span{color:var(--gold-hi);font-weight:600;white-space:nowrap}
+
   /* ===== Customer ratings (home) =====
      Stars only, no written comments. Customers rate packaging, shipping and service;
      only ratings the owner approves in Firebase count. */
@@ -819,6 +872,7 @@
       <a href="#home" data-tab="home" class="active">Home</a>
       <a href="/products/" data-tab="catalog">Shop</a>
       <a href="#coa" data-tab="coa">COA Library</a>
+      <a href="/research/" data-tab="research">Research</a>
       <a href="#reviews" data-tab="reviews">Reviews</a>
       <a href="/about/" data-tab="about">About</a>
       <a href="/faq/" data-tab="faq">FAQ</a>
@@ -956,6 +1010,13 @@
     </div>
   </section>
 
+  <!-- ===== RESEARCH: /research/ (all articles) and /research/<slug>/ =====
+       Articles are written in tools/research/*.mjs. tools/build-pages.mjs makes each page,
+       plus research/<slug>/body.html, which the store loads when you open an article from another page. -->
+  <section class="panel" id="panel-research">
+    <div id="researchView"></div>
+  </section>
+
   <!-- ===== FAQ (content written by tools/build-pages.mjs) ===== -->
   <section class="panel" id="panel-faq">
 <!--gen:faq-->
@@ -1038,6 +1099,7 @@
       <p class="desc">A blend of CJC-1295 (no DAC), a GHRH analog, and ipamorelin, a selective growth hormone secretagogue. The two are commonly paired in GH-axis research.</p>
       <div class="facts"><div><span>Contents</span><span>CJC-1295 (no DAC) 5mg + Ipamorelin 5mg</span></div><div><span>Amount</span><span>10mg per vial</span></div><div><span>Form</span><span>Lyophilized powder, single vial</span></div><div><span>Verification</span><span>Third-party tested by lot · COA included</span></div></div>
       
+      
       <div class="ruo-note">Research use only · Not for human or veterinary use</div>
     </div></div>
   </section>
@@ -1118,7 +1180,7 @@
     <p>Every Spartan Biolabs peptide lot is independently verified by a third-party laboratory.</p>
     <p><a class="wa-link" href="https://wa.me/12089571737" target="_blank" rel="noopener">WhatsApp: <span class="wa-num">+1 (208) 957-1737</span></a></p>
     <div class="social-line foot"><a href="https://www.instagram.com/Spartan.bio.labs" target="_blank" rel="noopener" aria-label="Spartan Biolabs on Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg><span>Instagram</span></a><a href="https://www.tiktok.com/@spartanblabs" target="_blank" rel="noopener" aria-label="Spartan Biolabs on TikTok"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 3c.3 2.3 1.7 3.9 4 4.1v3.1c-1.5.1-2.9-.4-4-1.2v6.3c0 3.4-2.6 5.7-5.8 5.7-3.1 0-5.6-2.5-5.6-5.6 0-3.5 3.1-6 6.6-5.4v3.3c-1.6-.4-3.3.7-3.3 2.2 0 1.3 1 2.3 2.3 2.3 1.4 0 2.4-1 2.4-2.6V3h3.4z"/></svg><span>TikTok</span></a><a href="https://linktr.ee/spartanbiolabs.info" target="_blank" rel="noopener" aria-label="All Spartan Biolabs links on Linktree"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 13.5V21"/><path d="M12 3v7"/><path d="M5.5 5.5 12 10l6.5-4.5"/><path d="M4 11h16"/><path d="M5.5 16.5 12 12l6.5 4.5"/></svg><span>Linktree</span></a></div>
-    <nav class="foot-links" aria-label="More pages"><a href="/products/">Shop</a><a href="/about/">About</a><a href="/faq/">FAQ</a><a href="/shipping/">Shipping &amp; payment</a></nav>
+    <nav class="foot-links" aria-label="More pages"><a href="/products/">Shop</a><a href="/research/">Research</a><a href="/about/">About</a><a href="/faq/">FAQ</a><a href="/shipping/">Shipping &amp; payment</a></nav>
     <p style="font-size:11px;color:#555;margin-top:10px">Research Use Only. Not for human or veterinary use.</p>
   </footer>
 </div>
@@ -1435,6 +1497,7 @@ function renderProduct(id){
         </div>
         <button class="addbtn" id="pdAdd">${qty[p.id] ? "Update Order" : "Add to Order"}</button>
       </div>`}
+      ${researchLink(p)}
       <div class="pd-lots" id="pdLots"></div>
       <div class="ruo-note">Research use only · Not for human or veterinary use</div>
     </div>`;
@@ -1524,6 +1587,7 @@ function pathView(){
   if (/^\/faq\/?$/.test(location.pathname)) return { view: "faq" };
   if (/^\/shipping\/?$/.test(location.pathname)) return { view: "shipping" };
   if (/^\/about\/?$/.test(location.pathname)) return { view: "about" };
+  { const r = location.pathname.match(/^\/research(?:\/([^/]+))?\/?$/); if (r) return { view: "research", slug: r[1] || "" }; }
   return null;
 }
 function curPid(){
@@ -1536,12 +1600,12 @@ document.addEventListener("click", e => {
   if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   const a = e.target.closest("a[href]"); if (!a || a.target || a.hasAttribute("download")) return;
   let u; try { u = new URL(a.href, location.href); } catch (x) { return; }
-  if (u.origin !== location.origin || !(u.pathname === "/" || /^\/(products(\/[^/]+)?|faq|shipping|about)\/?$/.test(u.pathname))) return;
+  if (u.origin !== location.origin || !(u.pathname === "/" || /^\/(products(\/[^/]+)?|research(\/[^/]+)?|faq|shipping|about)\/?$/.test(u.pathname))) return;
   if (location.pathname === "/" && u.pathname === "/" && u.search === location.search && u.hash) return;   // plain #tab change on home
   e.preventDefault();
   if (u.href !== location.href) nav(u.pathname + u.search + u.hash); else window.scrollTo(0, 0);
 });
-const TITLES = { about: "About Us | How Every Lot Is Verified | Spartan Biolabs", faq: "FAQ | Ordering, Shipping, COAs | Spartan Biolabs", shipping: "Shipping & Payment | Spartan Biolabs", catalog: "Research Peptides | Third-Party Tested, COA by Lot | Spartan Biolabs" };
+const TITLES = { research: "Research Guides & Compound Profiles | Spartan Biolabs", about: "About Us | How Every Lot Is Verified | Spartan Biolabs", faq: "FAQ | Ordering, Shipping, COAs | Spartan Biolabs", shipping: "Shipping & Payment | Spartan Biolabs", catalog: "Research Peptides | Third-Party Tested, COA by Lot | Spartan Biolabs" };
 const HOME_TITLE = "Spartan Biolabs | Third-Party Tested Research Peptides";
 let lastRouted = "";
 function route(){
@@ -1555,7 +1619,7 @@ function route(){
   const h = pv ? "" : location.hash.replace(/^#/, "");
   const prevView = view;
   if (!h.startsWith("coa/") && !$("coaViewer").hidden) hideCoa();   // back button closes an open certificate
-  if (pv) { view = pv.view; if (view === "product") renderProduct(pv.pid); }
+  if (pv) { view = pv.view; if (view === "product") renderProduct(pv.pid); if (view === "research") renderResearch(pv.slug); }
   else if (h.startsWith("p/")) { view = "product"; renderProduct(decodeURIComponent(h.slice(2))); }
   else if (h === "order") view = "order";
   else if (h === "coa" || h.startsWith("coa/")) {
@@ -1576,8 +1640,8 @@ function route(){
   document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + view));
   Stats.page(view === "catalog" ? "shop" : view);
   if (view === "product") Stats.product(curPid());
-  { const p = view === "product" && byId[curPid()]; document.title = p ? `${p.name} ${p.spec} | Research Peptide with COA | Spartan Biolabs` : TITLES[view] || HOME_TITLE; }
-  const tabFor = { home: "home", catalog: "catalog", product: "catalog", coa: "coa", reviews: "reviews", order: "order", about: "about", faq: "faq", shipping: "shipping" }[view];
+  { const p = view === "product" && byId[curPid()]; document.title = p ? `${p.name} ${p.spec} | Research Peptide with COA | Spartan Biolabs` : view === "research" ? researchTitle() : TITLES[view] || HOME_TITLE; }
+  const tabFor = { home: "home", catalog: "catalog", product: "catalog", coa: "coa", reviews: "reviews", order: "order", about: "about", faq: "faq", shipping: "shipping", research: "research" }[view];
   document.querySelectorAll(".tabs a").forEach(a => a.classList.toggle("active", a.dataset.tab === tabFor));
   { const row = $("tabsRow"), a = row && row.querySelector("a.active");      // keep the current tab in sight on phones
     if (a && row.scrollWidth > row.clientWidth) row.scrollLeft = Math.max(0, a.offsetLeft - (row.clientWidth - a.offsetWidth) / 2); }
@@ -2090,10 +2154,55 @@ async function fillProductLots(p){
   const box = $("pdLots"); if (!box) return;
   await loadCoas();
   if ($("pdLots") !== box) return;
-  const lots = coaList.filter(c => c.productId === p.id).sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
-  box.innerHTML = lots.length
+  box.innerHTML = lotsHtml(p);
+}
+function lotsHtml(p){
+  const lots = (coaList || []).filter(c => c.productId === p.id).sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+  return lots.length
     ? `<div class="pd-lots-k">Verified lots</div>` + lots.map(c => `<a class="pd-lot" href="#coa/${encodeURIComponent(c.lot)}"><span class="pd-lot-l">${(window.COA_THUMBS || {})[c.lot] ? `<img class="pd-lot-th" src="${esc(window.COA_THUMBS[c.lot])}" alt="" loading="lazy" width="360" height="466">` : ""}${esc(c.lot)}</span><span>${c.purity ? esc(c.purity) + "% · " : ""}View COA →</span></a>`).join("")
     : `<div class="pd-lots-k">Verified lots</div><div class="pd-lot-none">The COA for this product's current lot will be posted here.</div>`;
+}
+
+// ----- Research articles: /research/ and /research/<slug>/ (pages made by tools/build-pages.mjs) -----
+const RESEARCH = window.RESEARCH || { byPid: {} };
+function researchLink(p){
+  const s = (RESEARCH.byPid || {})[p.id];
+  return s ? `<a class="pd-research" href="/research/${s}/"><b>Read the ${esc(p.name)} research profile</b><span>→</span></a>` : "";
+}
+async function renderResearch(slug){
+  const box = $("researchView"), key = slug || "";
+  if (box.dataset.slug !== key){
+    box.dataset.slug = key;
+    box.innerHTML = `<p class="note" style="text-align:center;margin-top:30px">Loading…</p>`;
+    try {
+      const r = await fetch(`/research/${slug ? slug + "/" : ""}body.html`);
+      if (!r.ok) throw new Error(r.status);
+      const h = await r.text();
+      if (box.dataset.slug !== key) return;
+      box.innerHTML = h;
+    } catch (e) {
+      if (box.dataset.slug !== key) return;
+      box.dataset.slug = "-";
+      box.innerHTML = `<p class="note" style="text-align:center;margin-top:30px">This article couldn't be loaded. <a href="/research/">See all research</a></p>`;
+      return;
+    }
+    if (view === "research") document.title = researchTitle();
+  }
+  fillResearchProds();
+}
+function researchTitle(){ const t = $("researchView").querySelector("[data-title]"); return t ? t.dataset.title : TITLES.research; }
+// The product box in an article: live price, stock and verified lots
+async function fillResearchProds(){
+  const els = [...$("researchView").querySelectorAll(".ra-prod[data-pid]")];
+  if (!els.length) return;
+  await loadCoas();
+  for (const el of els){
+    const p = byId[el.dataset.pid]; if (!p || !el.isConnected) continue;
+    const st = p.soon ? "Coming soon" : p.soldOut ? "Sold out" : "";
+    el.innerHTML = `<div class="pd-lots-k">From our catalog</div>
+      <a class="ra-prod-top" href="${pUrl(p.id)}"><div class="ra-prod-ph">${photo(p)}</div><div class="ra-prod-t"><b>${esc(p.name)}</b><span>${esc(p.spec)}</span><em>${money(p.price)}${st ? `<small>${st}</small>` : ""}</em></div><span class="ra-prod-go">View product →</span></a>
+      <div class="pd-lots">${lotsHtml(p)}</div>`;
+  }
 }
 // ----- Live store data: catalog, COAs and settings come from Firebase (edited on admin/) -----
 // The last copy is kept on this device so the page opens instantly; the fresh copy replaces it a moment later.
@@ -2209,6 +2318,7 @@ window.storeLoaded = data => {
   refreshAll();
   if (view === "product") renderProduct(curPid());
   if (view === "coa") loadCoas().then(renderCoaResults);
+  if (view === "research") fillResearchProds();
 };
 // Photos uploaded on the admin page (kept on this device after the first download)
 window.StoreImg = (() => {

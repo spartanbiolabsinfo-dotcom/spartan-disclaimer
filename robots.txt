@@ -1,6 +1,7 @@
 # Spartan Biolabs
 User-agent: *
 Disallow: /admin/
+Disallow: /research/*body.html
 Allow: /
 
 Sitemap: https://spartanbio-labs.com/sitemap.xml
