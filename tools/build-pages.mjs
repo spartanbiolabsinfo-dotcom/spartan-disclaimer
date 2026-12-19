@@ -14,6 +14,7 @@
 
 import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync, readdirSync, mkdtempSync } from "node:fs";
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -271,8 +272,16 @@ for (const [k, html] of [["faq", faqHtml], ["shipping", shipHtml]]){
   if (!re.test(TEMPLATE)) throw new Error(`index.html is missing the <!--gen:${k}--> marker`);
   TEMPLATE = TEMPLATE.replace(re, () => `<!--gen:${k}-->${html}<!--/gen:${k}-->`);
 }
+// products/slugs.js is loaded with ?v=<hash of its content>, so browsers fetch the new copy as soon as it changes
+const SLUGS_JS = `// Made by tools/build-pages.mjs: product id -> its page address /products/<slug>/, and COA lot -> preview picture\nwindow.SLUGS = ${JSON.stringify(slugs)};\nwindow.COA_THUMBS = ${JSON.stringify(coaThumbs)};\nwindow.RESEARCH = ${JSON.stringify({ byPid: researchByPid, brief: briefByPid })};\n`;
+{
+  const v = createHash("sha1").update(SLUGS_JS).digest("hex").slice(0, 10);
+  const re = /<script src="\/products\/slugs\.js(\?v=[0-9a-f]*)?"><\/script>/;
+  if (!re.test(TEMPLATE)) throw new Error("index.html is missing <script src=\"/products/slugs.js\">");
+  TEMPLATE = TEMPLATE.replace(re, `<script src="/products/slugs.js?v=${v}"></script>`);
+}
 write("index.html", TEMPLATE);
-write("products/slugs.js", `// Made by tools/build-pages.mjs: product id -> its page address /products/<slug>/, and COA lot -> preview picture\nwindow.SLUGS = ${JSON.stringify(slugs)};\nwindow.COA_THUMBS = ${JSON.stringify(coaThumbs)};\nwindow.RESEARCH = ${JSON.stringify({ byPid: researchByPid, brief: briefByPid })};\n`);
+write("products/slugs.js", SLUGS_JS);
 
 // ---------- static copies of the store, one per address, so Google can read each page ----------
 function setMeta(html, { path, title, description, image, jsonld }){
