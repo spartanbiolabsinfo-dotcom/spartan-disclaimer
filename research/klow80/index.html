@@ -2307,8 +2307,16 @@ window.Stats = (() => {
     product(id){ if (id && once("p", id)) hit("p-" + id); }
   };
 })();
+// "Amount" line on product pages follows the size: "20mg" -> "20mg per vial", "10000 IU" -> "10000 IU per vial"
+function amountFromSpec(spec){
+  const m = /^\s*(\d[\d.,]*)\s*(mg|mcg|µg|g|iu|ml)\b/i.exec(String(spec || ""));
+  if (!m) return "";
+  const u = m[2].toLowerCase() === "iu" ? " IU" : m[2].toLowerCase() === "µg" ? "mcg" : m[2].toLowerCase();
+  return `${m[1]}${u} per vial`;
+}
 function normProduct(d){
   const facts = {}; (Array.isArray(d.facts) ? d.facts : []).forEach(x => { if (x && x.k) facts[x.k] = x.v || ""; });
+  if ("Amount" in facts && amountFromSpec(d.spec)) facts.Amount = amountFromSpec(d.spec);
   const p = { id: d.id, cat: d.cat || "", name: d.name || "", spec: d.spec || "", price: +d.price || 0, desc: d.desc || "", facts,
               photo: d.photo || "repo", imgV: d.imgV || 0,
               photos: Array.isArray(d.photos) ? d.photos.filter(x => x && (x.k || x.repo)).slice(0, 8) : undefined,

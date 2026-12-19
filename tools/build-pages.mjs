@@ -63,6 +63,13 @@ async function list(coll){
 }
 
 // ---------- small helpers ----------
+// "Amount" line on product pages follows the size: "20mg" -> "20mg per vial", "10000 IU" -> "10000 IU per vial"
+function amountFromSpec(spec){
+  const m = /^\s*(\d[\d.,]*)\s*(mg|mcg|µg|g|iu|ml)\b/i.exec(String(spec || ""));
+  if (!m) return "";
+  const u = m[2].toLowerCase() === "iu" ? " IU" : m[2].toLowerCase() === "µg" ? "mcg" : m[2].toLowerCase();
+  return `${m[1]}${u} per vial`;
+}
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 const money = n => "$" + (Math.round(n * 100) / 100).toFixed(Number.isInteger(+n) ? 0 : 2);
 const slugify = s => String(s).toLowerCase().replace(/\+/g, " plus ").replace(/[()]/g, " ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
@@ -88,6 +95,7 @@ const coas = (await list("storeCoas")).filter(c => c.lot && c.result !== "fail")
 const products = raw.filter(d => d && !d.hidden && d.name)
   .map(d => {
     const facts = {}; (Array.isArray(d.facts) ? d.facts : []).forEach(x => { if (x && x.k) facts[x.k] = x.v || ""; });
+    if ("Amount" in facts && amountFromSpec(d.spec)) facts.Amount = amountFromSpec(d.spec);
     return { id: d._id, cat: d.cat || "", name: d.name, spec: d.spec || "", price: +d.price || 0, desc: d.desc || "", facts,
       form: d.form || DEFAULT_FORM, tested: d.tested || DEFAULT_TESTED, order: +d.order || 999,
       status: d.status || (d.soldOut ? "soldout" : "available"), photos: Array.isArray(d.photos) ? d.photos : [], photo: d.photo };

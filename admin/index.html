@@ -1040,7 +1040,21 @@ function editProduct(id){
 }
 $("addProduct").onclick = () => editProduct(null);
 $("pAddFact").onclick = () => { const r = factRow("", ""); $("pFacts").appendChild(r); r.querySelector("input").focus(); };
+// "Amount" line on product pages follows the size: "20mg" -> "20mg per vial", "10000 IU" -> "10000 IU per vial"
+function amountFromSpec(spec){
+  const m = /^\s*(\d[\d.,]*)\s*(mg|mcg|µg|g|iu|ml)\b/i.exec(String(spec || ""));
+  if (!m) return "";
+  const u = m[2].toLowerCase() === "iu" ? " IU" : m[2].toLowerCase() === "µg" ? "mcg" : m[2].toLowerCase();
+  return `${m[1]}${u} per vial`;
+}
+// typing a size fills in the Amount line to match
+function syncAmount(){
+  const a = amountFromSpec($("pSpec").value); if (!a) return;
+  const row = [...$("pFacts").querySelectorAll(".r")].find(r => r.querySelector("input").value.trim().toLowerCase() === "amount");
+  if (row) row.querySelectorAll("input")[1].value = a;
+}
 ["pName", "pSpec"].forEach(i => $(i).addEventListener("input", showIdLine));
+$("pSpec").addEventListener("input", syncAmount);
 $("pFile").onchange = async () => {
   const files = [...$("pFile").files]; $("pFile").value = ""; if (!files.length) return;
   const room = MAX_PHOTOS - ed.gal.length;
@@ -1065,6 +1079,7 @@ $("pSave").onclick = async () => {
   const others = products.filter(p => p.featured && p.id !== id);
   if ($("pFeat").checked && others.length >= 2) return err(`Only 2 products can be featured. Turn off ${others.map(p => p.name + " " + p.spec).join(" or ")} first.`);
   if (ed.isNew && products.some(p => p.id === id)) return err("A product with this name and size already exists. Change one of them.");
+  syncAmount();
   const facts = [...$("pFacts").querySelectorAll(".r")].map(r => { const [k, v] = r.querySelectorAll("input"); return { k: k.value.trim(), v: v.value.trim() }; }).filter(f => f.k);
   const d = { ...strip(ed.p), name, spec, price, cat: $("pCat").value, desc: $("pDesc").value.trim(), facts,
               form: $("pFormTxt").value.trim(), tested: $("pTested").value.trim(), hidden: !$("pShow").checked, featured: $("pFeat").checked, status: $("pStatus").value, soldOut: $("pStatus").value === "soldout", updated: Date.now() };

@@ -1099,7 +1099,7 @@
       <div class="spec">20mg</div>
       <div class="bigprice">$70</div>
       <p class="desc">A 16-amino-acid peptide encoded in mitochondrial DNA. It is studied in metabolic regulation research.</p>
-      <div class="facts"><div><span>Compound</span><span>MOTS-c</span></div><div><span>Amount</span><span>10mg per vial</span></div><div><span>Form</span><span>Lyophilized powder, single vial</span></div><div><span>Verification</span><span>Third-party tested by lot · COA included</span></div></div>
+      <div class="facts"><div><span>Compound</span><span>MOTS-c</span></div><div><span>Amount</span><span>20mg per vial</span></div><div><span>Form</span><span>Lyophilized powder, single vial</span></div><div><span>Verification</span><span>Third-party tested by lot · COA included</span></div></div>
       <a class="pd-research" href="/research/mots-c/"><b>Read the MOTS-C research article</b><span>→</span></a>
       
       <div class="ruo-note">Research use only · Not for human or veterinary use</div>
@@ -2282,8 +2282,16 @@ window.Stats = (() => {
     product(id){ if (id && once("p", id)) hit("p-" + id); }
   };
 })();
+// "Amount" line on product pages follows the size: "20mg" -> "20mg per vial", "10000 IU" -> "10000 IU per vial"
+function amountFromSpec(spec){
+  const m = /^\s*(\d[\d.,]*)\s*(mg|mcg|µg|g|iu|ml)\b/i.exec(String(spec || ""));
+  if (!m) return "";
+  const u = m[2].toLowerCase() === "iu" ? " IU" : m[2].toLowerCase() === "µg" ? "mcg" : m[2].toLowerCase();
+  return `${m[1]}${u} per vial`;
+}
 function normProduct(d){
   const facts = {}; (Array.isArray(d.facts) ? d.facts : []).forEach(x => { if (x && x.k) facts[x.k] = x.v || ""; });
+  if ("Amount" in facts && amountFromSpec(d.spec)) facts.Amount = amountFromSpec(d.spec);
   const p = { id: d.id, cat: d.cat || "", name: d.name || "", spec: d.spec || "", price: +d.price || 0, desc: d.desc || "", facts,
               photo: d.photo || "repo", imgV: d.imgV || 0,
               photos: Array.isArray(d.photos) ? d.photos.filter(x => x && (x.k || x.repo)).slice(0, 8) : undefined,
