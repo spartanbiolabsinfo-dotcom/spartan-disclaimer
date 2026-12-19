@@ -7,7 +7,7 @@ export default {
   published: "2026-12-19",
   updated: "2026-12-19",
   pids: [],
-  related: ["ghk-cu"],
+  related: ["storing-research-peptides", "research-use-only"],
   body: `
 <p>A certificate of analysis (COA) is the report a testing laboratory issues after it analyzes a sample from one production lot. For research peptides it is the main evidence that the material in a vial is what the label says, at the purity the label claims. This guide walks through each part of a typical peptide COA and what to look for.</p>
 

@@ -1002,6 +1002,8 @@
         <div><b>Result</b><span>Whether the lot passed the lab's checks. Lots that fail are never sold.</span></div>
       </div>
 
+      <p class="info-lead" style="margin-top:8px">More detail in our guide: <a href="/research/how-to-read-a-coa/">How to read a peptide COA</a>.</p>
+
       <h3 class="info-sub">Research use only</h3>
       <div class="pol"><p>Everything we sell is for laboratory research use only. Our products are not for human or veterinary use, and we do not give dosing, usage or health advice. Buyers must be 21 or older.</p></div>
 
@@ -1038,12 +1040,12 @@
       <h3 class="info-sub">Testing &amp; COAs</h3>
       <details class="qa"><summary>Are your products tested?</summary><div class="a"><p>Yes. Every peptide lot is sent to an independent, third-party laboratory before it is sold. The lab checks identity and purity and the amount of peptide in the vial, and qualifying products are also screened for endotoxin and heavy metals. If a lot fails, none of it is sold: the whole lot is destroyed. See <a href="/about/">how every lot is verified</a>.</p></div></details>
       <details class="qa"><summary>How do I find the COA for my vial?</summary><div class="a"><p>Find the lot number printed on your vial label, then enter it in the <a href="/#coa">COA Library</a>. You can also browse every certificate there, or open the certificates for one product from its <a href="/products/">product page</a>.</p></div></details>
-      <details class="qa"><summary>What does purity mean on a COA?</summary><div class="a"><p>Purity is the share of the sample that is the target peptide, measured by HPLC (high-performance liquid chromatography). A purity of 99.8% means 99.8% of what the lab measured was the listed compound.</p></div></details>
+      <details class="qa"><summary>What does purity mean on a COA?</summary><div class="a"><p>Purity is the share of the sample that is the target peptide, measured by HPLC (high-performance liquid chromatography). A purity of 99.8% means 99.8% of what the lab measured was the listed compound. See <a href="/research/how-to-read-a-coa/">how to read a COA</a>.</p></div></details>
       <details class="qa"><summary>Does a COA come with my order?</summary><div class="a"><p>Yes. A copy of the certificate for your lot is included in every box, and it stays in the COA Library online.</p></div></details>
       <h3 class="info-sub">Products</h3>
       <details class="qa"><summary>What does “research use only” mean?</summary><div class="a"><p>Our products are sold only for laboratory and in-vitro research. They are not for human or veterinary use, not food or supplements, and not drugs. You must be 21 or older to buy.</p></div></details>
       <details class="qa"><summary>What form do the peptides come in?</summary><div class="a"><p>Most peptides ship as lyophilized powder, single vial. The form for each product is listed on its <a href="/products/">product page</a>.</p></div></details>
-      <details class="qa"><summary>How should vials be stored?</summary><div class="a"><p>Keep sealed vials cool, dry and away from light. For storage longer than a few weeks, standard lab practice is a refrigerator or freezer. Let a cold vial reach room temperature before opening it, so moisture doesn't collect inside.</p></div></details>
+      <details class="qa"><summary>How should vials be stored?</summary><div class="a"><p>Keep sealed vials cool, dry and away from light. For storage longer than a few weeks, standard lab practice is a refrigerator or freezer. Let a cold vial reach room temperature before opening it, so moisture doesn't collect inside. More in our <a href="/research/storing-research-peptides/">storage guide</a>.</p></div></details>
       <div class="info-more"><a class="cta" href="/shipping/">Shipping &amp; payment</a><a class="cta gold" href="/products/">Shop the catalog</a></div>
       <div class="ruo-note">Research use only · Not for human or veterinary use</div>
     </div>
@@ -1098,7 +1100,7 @@
       <div class="bigprice">$70</div>
       <p class="desc">A 16-amino-acid peptide encoded in mitochondrial DNA. It is studied in metabolic regulation research.</p>
       <div class="facts"><div><span>Compound</span><span>MOTS-c</span></div><div><span>Amount</span><span>10mg per vial</span></div><div><span>Form</span><span>Lyophilized powder, single vial</span></div><div><span>Verification</span><span>Third-party tested by lot · COA included</span></div></div>
-      
+      <a class="pd-research" href="/research/mots-c/"><b>Read the MOTS-C research article</b><span>→</span></a>
       
       <div class="ruo-note">Research use only · Not for human or veterinary use</div>
     </div></div>
@@ -2167,7 +2169,7 @@ function lotsHtml(p){
 const RESEARCH = window.RESEARCH || { byPid: {} };
 function researchLink(p){
   const s = (RESEARCH.byPid || {})[p.id];
-  return s ? `<a class="pd-research" href="/research/${s}/"><b>Read the ${esc(p.name)} research profile</b><span>→</span></a>` : "";
+  return s ? `<a class="pd-research" href="/research/${s}/"><b>Read the ${esc(p.name)} research article</b><span>→</span></a>` : "";
 }
 async function renderResearch(slug){
   const box = $("researchView"), key = slug || "";

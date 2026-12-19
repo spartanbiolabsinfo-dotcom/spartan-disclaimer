@@ -7,7 +7,7 @@ export default {
   published: "2026-12-19",
   updated: "2026-12-19",
   pids: ["ghkcu"],
-  related: ["how-to-read-a-coa"],
+  related: ["klow80", "how-to-read-a-coa"],
   facts: [
     ["Other names", "Copper tripeptide-1, prezatide copper, glycyl-L-histidyl-L-lysine copper(II)"],
     ["Sequence", "Gly-His-Lys (GHK), bound to one Cu²⁺ ion"],

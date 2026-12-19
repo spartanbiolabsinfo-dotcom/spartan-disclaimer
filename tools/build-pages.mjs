@@ -193,13 +193,13 @@ const FAQ = [
   ["Testing & COAs", [
     ["Are your products tested?", `<p>Yes. Every peptide lot is sent to an independent, third-party laboratory before it is sold. The lab checks identity and purity and the amount of peptide in the vial, and qualifying products are also screened for endotoxin and heavy metals. If a lot fails, none of it is sold: the whole lot is destroyed. See <a href="/about/">how every lot is verified</a>.</p>`],
     ["How do I find the COA for my vial?", `<p>Find the lot number printed on your vial label, then enter it in the <a href="/#coa">COA Library</a>. You can also browse every certificate there, or open the certificates for one product from its <a href="/products/">product page</a>.</p>`],
-    ["What does purity mean on a COA?", `<p>Purity is the share of the sample that is the target peptide, measured by HPLC (high-performance liquid chromatography). A purity of 99.8% means 99.8% of what the lab measured was the listed compound.</p>`],
+    ["What does purity mean on a COA?", `<p>Purity is the share of the sample that is the target peptide, measured by HPLC (high-performance liquid chromatography). A purity of 99.8% means 99.8% of what the lab measured was the listed compound. See <a href="/research/how-to-read-a-coa/">how to read a COA</a>.</p>`],
     ["Does a COA come with my order?", `<p>Yes. A copy of the certificate for your lot is included in every box, and it stays in the COA Library online.</p>`],
   ]],
   ["Products", [
     ["What does “research use only” mean?", `<p>Our products are sold only for laboratory and in-vitro research. They are not for human or veterinary use, not food or supplements, and not drugs. You must be 21 or older to buy.</p>`],
     ["What form do the peptides come in?", `<p>Most peptides ship as ${esc(DEFAULT_FORM.toLowerCase())}. The form for each product is listed on its <a href="/products/">product page</a>.</p>`],
-    ["How should vials be stored?", `<p>Keep sealed vials cool, dry and away from light. For storage longer than a few weeks, standard lab practice is a refrigerator or freezer. Let a cold vial reach room temperature before opening it, so moisture doesn't collect inside.</p>`],
+    ["How should vials be stored?", `<p>Keep sealed vials cool, dry and away from light. For storage longer than a few weeks, standard lab practice is a refrigerator or freezer. Let a cold vial reach room temperature before opening it, so moisture doesn't collect inside. More in our <a href="/research/storing-research-peptides/">storage guide</a>.</p>`],
   ]],
 ];
 
@@ -250,7 +250,7 @@ for (const f of existsSync(RDIR) ? readdirSync(RDIR).filter(f => f.endsWith(".mj
 }
 articles.sort((a, b) => (a.kind === b.kind ? 0 : a.kind === "guide" ? -1 : 1) || a.title.localeCompare(b.title));
 const researchByPid = {};
-for (const a of articles) if (a.kind === "profile") for (const pid of a.pids) researchByPid[pid] = a.slug;
+for (const a of articles) for (const pid of a.pids) if (a.kind === "profile" || !researchByPid[pid]) researchByPid[pid] = a.slug;
 
 let TEMPLATE = readFileSync(join(ROOT, "index.html"), "utf8");
 for (const [k, html] of [["faq", faqHtml], ["shipping", shipHtml]]){
@@ -299,7 +299,7 @@ const card = p => `<a class="card" href="/products/${p.slug}/"><div class="ph">$
 const lotsHtml = p => p.lots.length
   ? `<div class="pd-lots-k">Verified lots</div>` + p.lots.map(c => `<a class="pd-lot" href="#coa/${encodeURIComponent(c.lot)}"><span class="pd-lot-l">${coaThumbs[c.lot] ? `<img class="pd-lot-th" src="${esc(coaThumbs[c.lot])}" alt="" loading="lazy" width="360" height="466">` : ""}${esc(c.lot)}</span><span>${c.purity ? esc(c.purity) + "% · " : ""}View COA →</span></a>`).join("")
   : `<div class="pd-lots-k">Verified lots</div><div class="pd-lot-none">The COA for this product's current lot will be posted here.</div>`;
-const researchLink = p => researchByPid[p.id] ? `<a class="pd-research" href="/research/${researchByPid[p.id]}/"><b>Read the ${esc(p.name)} research profile</b><span>→</span></a>` : "";
+const researchLink = p => researchByPid[p.id] ? `<a class="pd-research" href="/research/${researchByPid[p.id]}/"><b>Read the ${esc(p.name)} research article</b><span>→</span></a>` : "";
 
 // product pages
 for (const p of products){
