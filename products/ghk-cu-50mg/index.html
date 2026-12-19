@@ -774,6 +774,9 @@
   .ra-card em{font-style:normal;font-weight:600;color:var(--gold-hi);font-size:14px;margin-top:auto}
   .ra-rel{margin-top:18px}
   .ra .ruo-note,.ra-hub .ruo-note{text-align:center;font-size:11.5px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-top:18px}
+  .pd-brief{border:1px solid rgba(193,154,53,.45);border-left:4px solid var(--gold);border-radius:10px;background:#fbf6e8;padding:12px 14px;margin:4px 0 14px}
+  .pd-brief p{margin:6px 0 8px;font-size:14.5px;line-height:1.55;color:var(--text)}
+  .pd-brief a{color:var(--gold-hi);font-weight:600;font-size:14px;text-decoration:none}
   .pd-research{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#fbf8f0;text-decoration:none;color:var(--text);font-size:14px}
   .pd-research b{font-weight:600}
   .pd-research span{color:var(--gold-hi);font-weight:600;white-space:nowrap}
@@ -1134,8 +1137,8 @@
       <div class="spec">50mg</div>
       <div class="bigprice">$40</div>
       <p class="desc">A naturally occurring copper-binding tripeptide (glycyl-histidyl-lysine). It is studied in skin and tissue remodeling research.</p>
+      <div class="pd-brief"><div class="pd-lots-k">In plain terms</div><p>GHK-Cu is a small, naturally occurring peptide that carries copper. Researchers have studied it mostly for skin and wound repair, collagen production and tissue remodeling, largely in cell and animal studies.</p><a href="/research/ghk-cu/">Read the full research profile →</a></div>
       <div class="facts"><div><span>Compound</span><span>GHK-Cu (Copper Peptide)</span></div><div><span>Amount</span><span>50mg per vial</span></div><div><span>Form</span><span>Lyophilized powder, single vial</span></div><div><span>Verification</span><span>Third-party tested by lot · COA included</span></div></div>
-      <a class="pd-research" href="/research/ghk-cu/"><b>Read the GHK-Cu research article</b><span>→</span></a>
       
       <div class="ruo-note">Research use only · Not for human or veterinary use</div>
     </div></div>
@@ -1525,6 +1528,7 @@ function renderProduct(id){
       ${rateTag(p.id, true)}
       <div class="bigprice">${money(p.price)}</div>
       <p class="desc">${esc(p.desc)}</p>
+      ${researchLink(p)}
       <div class="facts">${Object.entries(facts).map(([k,v]) => `<div><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join("")}</div>
       ${p.soldOut || p.soon ? `<div class="addrow"><button class="addbtn" disabled>${p.soon ? "Coming soon" : "Sold out"}</button></div>` : `<div class="addrow">
         <div class="qty">
@@ -1534,7 +1538,6 @@ function renderProduct(id){
         </div>
         <button class="addbtn" id="pdAdd">${qty[p.id] ? "Update Order" : "Add to Order"}</button>
       </div>`}
-      ${researchLink(p)}
       <div class="pd-lots" id="pdLots"></div>
       <div class="ruo-note">Research use only · Not for human or veterinary use</div>
     </div>`;
@@ -2203,7 +2206,8 @@ function lotsHtml(p){
 // ----- Research articles: /research/ and /research/<slug>/ (pages made by tools/build-pages.mjs) -----
 const RESEARCH = window.RESEARCH || { byPid: {} };
 function researchLink(p){
-  const s = (RESEARCH.byPid || {})[p.id];
+  const s = (RESEARCH.byPid || {})[p.id], b = (RESEARCH.brief || {})[p.id];
+  if (s && b) return `<div class="pd-brief"><div class="pd-lots-k">In plain terms</div><p>${esc(b)}</p><a href="/research/${s}/">Read the full research profile →</a></div>`;
   return s ? `<a class="pd-research" href="/research/${s}/"><b>Read the ${esc(p.name)} research article</b><span>→</span></a>` : "";
 }
 async function renderResearch(slug){

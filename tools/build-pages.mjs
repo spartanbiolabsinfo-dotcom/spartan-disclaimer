@@ -262,8 +262,8 @@ for (const f of existsSync(RDIR) ? readdirSync(RDIR).filter(f => f.endsWith(".mj
   articles.push({ pids: [], facts: [], sources: [], related: [], ...a });
 }
 articles.sort((a, b) => (a.kind === b.kind ? 0 : a.kind === "guide" ? -1 : 1) || a.title.localeCompare(b.title));
-const researchByPid = {};
-for (const a of articles) for (const pid of a.pids) if (a.kind === "profile" || !researchByPid[pid]) researchByPid[pid] = a.slug;
+const researchByPid = {}, briefByPid = {};
+for (const a of articles) for (const pid of a.pids) { if (a.kind === "profile" || !researchByPid[pid]) researchByPid[pid] = a.slug; if (a.brief) briefByPid[pid] = a.brief; }
 
 let TEMPLATE = readFileSync(join(ROOT, "index.html"), "utf8");
 for (const [k, html] of [["faq", faqHtml], ["shipping", shipHtml]]){
@@ -272,7 +272,7 @@ for (const [k, html] of [["faq", faqHtml], ["shipping", shipHtml]]){
   TEMPLATE = TEMPLATE.replace(re, () => `<!--gen:${k}-->${html}<!--/gen:${k}-->`);
 }
 write("index.html", TEMPLATE);
-write("products/slugs.js", `// Made by tools/build-pages.mjs: product id -> its page address /products/<slug>/, and COA lot -> preview picture\nwindow.SLUGS = ${JSON.stringify(slugs)};\nwindow.COA_THUMBS = ${JSON.stringify(coaThumbs)};\nwindow.RESEARCH = ${JSON.stringify({ byPid: researchByPid })};\n`);
+write("products/slugs.js", `// Made by tools/build-pages.mjs: product id -> its page address /products/<slug>/, and COA lot -> preview picture\nwindow.SLUGS = ${JSON.stringify(slugs)};\nwindow.COA_THUMBS = ${JSON.stringify(coaThumbs)};\nwindow.RESEARCH = ${JSON.stringify({ byPid: researchByPid, brief: briefByPid })};\n`);
 
 // ---------- static copies of the store, one per address, so Google can read each page ----------
 function setMeta(html, { path, title, description, image, jsonld }){
@@ -312,7 +312,8 @@ const card = p => `<a class="card" href="/products/${p.slug}/"><div class="ph">$
 const lotsHtml = p => p.lots.length
   ? `<div class="pd-lots-k">Verified lots</div>` + p.lots.map(c => `<a class="pd-lot" href="#coa/${encodeURIComponent(c.lot)}"><span class="pd-lot-l">${coaThumbs[c.lot] ? `<img class="pd-lot-th" src="${esc(coaThumbs[c.lot])}" alt="" loading="lazy" width="360" height="466">` : ""}${esc(c.lot)}</span><span>${c.purity ? esc(c.purity) + "% · " : ""}View COA →</span></a>`).join("")
   : `<div class="pd-lots-k">Verified lots</div><div class="pd-lot-none">The COA for this product's current lot will be posted here.</div>`;
-const researchLink = p => researchByPid[p.id] ? `<a class="pd-research" href="/research/${researchByPid[p.id]}/"><b>Read the ${esc(p.name)} research article</b><span>→</span></a>` : "";
+// "In plain terms" box on product pages, with a link to the full article (same markup as researchLink in index.html)
+const researchLink = p => briefByPid[p.id] && researchByPid[p.id] ? `<div class="pd-brief"><div class="pd-lots-k">In plain terms</div><p>${esc(briefByPid[p.id])}</p><a href="/research/${researchByPid[p.id]}/">Read the full research profile →</a></div>` : researchByPid[p.id] ? `<a class="pd-research" href="/research/${researchByPid[p.id]}/"><b>Read the ${esc(p.name)} research article</b><span>→</span></a>` : "";
 
 // product pages
 for (const p of products){
@@ -331,8 +332,8 @@ for (const p of products){
       <div class="spec">${esc(p.spec)}</div>
       <div class="bigprice">${money(p.price)}</div>
       <p class="desc">${esc(p.desc)}</p>
-      <div class="facts">${Object.entries(facts).map(([k, v]) => `<div><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join("")}</div>
       ${researchLink(p)}
+      <div class="facts">${Object.entries(facts).map(([k, v]) => `<div><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join("")}</div>
       ${p.lots.length ? `<div class="pd-lots"><b>Certificates of analysis</b> ${p.lots.map(c => `<a href="/#coa/${encodeURIComponent(c.lot)}">${esc(c.lot)}${c.purity ? ` (${esc(c.purity)}% purity)` : ""}</a>`).join(" · ")}</div>` : ""}
       <div class="ruo-note">Research use only · Not for human or veterinary use</div>
     </div>`;
