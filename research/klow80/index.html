@@ -2461,15 +2461,16 @@ var Reviews = (() => {
     if (!rows.length){ box.innerHTML = list ? `<div class="rate-empty">No reviews yet. Ordered from us? Once your order ships, be the first to review it.</div>` : ""; return; }
     const overall = mean(rows.map(r => mean(vals(r))));
     const topic = t => mean(rows.map(r => +(r.ratings || {})[t.k] || 0).filter(v => v >= 1));
+    // product rows count every approved rating, so each product on a multi-product link counts (same as product pages)
     const byProd = {};
-    rows.forEach(r => (byProd[r.product] = byProd[r.product] || []).push(mean(vals(r))));
+    real.forEach(r => (byProd[r.product] = byProd[r.product] || []).push(mean(vals(r))));
     const share = (k, v) => { const a = rows.filter(r => r[k]); return a.length ? a.filter(r => r[k] === v).length / a.length : 0; };
     const again = rows.some(r => r.again) ? Math.round(share("again", "Yes") * 100) : 0;
     const quick = rows.some(r => r.delivery) ? Math.round((share("delivery", "1-2 days") + share("delivery", "3-4 days")) * 100) : 0;
     const prods = PRODUCTS.filter(p => byProd[p.id]).sort((a, b) => byProd[b.id].length - byProd[a.id].length).slice(0, 6);
     box.innerHTML = `
       <div class="rate-card">
-        <div class="rate-overall"><div class="rate-avg">${overall.toFixed(1)}</div>${stars(overall)}<div class="rate-n">from ${rows.length} review${rows.length === 1 ? "" : "s"}</div></div>
+        <div class="rate-overall"><div class="rate-avg">${overall.toFixed(1)}</div>${stars(overall)}<div class="rate-n">from ${rows.length} customer${rows.length === 1 ? "" : "s"}${real.length > rows.length ? ` · ${real.length} product ratings` : ""}</div></div>
         <div class="rate-topics">${RATE_TOPICS.map(t => { const v = topic(t); return `
           <div class="rate-row"><b>${esc(t.label)}</b><div class="rate-bar" aria-hidden="true"><i style="width:${(v / 5 * 100).toFixed(0)}%"></i></div><span>${v ? v.toFixed(1) : "–"}</span></div>`; }).join("")}
         </div>
