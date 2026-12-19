@@ -175,6 +175,11 @@ const coaThumbs = {};
 
 // ---------- helpers for page copies ----------
 const ORG = { "@type": "Organization", "@id": `${SITE}/#org`, name: "Spartan Biolabs", url: `${SITE}/` };
+// Google merchant data: flat-rate US shipping (1-2 business days handling, 1-5 transit) and no returns (replacement only, see POLICY)
+const SHIP_LD = { "@type": "OfferShippingDetails", shippingRate: { "@type": "MonetaryAmount", value: SHIPPING.toFixed(2), currency: "USD" },
+  shippingDestination: { "@type": "DefinedRegion", addressCountry: "US" },
+  deliveryTime: { "@type": "ShippingDeliveryTime", handlingTime: { "@type": "QuantitativeValue", minValue: 1, maxValue: 2, unitCode: "DAY" }, transitTime: { "@type": "QuantitativeValue", minValue: 1, maxValue: 5, unitCode: "DAY" } } };
+const RETURN_LD = { "@type": "MerchantReturnPolicy", applicableCountry: "US", returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted", merchantReturnLink: `${SITE}/shipping/` };
 const crumbs = items => ({ "@type": "BreadcrumbList", itemListElement: items.map(([name, url], i) => ({ "@type": "ListItem", position: i + 1, name, item: url })) });
 const avail = s => s === "soldout" ? "https://schema.org/OutOfStock" : s === "soon" ? "https://schema.org/PreOrder" : "https://schema.org/InStock";
 const fullName = p => `${p.name}${p.spec ? " " + p.spec : ""}`;
@@ -316,7 +321,8 @@ for (const p of products){
   const jsonld = { "@context": "https://schema.org", "@graph": [
     { "@type": "Product", "@id": p.url + "#product", name, sku: p.id, category: p.cat, description: `${p.desc} For laboratory research use only. Not for human or veterinary use.`,
       ...(p.img ? { image: `${SITE}/${p.img}` } : {}), brand: { "@type": "Brand", name: "Spartan Biolabs" },
-      offers: { "@type": "Offer", url: p.url, priceCurrency: "USD", price: p.price.toFixed(2), availability: avail(p.status), itemCondition: "https://schema.org/NewCondition", seller: { "@id": `${SITE}/#org` } } },
+      offers: { "@type": "Offer", url: p.url, priceCurrency: "USD", price: p.price.toFixed(2), availability: avail(p.status), itemCondition: "https://schema.org/NewCondition", seller: { "@id": `${SITE}/#org` },
+        shippingDetails: SHIP_LD, hasMerchantReturnPolicy: RETURN_LD } },
     crumbs([["Home", `${SITE}/`], ["Shop", `${SITE}/products/`], [name, p.url]]), ORG ] };
   const view = `<div class="pd">
       ${p.img ? `<div class="ph"><img src="/${p.img}" alt="${esc(name)} research peptide vial"></div>` : ""}
