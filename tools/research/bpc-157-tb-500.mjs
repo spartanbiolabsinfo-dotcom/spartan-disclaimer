@@ -15,6 +15,7 @@ export default {
     ["TB-500", "Synthetic peptide based on the actin-binding region of thymosin β4 (43-amino-acid parent protein, ≈ 4921 g/mol)"],
     ["Appearance", "White lyophilized powder"],
   ],
+  brief: "BPC-157 and TB-500 are two peptides most often studied in tissue repair. Animal studies have looked at tendon, ligament, muscle and gut healing. Human data is very limited.",
   body: `
 <h3>BPC-157</h3>
 <p>BPC-157 ("body protection compound 157") is a synthetic 15-amino-acid peptide. Its sequence is taken from a protein found in human gastric juice. It was first described in 1993 by a research group in Zagreb, Croatia, which has published most of the work on it since.</p>

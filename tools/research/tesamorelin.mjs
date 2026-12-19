@@ -16,6 +16,7 @@ export default {
     ["Molecular weight", "≈ 5135.9 g/mol"],
     ["Appearance", "White lyophilized powder"],
   ],
+  brief: "Tesamorelin is a longer-lasting, lab-made version of the hormone that tells the pituitary gland to release growth hormone. Research has focused on growth hormone and IGF-1 levels and on how the body stores fat, especially around the abdomen.",
   body: `
 <h3>What it is</h3>
 <p>Growth hormone-releasing hormone (GHRH) is a 44-amino-acid hypothalamic peptide that signals the pituitary gland to release growth hormone (GH). Natural GHRH is cleared within minutes, mostly because the enzyme dipeptidyl peptidase-4 cuts off its first two amino acids.</p>

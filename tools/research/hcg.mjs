@@ -16,6 +16,7 @@ export default {
     ["Measured in", "International Units (IU), against a WHO reference standard"],
     ["Appearance", "White lyophilized powder"],
   ],
+  brief: "HCG is a hormone made during pregnancy that acts like luteinizing hormone (LH). It is studied in reproductive research, including how the body makes testosterone and how ovulation and fertility work.",
   body: `
 <h3>What it is</h3>
 <p>Human chorionic gonadotropin (hCG) is a hormone made by the placenta. It is a large glycoprotein, not a short peptide: two protein chains held together without a covalent bond, each decorated with sugar chains.</p>

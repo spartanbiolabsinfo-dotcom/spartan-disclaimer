@@ -12,6 +12,7 @@ Fields:
 - `description` one or two sentences, used as the page lead and Google snippet
 - `published`, `updated`  dates (YYYY-MM-DD)
 - `pids`      store product ids this article is about (shows a live product + COA box)
+- `brief`     "In plain terms": 1-2 short sentences on what the compound is and what research has studied it for
 - `facts`     profile quick facts, `[label, value]` pairs
 - `body`      the article HTML (h3, p, ul, ol, table)
 - `sources`   `[text, url]` pairs, shown at the bottom

@@ -16,6 +16,7 @@ export default {
     ["Appearance", "White to off-white powder, hygroscopic"],
     ["Solubility", "Highly soluble in water"],
   ],
+  brief: "NAD+ is a molecule every cell uses to turn food into energy. Its levels tend to drop with age, so it is widely studied in research on energy metabolism and aging.",
   body: `
 <h3>What it is</h3>
 <p>NAD+ is not a peptide. It is a dinucleotide: two nucleotides (one carrying nicotinamide, one carrying adenine) joined by their phosphate groups. It was discovered in 1906 by Arthur Harden and William John Young, who noticed that a heat-stable factor in yeast extract sped up fermentation.</p>

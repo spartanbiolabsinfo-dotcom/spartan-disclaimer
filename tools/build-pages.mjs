@@ -407,6 +407,7 @@ write(SLUGS_FILE, JSON.stringify(slugs, null, 2) + "\n");
         <p class="ra-lead">${esc(a.description)}</p>
         <div class="ra-meta">Updated ${fmtDate(a.updated || a.published)} · ${Math.max(1, Math.round(words(a.body) / 220))} min read</div>
       </header>
+      ${a.brief ? `<div class="ra-brief"><div class="pd-lots-k">In plain terms</div><p>${esc(a.brief)}</p></div>` : ""}
       ${a.facts.length ? `<div class="ra-facts"><div class="pd-lots-k">Quick facts</div>${a.facts.map(([k, v]) => `<div><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join("")}</div>` : ""}
       <div class="ra-body">${a.body.trim()}</div>
       ${a.pids.map(id => pById[id]).filter(Boolean).map(prodBox).join("\n      ")}
