@@ -454,15 +454,12 @@
         <div class="row2">
           <label>Payment method
             <select id="payMethod">
-              <option>Zelle</option><option>Crypto</option><option>Card</option>
+              <option>Zelle</option><option>Card</option>
             </select>
           </label>
           <label>Shipping ($)<input id="shipping" type="number" min="0" step="0.01" inputmode="decimal"></label>
         </div>
         <div class="discs">
-          <label class="toggle"><input type="checkbox" id="dPay">
-            <span>Zelle / Crypto discount, 10% off<small>For orders paid by Zelle or crypto.</small></span>
-          </label>
           <label class="toggle"><input type="checkbox" id="dVol5">
             <span>Volume discount, 5% off<small>Usually for $200+ orders.</small></span>
           </label>
@@ -491,7 +488,6 @@
           <p class="hint" id="setLockNote" hidden>Only an admin can change these.</p>
           <div class="grid">
             <label>Zelle (name + phone or email)<input id="setZelle" placeholder="e.g. Spartan Biolabs · (208) 555-0100"></label>
-            <label>Crypto (coin + wallet address)<textarea id="setCrypto" rows="2" placeholder="e.g. USDT (TRC-20): T..."></textarea></label>
             <label>Card (how to pay by card)<input id="setCard" placeholder="e.g. Secure card link sent by WhatsApp"></label>
             <label>WhatsApp shown on documents<input id="setWa"></label>
           </div>
@@ -640,7 +636,8 @@ const CATALOG = [
   { id:"bacwater",    name:"Bacteriostatic Water",  spec:"10ml",        price:10  }
 ];
 // Discount checkboxes (nothing is applied until you tick it)
-const PAY_PCT = 0.10, VOL5_PCT = 0.05, VOL10_PCT = 0.10, GIFT_PCT = 0.05;
+const OLD_PAY_PCT = 0.10;   // Zelle/Crypto 10% was removed 2026-12-19; kept only so orders saved with it reopen unchanged
+const VOL5_PCT = 0.05, VOL10_PCT = 0.10, GIFT_PCT = 0.05;
 const DEFAULT_SHIPPING = 25;
 const DEFAULT_WA = "+1 (208) 957-1737";
 // =============================================
@@ -683,6 +680,7 @@ $("hdrLogo").src = LOGO;
 
 // ----- State -----
 let items = [];            // {pid, qty, msgPrice?}  pid = catalog id or "" (custom)
+let oldPayDisc = false;    // the reopened order was saved with the old Zelle/Crypto 10%
 let msgDiscounts = null;   // discounts the customer's message listed, shown as a hint only
 
 // ----- Seller settings (per-device convenience) -----
@@ -691,13 +689,12 @@ function loadSettings(){
   let s = {};
   try { s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}"); } catch (e) {}
   $("setZelle").value = s.zelle || "";
-  $("setCrypto").value = s.crypto || "";
   $("setCard").value = s.card || "";
   $("setWa").value = s.wa || DEFAULT_WA;
-  if (!s.zelle && !s.crypto) $("settingsBox").open = true;
+  if (!s.zelle) $("settingsBox").open = true;
 }
 function saveSettings(){
-  const s = { zelle:$("setZelle").value.trim(), crypto:$("setCrypto").value.trim(), card:$("setCard").value.trim(), wa:$("setWa").value.trim() };
+  const s = { zelle:$("setZelle").value.trim(), card:$("setCard").value.trim(), wa:$("setWa").value.trim() };
   try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); } catch (e) {}
 }
 
@@ -790,7 +787,7 @@ function parseOrder(raw){
   const field = k => { const m = text.match(new RegExp("^\\s*" + k + "\\s*:\\s*(.+)$", "im")); return m ? m[1].trim() : ""; };
   out.name = field("Name"); out.email = field("Email"); out.phone = field("Phone");
   out.addr = field("Ship to"); out.notes = field("Notes");
-  const pay = field("Payment"); if (/crypto/i.test(pay)) out.pay = "Crypto"; else if (/card/i.test(pay)) out.pay = "Card"; else if (/zelle/i.test(pay)) out.pay = "Zelle";
+  const pay = field("Payment"); if (/card/i.test(pay)) out.pay = "Card"; else if (/zelle/i.test(pay)) out.pay = "Zelle";
   const ship = text.match(/Shipping[^:\n]*:\s*\$([\d.,]+)/i); if (ship) out.shipping = parseFloat(ship[1].replace(/,/g, ""));
   out.discounts = (text.match(/^.*discount.*$/gim) || []).map(l => l.split(":")[0].trim());
   text.split("\n").forEach(line => {
@@ -811,7 +808,7 @@ function fillFromMessage(showMsg = true){
   $("orderDate").value = o.date || today();
   $("cName").value = o.name || ""; $("cEmail").value = o.email || ""; $("cPhone").value = o.phone || "";
   $("cAddr").value = o.addr || ""; $("cNotes").value = o.notes || "";
-  if (o.pay) $("payMethod").value = o.pay;
+  if (o.pay) setPayMethod(o.pay);
   $("shipping").value = o.shipping ?? DEFAULT_SHIPPING;
   items = o.items; resetDiscounts(); msgDiscounts = o.discounts;
   document.querySelector('input[name=docType][value=invoice]').checked = true;
@@ -839,7 +836,7 @@ function calc(){
   const subtotal = lines.reduce((s, l) => s + l.amount, 0);
   const pay = $("payMethod").value;
   const volPct = $("dVol10").checked ? VOL10_PCT : $("dVol5").checked ? VOL5_PCT : 0;
-  const payPct = $("dPay").checked ? PAY_PCT : 0;
+  const payPct = oldPayDisc ? OLD_PAY_PCT : 0;
   const giftPct = $("dGift").checked ? GIFT_PCT : 0;
   const payLabel = pay === "Card" ? "Zelle/Crypto" : pay;
   const volAmt = subtotal * volPct, payAmt = subtotal * payPct, giftAmt = subtotal * giftPct;
@@ -847,17 +844,24 @@ function calc(){
   const total = lines.length ? subtotal - volAmt - payAmt - giftAmt + shipping : 0;
   return { lines, subtotal, pay, payLabel, volPct, payPct, giftPct, volAmt, payAmt, giftAmt, shipping, total };
 }
-function resetDiscounts(){ ["dPay","dVol5","dVol10","dGift"].forEach(k => $(k).checked = false); }
+// Old orders can carry a method that is no longer offered (Crypto); show it for that order only
+function setPayMethod(p){
+  const sel = $("payMethod");
+  sel.querySelectorAll("option[data-old]").forEach(o => o.remove());
+  if (p && ![...sel.options].some(o => o.value === p)) { const o = document.createElement("option"); o.textContent = p; o.dataset.old = "1"; sel.appendChild(o); }
+  sel.value = p || "Zelle";
+}
+function resetDiscounts(){ ["dVol5","dVol10","dGift"].forEach(k => $(k).checked = false); oldPayDisc = false; }
 // The two volume boxes are either/or
 $("dVol5").addEventListener("change", () => { if ($("dVol5").checked) $("dVol10").checked = false; update(); });
 $("dVol10").addEventListener("change", () => { if ($("dVol10").checked) $("dVol5").checked = false; update(); });
-["dPay","dGift"].forEach(k => $(k).addEventListener("change", update));
+["dGift"].forEach(k => $(k).addEventListener("change", update));
 
 function docData(){
   const c = calc();
   const type = document.querySelector('input[name=docType]:checked').value;
-  const s = { zelle:$("setZelle").value.trim(), crypto:$("setCrypto").value.trim(), card:$("setCard").value.trim(), wa:$("setWa").value.trim() || DEFAULT_WA };
-  const payHow = c.pay === "Zelle" ? s.zelle : c.pay === "Crypto" ? s.crypto : s.card;
+  const s = { zelle:$("setZelle").value.trim(), card:$("setCard").value.trim(), wa:$("setWa").value.trim() || DEFAULT_WA };
+  const payHow = c.pay === "Zelle" ? s.zelle : s.card;
   return {
     ...c, type, s, payHow,
     orderId: $("orderId").value.trim() || "(no order #)",
@@ -921,7 +925,7 @@ function update(){
 ["orderId","orderDate","cName","cEmail","cPhone","cAddr","cNotes","shipping","paidDate","tracking","payMethod"].forEach(k => $(k).addEventListener("input", update));
 $("payMethod").addEventListener("change", update);
 document.querySelectorAll('input[name=docType]').forEach(r => r.addEventListener("change", () => { if (!$("paidDate").value) $("paidDate").value = today(); update(); }));
-["setZelle","setCrypto","setCard","setWa"].forEach(k => $(k).addEventListener("input", () => { saveSettings(); update(); }));
+["setZelle","setCard","setWa"].forEach(k => $(k).addEventListener("input", () => { saveSettings(); update(); }));
 
 function flash(id, msg, kind){ const el = $(id); el.textContent = msg; el.className = "flash" + (kind ? " " + kind : ""); }
 
@@ -1217,7 +1221,7 @@ function currentRecord(){
     id: d.orderId === "(no order #)" ? "" : d.orderId,
     date: d.date, name: d.name, email: d.email, phone: d.phone, addr: d.addr, notes: d.notes,
     pay: d.pay, items: items.filter(it => byId[it.pid]).map(it => it.price != null ? { pid: it.pid, qty: it.qty, price: it.price } : { pid: it.pid, qty: it.qty }),
-    disc: { pay: $("dPay").checked, vol5: $("dVol5").checked, vol10: $("dVol10").checked, gift: $("dGift").checked },
+    disc: { pay: oldPayDisc, vol5: $("dVol5").checked, vol10: $("dVol10").checked, gift: $("dGift").checked },
     shipping: d.shipping, subtotal: d.subtotal, total: d.total,
     paidDate: d.type === "receipt" ? d.paidDate : "", tracking: d.tracking
   };
@@ -1248,10 +1252,10 @@ function loadOrderIntoInvoice(o, asReceipt){
   $("orderId").value = o.id; $("orderDate").value = o.date || today();
   $("cName").value = o.name || ""; $("cEmail").value = o.email || ""; $("cPhone").value = o.phone || "";
   $("cAddr").value = o.addr || ""; $("cNotes").value = o.notes || "";
-  $("payMethod").value = o.pay || "Zelle"; $("shipping").value = o.shipping ?? DEFAULT_SHIPPING;
+  setPayMethod(o.pay); $("shipping").value = o.shipping ?? DEFAULT_SHIPPING;
   items = (o.items || []).map(it => ({ ...it }));
   const d = o.disc || {};
-  $("dPay").checked = !!d.pay; $("dVol5").checked = !!d.vol5; $("dVol10").checked = !!d.vol10; $("dGift").checked = !!d.gift;
+  oldPayDisc = !!d.pay; $("dVol5").checked = !!d.vol5; $("dVol10").checked = !!d.vol10; $("dGift").checked = !!d.gift;
   const receipt = asReceipt ?? (o.status && o.status !== "awaiting");
   document.querySelector(`input[name=docType][value=${receipt ? "receipt" : "invoice"}]`).checked = true;
   $("paidDate").value = o.paidDate || today(); $("tracking").value = o.tracking || "";
@@ -1497,7 +1501,7 @@ $("recvPid").innerHTML = CATALOG.map(p => `<option value="${p.id}">${esc(label(p
 
 // ----- Quick sale: a vial here and there at a custom price. Receipt on demand, no contact details.
 // Saved as an order (source "quick", already paid and handed over) so it syncs, takes stock out, and counts as money in.
-const QS_PAYS = ["Cash", "Zelle", "Venmo", "Cash App", "Crypto", "Other"];
+const QS_PAYS = ["Cash", "Zelle", "Venmo", "Cash App", "Other"];
 let qsLines = [], qsPay = "Cash", qsShowAll = false, qsArmed = false, qsEditing = null;
 const qsEditSale = () => qsEditing && orders.find(o => o.id === qsEditing && o.source === "quick");
 // while editing, the sale's own items count as available again (they go back before the new amounts come out)
@@ -2023,7 +2027,7 @@ window.OpsSync = (() => {
     on = true; errored = ""; userEmail = email; gotData = false;
     document.body.dataset.role = role;
     const rep = role === "rep";
-    ["setZelle","setCrypto","setCard","setWa"].forEach(k => { $(k).readOnly = rep; });
+    ["setZelle","setCard","setWa"].forEach(k => { $(k).readOnly = rep; });
     $("setLockNote").hidden = !rep;
     const cur = (document.querySelector('.opstabs [aria-selected="true"]') || {}).dataset;
     if (rep && cur && (cur.tab === "stock" || cur.tab === "supply" || cur.tab === "quick")) showTab("orders");

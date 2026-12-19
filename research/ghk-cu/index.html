@@ -203,7 +203,7 @@
   input,textarea{width:100%;padding:11px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:inherit}
   textarea{min-height:70px;resize:vertical}
   .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .pay{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .pay{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
   .pay label{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:10px 6px;border:1px solid var(--line);border-radius:8px;background:var(--panel);cursor:pointer;text-align:center}
   .pay input{display:none}
   .pay label:has(input:checked){border-color:var(--gold);background:#1f1a10}
@@ -1067,7 +1067,7 @@
       <h3 class="info-sub">Ordering &amp; payment</h3>
       <details class="qa"><summary>How do I place an order?</summary><div class="a"><p>Add products on the <a href="/#catalog">Shop</a> tab, tap <b>Review Order</b>, fill in your shipping details and tap <b>Place Order</b>. Your order opens in WhatsApp, ready to send. We reply with a confirmed quote and payment details.</p></div></details>
       <details class="qa"><summary>Do I need an account?</summary><div class="a"><p>No. There are no accounts and no passwords. Your order goes to us on WhatsApp, and a PDF copy stays on your device under <b>My orders</b>.</p></div></details>
-      <details class="qa"><summary>Which payment methods do you take?</summary><div class="a"><p>Zelle, crypto and card. Paying with Zelle or Crypto takes 10% off your order. Payment details come with your quote on WhatsApp.</p></div></details>
+      <details class="qa"><summary>Which payment methods do you take?</summary><div class="a"><p>Zelle and card. Payment details come with your quote on WhatsApp.</p></div></details>
       <details class="qa"><summary>Do you offer bulk pricing?</summary><div class="a"><p>Yes. Message us on WhatsApp with the products and amounts you need and we will quote you.</p></div></details>
       <details class="qa"><summary>Can I change or cancel my order?</summary><div class="a"><p>You can change or cancel your order any time before you pay. Just message us on WhatsApp.</p></div></details>
       <h3 class="info-sub">Shipping</h3>
@@ -1107,8 +1107,7 @@
       </ul></div>
       <h3 class="info-sub">Payment</h3>
       <div class="pol"><ul>
-        <li><b>Methods:</b> Zelle, crypto and card.</li>
-        <li><b>Discount:</b> 10% off when you pay with Zelle or Crypto.</li>
+        <li><b>Methods:</b> Zelle and card.</li>
         <li><b>How it works:</b> after you send your order on WhatsApp, we reply with a confirmed quote and payment details. Your order ships once payment is received.</li>
       </ul></div>
       <h3 class="info-sub">Damaged or lost orders</h3>
@@ -1160,9 +1159,8 @@
 
     <h2 class="step"><span class="n">2</span>Payment Method</h2>
     <div class="pay">
-      <label><input type="radio" name="pay" value="Zelle" checked>Zelle<small>10% off</small></label>
-      <label><input type="radio" name="pay" value="Crypto">Crypto<small>10% off</small></label>
-      <label><input type="radio" name="pay" value="Card">Card<small>&nbsp;</small></label>
+      <label><input type="radio" name="pay" value="Zelle" checked>Zelle</label>
+      <label><input type="radio" name="pay" value="Card">Card</label>
     </div>
 
     <h2 class="step"><span class="n">3</span>Shipping Details</h2>
@@ -1264,7 +1262,7 @@
 // The values below are only used if Firebase can't be reached and nothing was saved on this device yet.
 let WHATSAPP = "12089571737";   // every WhatsApp link on the page uses this
 let SHIPPING = 25;
-let PAY_DISCOUNT = { Zelle: 0.10, Crypto: 0.10, Card: 0 };
+const PAY_DISCOUNT = {};   // no payment-method discounts (Zelle 10% removed 2026-12-19)
 const VOLUME_TIERS = [];   // volume discounts are applied by hand on the invoice, not on the site
 
 let CATEGORIES = ["Metabolic", "Growth Hormone Axis", "Repair Blends", "Neuropeptides", "Mitochondrial & Cellular", "Other Research Peptides", "Supplies"];
@@ -1334,7 +1332,6 @@ function applyContact(){
   WA_URL = "https://wa.me/" + WHATSAPP;
   document.querySelectorAll(".wa-link").forEach(a => a.href = WA_URL);
   document.querySelectorAll(".wa-num").forEach(e => e.textContent = fmtPhone(WHATSAPP));
-  document.querySelectorAll('input[name=pay]').forEach(r => { const pct = PAY_DISCOUNT[r.value] || 0, sm = r.parentNode.querySelector("small"); if (sm) sm.innerHTML = pct ? Math.round(pct * 100) + "% off" : "&nbsp;"; });
 }
 applyContact();
 const money = n => "$" + n.toFixed(2).replace(/\.00$/, "");
@@ -2334,7 +2331,6 @@ function applyStore(data){
   if (st.whatsapp) WHATSAPP = String(st.whatsapp).replace(/\D/g, "");
   ALERTS_URL = String(st.alertsUrl || "");
   if (st.shipping !== undefined && Number.isFinite(+st.shipping)) SHIPPING = +st.shipping;
-  if (st.payDiscount) PAY_DISCOUNT = { Zelle: +st.payDiscount.Zelle || 0, Crypto: +st.payDiscount.Crypto || 0, Card: +st.payDiscount.Card || 0 };
   if (Array.isArray(st.categories) && st.categories.length) CATEGORIES = st.categories.slice();
   if (st.defaultForm) DEFAULT_FORM = st.defaultForm;
   if (st.defaultTested) DEFAULT_TESTED = st.defaultTested;

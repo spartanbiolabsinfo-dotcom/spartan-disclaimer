@@ -85,7 +85,6 @@ function same(rel, content){ try { return readFileSync(join(ROOT, rel), "utf8") 
 const settings = obj((await get("store/settings")).fields || {});
 const WA = String(settings.whatsapp || "12089571737").replace(/\D/g, "");
 const SHIPPING = Number.isFinite(+settings.shipping) ? +settings.shipping : 25;
-const DISC = settings.payDiscount || { Zelle: 0.1, Crypto: 0.1, Card: 0 };
 const DEFAULT_FORM = settings.defaultForm || "Lyophilized powder, single vial";
 const DEFAULT_TESTED = settings.defaultTested || "Third-party tested by lot · COA included";
 const CATS = Array.isArray(settings.categories) ? settings.categories : [];
@@ -184,8 +183,6 @@ const RETURN_LD = { "@type": "MerchantReturnPolicy", applicableCountry: "US", re
 const crumbs = items => ({ "@type": "BreadcrumbList", itemListElement: items.map(([name, url], i) => ({ "@type": "ListItem", position: i + 1, name, item: url })) });
 const avail = s => s === "soldout" ? "https://schema.org/OutOfStock" : s === "soon" ? "https://schema.org/PreOrder" : "https://schema.org/InStock";
 const fullName = p => `${p.name}${p.spec ? " " + p.spec : ""}`;
-const discNames = Object.entries(DISC).filter(([, v]) => +v > 0).map(([k]) => k).sort((a, b) => ["Zelle", "Crypto", "Card"].indexOf(a) - ["Zelle", "Crypto", "Card"].indexOf(b));   // fixed order, so pages do not change between runs
-const discLine = discNames.length ? `${pct(DISC[discNames[0]])}% off when you pay with ${discNames.join(" or ")}` : "";
 const clip = (s, n = 160) => s.length > n ? s.slice(0, n - 3).replace(/\s+\S*$/, "") + "…" : s;
 
 // ---------- FAQ ----------
@@ -193,7 +190,7 @@ const FAQ = [
   ["Ordering & payment", [
     ["How do I place an order?", `<p>Add products on the <a href="/#catalog">Shop</a> tab, tap <b>Review Order</b>, fill in your shipping details and tap <b>Place Order</b>. Your order opens in WhatsApp, ready to send. We reply with a confirmed quote and payment details.</p>`],
     ["Do I need an account?", `<p>No. There are no accounts and no passwords. Your order goes to us on WhatsApp, and a PDF copy stays on your device under <b>My orders</b>.</p>`],
-    ["Which payment methods do you take?", `<p>Zelle, crypto and card. ${discNames.length ? `Paying with ${discNames.join(" or ")} takes ${pct(DISC[discNames[0]])}% off your order.` : ""} Payment details come with your quote on WhatsApp.</p>`],
+    ["Which payment methods do you take?", `<p>Zelle and card. Payment details come with your quote on WhatsApp.</p>`],
     ["Do you offer bulk pricing?", `<p>Yes. Message us on WhatsApp with the products and amounts you need and we will quote you.</p>`],
     ["Can I change or cancel my order?", `<p>${esc(POLICY.cancel)} Just message us on WhatsApp.</p>`],
   ]],
@@ -241,8 +238,7 @@ const shipHtml = `
       </ul></div>
       <h3 class="info-sub">Payment</h3>
       <div class="pol"><ul>
-        <li><b>Methods:</b> Zelle, crypto and card.</li>
-        ${discLine ? `<li><b>Discount:</b> ${esc(discLine)}.</li>` : ""}
+        <li><b>Methods:</b> Zelle and card.</li>
         <li><b>How it works:</b> after you send your order on WhatsApp, we reply with a confirmed quote and payment details. Your order ships once payment is received.</li>
       </ul></div>
       <h3 class="info-sub">Damaged or lost orders</h3>
@@ -391,7 +387,7 @@ write(SLUGS_FILE, JSON.stringify(slugs, null, 2) + "\n");
     { "@type": "WebPage", "@id": `${SITE}/shipping/#page`, url: `${SITE}/shipping/`, name: "Shipping & Payment", publisher: { "@id": `${SITE}/#org` } },
     crumbs([["Home", `${SITE}/`], ["Shipping & payment", `${SITE}/shipping/`]]), ORG ] };
   copyPage("shipping/index.html", { path: "/shipping/", title: "Shipping & Payment | Spartan Biolabs",
-    description: `Flat ${money(SHIPPING)} UPS shipping, payment by Zelle, crypto or card, and what happens if an order arrives damaged or gets lost.`, jsonld }, "shipping");
+    description: `Flat ${money(SHIPPING)} UPS shipping, payment by Zelle or card, and what happens if an order arrives damaged or gets lost.`, jsonld }, "shipping");
 }
 
 // ---------- research articles: /research/<slug>/ and the list at /research/ ----------

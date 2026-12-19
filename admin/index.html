@@ -343,13 +343,6 @@
           <input type="tel" id="sWa" inputmode="tel" placeholder="1 208 957 1737"></label>
         <label>Shipping charged per order
           <span class="money"><input type="number" id="sShip" inputmode="decimal" min="0" step="0.01"></span></label>
-        <fieldset><legend>Payment discounts (taken off the subtotal)</legend>
-          <div class="three">
-            <label>Zelle <span class="pct"><input type="number" id="sZelle" inputmode="decimal" min="0" max="90" step="0.5"></span></label>
-            <label>Crypto <span class="pct"><input type="number" id="sCrypto" inputmode="decimal" min="0" max="90" step="0.5"></span></label>
-            <label>Card <span class="pct"><input type="number" id="sCard" inputmode="decimal" min="0" max="90" step="0.5"></span></label>
-          </div>
-        </fieldset>
         <label>Default "Form" line <span class="hint">Shown on every product page unless the product has its own.</span>
           <input type="text" id="sForm"></label>
         <label>Default "Verification" line
@@ -1278,8 +1271,6 @@ $("setForm").addEventListener("input", () => settingsDirty = true);
 function fillSettings(){
   const s = settings;
   $("sWa").value = s.whatsapp || ""; $("sShip").value = s.shipping ?? "";
-  const pd = s.payDiscount || {};
-  $("sZelle").value = +((+pd.Zelle || 0) * 100).toFixed(2); $("sCrypto").value = +((+pd.Crypto || 0) * 100).toFixed(2); $("sCard").value = +((+pd.Card || 0) * 100).toFixed(2);
   $("sForm").value = s.defaultForm || ""; $("sTested").value = s.defaultTested || "";
   catWork = catsList().map(c => ({ from: c, name: c }));
   drawCats();
@@ -1309,13 +1300,10 @@ $("setForm").onsubmit = async e => {
   if (wa.length < 10) return toast("Enter the full WhatsApp number with country code.", true);
   const ship = Math.round(parseFloat($("sShip").value) * 100) / 100;
   if (!Number.isFinite(ship) || ship < 0) return toast("Enter the shipping charge (0 for free).", true);
-  const pct = id => { const v = parseFloat($(id).value || "0"); return Number.isFinite(v) && v >= 0 && v <= 90 ? Math.round(v * 100) / 10000 : NaN; };
-  const pd = { Zelle: pct("sZelle"), Crypto: pct("sCrypto"), Card: pct("sCard") };
-  if (Object.values(pd).some(Number.isNaN)) return toast("Discounts should be between 0 and 90%.", true);
   const cats = catWork.map(c => ({ ...c, name: c.name.trim() })).filter(c => c.name);
   if (!cats.length) return toast("Keep at least one category.", true);
   if (new Set(cats.map(c => c.name.toLowerCase())).size !== cats.length) return toast("Two categories have the same name.", true);
-  const ops = [["set", doc(db, "store", "settings"), { ...settings, imported: true, whatsapp: wa, shipping: ship, payDiscount: pd, categories: cats.map(c => c.name),
+  const ops = [["set", doc(db, "store", "settings"), { ...settings, imported: true, whatsapp: wa, shipping: ship, payDiscount: {}, categories: cats.map(c => c.name),
     defaultForm: $("sForm").value.trim(), defaultTested: $("sTested").value.trim(), updated: Date.now() }]];
   for (const c of cats) if (c.from && c.from !== c.name)                                 // renamed: move its products along
     products.filter(p => p.cat === c.from).forEach(p => ops.push(["set", doc(db, "storeProducts", p.id), { ...strip(p), cat: c.name, updated: Date.now() }]));
