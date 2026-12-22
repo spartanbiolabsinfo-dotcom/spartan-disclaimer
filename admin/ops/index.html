@@ -396,7 +396,7 @@
   .od-head div{flex:1;min-width:0;display:grid} .od-head span{font-size:13px;color:var(--muted)}
   .od-head h2{margin:0;font:600 18px/1.25 var(--body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .od-head > b{font-size:17px}
   .od-body{flex:1;display:grid;align-content:start;gap:12px;padding:14px 16px 24px}
-  .od-steps{display:grid;grid-template-columns:repeat(5,1fr)}
+  .od-steps{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
   .od-steps button{position:relative;display:grid;justify-items:center;gap:6px;padding:6px 0;min-height:48px;border:none;border-radius:8px;background:none;color:var(--muted);font:500 12px/1.2 var(--body)}
   .od-steps button + button::before{content:"";position:absolute;top:16px;right:calc(50% + 15px);width:calc(100% - 30px);height:2px;background:var(--line)}
   .od-steps button.past::before,.od-steps button.now::before{background:var(--gold)}
@@ -512,11 +512,12 @@
         <div class="row2">
           <label>Payment method
             <select id="payMethod">
-              <option>Zelle</option><option>Card</option>
+              <option>Zelle</option><option>Card</option><option>Cash</option>
             </select>
           </label>
           <label>Shipping ($)<input id="shipping" type="number" min="0" step="0.01" inputmode="decimal"></label>
         </div>
+        <label class="toggle"><input type="checkbox" id="dPickup"><span>Local pickup<small>No shipping charge and no address needed.</small></span></label>
         <div class="discs">
           <label class="toggle"><input type="checkbox" id="dVol5">
             <span>Volume discount, 5% off<small>Usually for $200+ orders.</small></span>
@@ -547,6 +548,7 @@
           <div class="grid">
             <label>Zelle (name + phone or email)<input id="setZelle" placeholder="e.g. Spartan Biolabs · (208) 555-0100"></label>
             <label>Card (how to pay by card)<input id="setCard" placeholder="e.g. Secure card link sent by WhatsApp"></label>
+            <label>Local pickup: address, days and times<textarea id="setPickup" rows="3" placeholder="e.g. 100 Main St, Boise, ID&#10;Mon-Fri, 4 to 7 PM. Text us when you arrive."></textarea></label>
             <label>WhatsApp shown on documents<input id="setWa"></label>
           </div>
         </details>
@@ -643,6 +645,7 @@
     <details><summary>Change the wording</summary>
       <label>Opening<textarea id="emIntro" rows="5" maxlength="2000"></textarea></label>
       <label>How to pay<textarea id="emHow" rows="2" maxlength="500"></textarea></label>
+      <label>Pickup details<textarea id="emPlace" rows="3" maxlength="500"></textarea></label>
       <label>Closing<textarea id="emClosing" rows="5" maxlength="2000"></textarea></label>
     </details>
     <div class="btns"><a class="btnlink" id="emOwn" target="_blank" rel="noopener">Use my mail app</a><button type="button" class="primary" id="emSend">Send email</button></div>
@@ -749,11 +752,12 @@ function loadSettings(){
   try { s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}"); } catch (e) {}
   $("setZelle").value = s.zelle || "";
   $("setCard").value = s.card || "";
+  $("setPickup").value = s.pickup || "";
   $("setWa").value = s.wa || DEFAULT_WA;
   if (!s.zelle) $("settingsBox").open = true;
 }
 function saveSettings(){
-  const s = { zelle:$("setZelle").value.trim(), card:$("setCard").value.trim(), wa:$("setWa").value.trim() };
+  const s = { zelle:$("setZelle").value.trim(), card:$("setCard").value.trim(), pickup:$("setPickup").value.trim(), wa:$("setWa").value.trim() };
   try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); } catch (e) {}
 }
 
@@ -868,7 +872,7 @@ function fillFromMessage(showMsg = true){
   $("cName").value = o.name || ""; $("cEmail").value = o.email || ""; $("cPhone").value = o.phone || "";
   $("cAddr").value = o.addr || ""; $("cNotes").value = o.notes || "";
   if (o.pay) setPayMethod(o.pay);
-  $("shipping").value = o.shipping ?? DEFAULT_SHIPPING;
+  $("shipping").value = o.shipping ?? DEFAULT_SHIPPING; $("dPickup").checked = false;
   items = o.items; resetDiscounts(); msgDiscounts = o.discounts;
   document.querySelector('input[name=docType][value=invoice]').checked = true;
   $("tracking").value = ""; $("paidDate").value = today();
@@ -884,7 +888,7 @@ $("fillBtn").onclick = () => fillFromMessage();
 $("paste").addEventListener("paste", () => setTimeout(() => fillFromMessage(), 0));
 $("clearBtn").onclick = () => {
   $("paste").value = ""; ["orderId","cName","cEmail","cPhone","cAddr","cNotes","tracking"].forEach(k => $(k).value = "");
-  $("orderDate").value = today(); $("paidDate").value = today(); $("shipping").value = DEFAULT_SHIPPING;
+  $("orderDate").value = today(); $("paidDate").value = today(); $("shipping").value = DEFAULT_SHIPPING; $("dPickup").checked = false;
   items = []; resetDiscounts(); msgDiscounts = null; $("sampleNote").hidden = true;
   flash("parseMsg", "", ""); renderItems(); update();
 };
@@ -915,9 +919,10 @@ function resetDiscounts(){ ["dVol5","dVol10","dGift"].forEach(k => $(k).checked 
 $("dVol5").addEventListener("change", () => { if ($("dVol5").checked) $("dVol10").checked = false; update(); });
 $("dVol10").addEventListener("change", () => { if ($("dVol10").checked) $("dVol5").checked = false; update(); });
 ["dGift"].forEach(k => $(k).addEventListener("change", update));
+$("dPickup").addEventListener("change", () => { $("shipping").value = $("dPickup").checked ? 0 : DEFAULT_SHIPPING; update(); });
 
-const sellerInfo = () => ({ zelle:$("setZelle").value.trim(), card:$("setCard").value.trim(), wa:$("setWa").value.trim() || DEFAULT_WA });
-const payDetails = (pay, s) => pay === "Zelle" ? s.zelle : s.card;
+const sellerInfo = () => ({ zelle:$("setZelle").value.trim(), card:$("setCard").value.trim(), pickup:$("setPickup").value.trim(), wa:$("setWa").value.trim() || DEFAULT_WA });
+const payDetails = (pay, s) => pay === "Zelle" ? s.zelle : pay === "Cash" ? "Cash, in person" : s.card;
 function docData(){
   const c = calc(), s = sellerInfo();
   const type = document.querySelector('input[name=docType]:checked').value;
@@ -926,7 +931,7 @@ function docData(){
     orderId: $("orderId").value.trim() || "(no order #)",
     date: $("orderDate").value || today(),
     name: $("cName").value.trim(), email: $("cEmail").value.trim(), phone: $("cPhone").value.trim(),
-    addr: $("cAddr").value.trim(), notes: $("cNotes").value.trim(),
+    addr: $("dPickup").checked ? "Local pickup" : $("cAddr").value.trim(), pickup: $("dPickup").checked, notes: $("cNotes").value.trim(),
     paidDate: $("paidDate").value || today(), tracking: $("tracking").value.trim()
   };
 }
@@ -943,8 +948,8 @@ function renderPreview(){
     ? d.lines.map(l => `<tr><td>${esc(l.name)}<br><span style="color:var(--paper-muted)">${esc(l.spec)}</span></td><td class="r">${l.qty}</td><td class="r">${money2(l.price)}</td><td class="r">${money2(l.amount)}</td></tr>`).join("")
     : `<tr><td colspan="4" style="color:var(--paper-muted)">No items yet</td></tr>`;
   const payBox = isR
-    ? `<div class="p-box"><b>Payment received</b><div>Paid by ${esc(d.pay)} on ${esc(niceDate(d.paidDate))}. Thank you.</div>${d.tracking ? `<div>UPS tracking: <span class="mono">${esc(d.tracking)}</span></div>` : `<div style="color:var(--paper-muted)">Your tracking number will follow.</div>`}</div>`
-    : `<div class="p-box"><b>How to pay · ${esc(d.pay)}</b><div class="p-v">${d.payHow ? esc(d.payHow) : `<span style="color:#b8742a">Add your ${esc(d.pay)} details in step 5.</span>`}</div><div>Put <b style="letter-spacing:0;text-transform:none;color:var(--paper-ink)" class="mono">${esc(d.orderId)}</b> in the payment note. Your order ships once payment lands.</div></div>`;
+    ? `<div class="p-box"><b>Payment received</b><div>Paid by ${esc(d.pay)} on ${esc(niceDate(d.paidDate))}. Thank you.</div>${d.tracking ? `<div>UPS tracking: <span class="mono">${esc(d.tracking)}</span></div>` : `<div style="color:var(--paper-muted)">${d.pickup ? "Local pickup." : "Your tracking number will follow."}</div>`}</div>`
+    : `<div class="p-box"><b>How to pay · ${esc(d.pay)}</b><div class="p-v">${d.payHow ? esc(d.payHow) : `<span style="color:#b8742a">Add your ${esc(d.pay)} details in step 5.</span>`}</div>${d.pay === "Cash" ? "" : `<div>Put <b style="letter-spacing:0;text-transform:none;color:var(--paper-ink)" class="mono">${esc(d.orderId)}</b> in the payment note. Your order ${d.pickup ? "is ready to collect" : "ships"} once payment lands.</div>`}</div>`;
   $("paper").innerHTML = `
     <div class="p-head">
       <img src="${LOGO}" alt="">
@@ -954,14 +959,14 @@ function renderPreview(){
     <div class="p-body">
       <span class="stamp ${isR ? "paid" : "due"}">${isR ? "Paid" : "Awaiting payment"}</span>
       <div class="p-cols">
-        <div><div class="p-k">Ship to</div><div class="p-v"><b>${esc(d.name) || "Customer name"}</b>\n${esc(d.addr) || "Shipping address"}</div></div>
+        <div><div class="p-k">${d.pickup ? "Pickup" : "Ship to"}</div><div class="p-v"><b>${esc(d.name) || "Customer name"}</b>\n${esc(d.addr) || "Shipping address"}</div></div>
         <div><div class="p-k">Contact</div><div class="p-v">${esc(d.email) || "-"}\n${esc(d.phone) || "-"}</div>${d.notes ? `<div class="p-k" style="margin-top:8px">Notes</div><div class="p-v">${esc(d.notes)}</div>` : ""}</div>
       </div>
       <table class="p-t"><thead><tr><th>Item</th><th class="r">Qty</th><th class="r">Unit</th><th class="r">Amount</th></tr></thead><tbody>${rows}</tbody></table>
       <div class="p-tot">
         <div><span>Subtotal</span><span>${money2(d.subtotal)}</span></div>
         ${disc.join("")}
-        <div><span>Shipping (UPS)</span><span>${money2(d.shipping)}</span></div>
+        <div><span>${d.pickup ? "Local pickup" : "Shipping (UPS)"}</span><span>${money2(d.shipping)}</span></div>
         <div class="grand"><span>${isR ? "Total paid" : "Total due"}</span><span>${money2(d.total)}</span></div>
       </div>
       ${payBox}
@@ -984,7 +989,7 @@ function update(){
 ["orderId","orderDate","cName","cEmail","cPhone","cAddr","cNotes","shipping","paidDate","tracking","payMethod"].forEach(k => $(k).addEventListener("input", update));
 $("payMethod").addEventListener("change", update);
 document.querySelectorAll('input[name=docType]').forEach(r => r.addEventListener("change", () => { if (!$("paidDate").value) $("paidDate").value = today(); update(); }));
-["setZelle","setCard","setWa"].forEach(k => $(k).addEventListener("input", () => { saveSettings(); update(); }));
+["setZelle","setCard","setPickup","setWa"].forEach(k => $(k).addEventListener("input", () => { saveSettings(); update(); }));
 
 function flash(id, msg, kind){ const el = $(id); el.textContent = msg; el.className = "flash" + (kind ? " " + kind : ""); }
 
@@ -1038,7 +1043,7 @@ function buildPdf(d){
 
   // ship to / contact
   const colW = (R - M - 24) / 2, cx = M + colW + 24;
-  k("SHIP TO", M, y); k("CONTACT", cx, y);
+  k(d.pickup ? "PICKUP" : "SHIP TO", M, y); k("CONTACT", cx, y);
   y += 15;
   doc.setFont("helvetica","bold"); doc.setFontSize(11); doc.setTextColor(...INK);
   doc.text(clean(d.name || "Customer"), M, y);
@@ -1084,7 +1089,7 @@ function buildPdf(d){
   if (d.volAmt) tot.push([`Volume discount (${d.volPct*100}%)`, "-" + money2(d.volAmt), GREEN]);
   if (d.payAmt) tot.push([`${d.payLabel} discount (${d.payPct*100}%)`, "-" + money2(d.payAmt), GREEN]);
   if (d.giftAmt) tot.push([`Thank-you gift (${d.giftPct*100}%)`, "-" + money2(d.giftAmt), GREEN]);
-  tot.push(["Shipping (UPS)", money2(d.shipping), INK]);
+  tot.push([d.pickup ? "Local pickup" : "Shipping (UPS)", money2(d.shipping), INK]);
   need(tot.length * 15 + 40);
   y += 4;
   doc.setFontSize(10.5);
@@ -1101,11 +1106,11 @@ function buildPdf(d){
   const boxLines = [];
   if (isR) {
     boxLines.push(`Paid by ${d.pay} on ${niceDate(d.paidDate)}. Thank you for your order.`);
-    boxLines.push(d.tracking ? `UPS tracking: ${d.tracking}` : "Your tracking number will follow.");
+    boxLines.push(d.tracking ? `UPS tracking: ${d.tracking}` : d.pickup ? "Local pickup." : "Your tracking number will follow.");
   } else {
     doc.setFontSize(10.5);
     (d.payHow ? doc.splitTextToSize(clean(d.payHow), R - M - 28) : [`(add your ${d.pay} details)`]).forEach(t => boxLines.push(t));
-    boxLines.push(`Put ${d.orderId} in the payment note. Your order ships once payment lands.`);
+    if (d.pay !== "Cash") boxLines.push(`Put ${d.orderId} in the payment note. Your order ${d.pickup ? "is ready to collect" : "ships"} once payment lands.`);
   }
   const wrapped = [];
   doc.setFont("helvetica","normal"); doc.setFontSize(10.5);
@@ -1286,7 +1291,7 @@ function currentRecord(){
     date: d.date, name: d.name, email: d.email, phone: d.phone, addr: d.addr, notes: d.notes,
     pay: d.pay, items: items.filter(it => byId[it.pid]).map(it => it.price != null ? { pid: it.pid, qty: it.qty, price: it.price } : { pid: it.pid, qty: it.qty }),
     disc: { pay: oldPayDisc, vol5: $("dVol5").checked, vol10: $("dVol10").checked, gift: $("dGift").checked },
-    shipping: d.shipping, subtotal: d.subtotal, total: d.total,
+    method: d.pickup ? "pickup" : undefined, shipping: d.shipping, subtotal: d.subtotal, total: d.total,
     paidDate: d.type === "receipt" ? d.paidDate : "", tracking: d.tracking
   };
 }
@@ -1316,12 +1321,12 @@ function saveCurrentOrder(silent){
 function loadOrderIntoInvoice(o, asReceipt){
   $("orderId").value = o.id; $("orderDate").value = o.date || today();
   $("cName").value = o.name || ""; $("cEmail").value = o.email || ""; $("cPhone").value = o.phone || "";
-  $("cAddr").value = o.addr || ""; $("cNotes").value = o.notes || "";
+  $("dPickup").checked = isPick(o); $("cAddr").value = isPick(o) ? "" : o.addr || ""; $("cNotes").value = o.notes || "";
   setPayMethod(o.pay); $("shipping").value = o.shipping ?? DEFAULT_SHIPPING;
   items = (o.items || []).map(it => ({ ...it }));
   const d = o.disc || {};
   oldPayDisc = !!d.pay; $("dVol5").checked = !!d.vol5; $("dVol10").checked = !!d.vol10; $("dGift").checked = !!d.gift;
-  const receipt = asReceipt ?? (o.status && o.status !== "awaiting");
+  const receipt = asReceipt ?? docKind(o) === "receipt";
   document.querySelector(`input[name=docType][value=${receipt ? "receipt" : "invoice"}]`).checked = true;
   $("paidDate").value = o.paidDate || today(); $("tracking").value = o.tracking || "";
   msgDiscounts = null; $("paste").value = ""; flash("parseMsg", `Loaded ${o.id} from Orders.`, "ok");
@@ -1380,6 +1385,12 @@ const VIEWS = [
   { id:"all",  label:"All",        st: STATUSES.map(s => s.id) }
 ];
 const STEPS = [["awaiting","Ordered"], ["paid","Paid"], ["packed","Packed"], ["shipped","Shipped"], ["delivered","Delivered"]];
+// A local pickup never ships: "packed" means ready to collect, "delivered" means collected. Cash is paid when it's collected.
+const isPick = o => o.method === "pickup", isCash = o => o.pay === "Cash", owesCash = o => isCash(o) && !o.paidDate;
+const stepsOf = o => !isPick(o) && !isCash(o) ? STEPS : isPick(o)
+  ? [["awaiting","Ordered"], ...(isCash(o) ? [] : [["paid","Paid"]]), ["packed","Ready"], ["delivered", isCash(o) ? "Collected, paid" : "Collected"]]
+  : STEPS;
+const stText = o => o.status === "awaiting" ? isCash(o) ? "Pay cash" : "Unpaid" : isPick(o) && o.status === "packed" ? "Ready" : isPick(o) && o.status === "delivered" ? "Collected" : stLabel(o.status);
 function renderOrderCount(){
   const open = orders.filter(o => OPEN.includes(o.status)).length;
   $("ordCount").textContent = open ? String(open) : "";
@@ -1401,12 +1412,12 @@ function ago(o){
 function ordRow(o){
   const its = o.items || [], p = its[0] && byId[its[0].pid];
   const what = its.length ? `${its[0].qty} × ${p ? label(p) : its[0].pid}${its.length > 1 ? ` + ${its.length - 1} more` : ""}` : "No items";
-  const late = o.status === "awaiting" && Date.now() - Date.parse(o.created || "") > 2 * 864e5;
-  const bits = [`<span${late ? ' class="late"' : ""}>${esc(ago(o))}</span>`, esc(o.pay || "")];
+  const late = o.status === "awaiting" && !isCash(o) && Date.now() - Date.parse(o.created || "") > 2 * 864e5;
+  const bits = [`<span${late ? ' class="late"' : ""}>${esc(ago(o))}</span>`, esc([isPick(o) ? "Pickup" : "", o.pay].filter(Boolean).join(", "))];
   if (o.said && o.said.st === o.status) bits.push("messaged");
   return `<button type="button" class="orow${isNew(o) ? " new" : ""}" data-id="${esc(o.id)}">
     <span class="orow-l"><b>${esc(o.name || "No name")}</b><span>${esc(what)}</span><small>${bits.filter(Boolean).join(" · ")}</small></span>
-    <span class="orow-r"><b class="mono">${orderTotals(o)}</b>${isNew(o) ? '<span class="pill new">New</span>' : `<span class="pill st-${o.status}">${o.status === "awaiting" ? "Unpaid" : stLabel(o.status)}</span>`}</span>
+    <span class="orow-r"><b class="mono">${orderTotals(o)}</b>${isNew(o) ? '<span class="pill new">New</span>' : `<span class="pill st-${o.status}">${stText(o)}</span>`}</span>
   </button>`;
 }
 function renderOrders(){
@@ -1422,8 +1433,9 @@ function renderOrders(){
   } else if (view.id === "todo") {
     const by = f => all.filter(f), oldest = l => l.slice().reverse();
     html = group("New", by(isNew))
-      + group("Pack and ship", oldest(by(o => o.status === "paid" || o.status === "packed")))
-      + (l => group("Waiting for payment", l, sum(l)))(by(o => o.status === "awaiting" && !isNew(o)))
+      + group("Pack and ship", oldest(by(o => !isPick(o) && (o.status === "paid" || o.status === "packed"))))
+      + group("Pickups", oldest(by(o => isPick(o) && !isNew(o) && (o.status === "paid" || o.status === "packed" || (o.status === "awaiting" && isCash(o))))))
+      + (l => group("Waiting for payment", l, sum(l)))(by(o => o.status === "awaiting" && !isNew(o) && !(isPick(o) && isCash(o))))
       || `<div class="empty"><b>All caught up</b>Nothing to collect, pack or ship.</div>`;
   } else html = group(view.label, all.filter(o => view.st.includes(o.status))) || `<div class="empty"><b>Nothing here</b></div>`;
   $("ordList").innerHTML = html;
@@ -1453,10 +1465,11 @@ function setStatus(o, st){
   if (st === "paid" && !o.paidDate) o.paidDate = today();
   if (st === "shipped" && !o.shippedAt) o.shippedAt = now;
   if (st === "delivered") o.deliveredAt = now;
+  if (isPick(o) && isCash(o)) { if (st === "delivered" && !o.paidDate) o.paidDate = today(); else if (o.status === "delivered") delete o.paidDate; }   // cash changes hands at pickup
   o.status = st; o.updated = now;
   saveOrders(); renderOrderCount(); renderOrders();
   if (!$("ordDlg").hidden) $("ordDlg").scrollTop = 0;
-  toast(`${stLabel(st)}${gone && !had ? ", stock taken out" : !gone && had ? ", stock put back" : ""}`, { label: "Undo", fn: () => {
+  toast(`${isPick(o) && st !== "awaiting" ? stText(o) : stLabel(st)}${gone && !had ? ", stock taken out" : !gone && had ? ", stock put back" : ""}`, { label: "Undo", fn: () => {
     const x = orders.find(y => y.id === o.id); if (!x) return;
     if (!!x.deducted !== had) moveStock(x, had);
     F.forEach((k, i) => { if (before[i] === undefined) delete x[k]; else x[k] = before[i]; });
@@ -1466,10 +1479,18 @@ function setStatus(o, st){
 }
 
 // ----- What to say to the customer at each step -----
+const pickupText = () => sellerInfo().pickup || "We'll message you to arrange the address and time.";
 const upsLink = t => "https://www.ups.com/track?tracknum=" + encodeURIComponent(t);
 function orderMessage(o){
   const hi = `Hi ${(o.name || "").trim().split(/\s+/)[0] || "there"}, `;
   const rate = new URL("../../", location.href).href + "#review/" + encodeURIComponent(o.id);   // the store's guided review for this order
+  const at = pickupText();
+  if (isPick(o)) {
+    if (o.status === "delivered") return `${hi}thank you for picking up your Spartan Biolabs order ${o.id}!\nHow did we do? Rate your order in 30 seconds: ${rate}`;
+    if (o.status === "packed") return `${hi}your Spartan Biolabs order ${o.id} is ready for pickup.\n${at}${owesCash(o) ? `\nPlease bring ${orderTotals(o)} in cash.` : ""}`;
+    if (o.status === "paid") return `${hi}payment for your Spartan Biolabs order ${o.id} is received. Thank you! We'll tell you when it's ready for pickup.`;
+    if (o.status === "awaiting") { const how = payHow(o); return `${hi}this is Spartan Biolabs. We have your order ${o.id} for local pickup. The total is ${orderTotals(o)}${isCash(o) ? ", in cash when you collect" : ""}.${!isCash(o) && how ? `\nPay by ${o.pay}: ${how}\nPlease put ${o.id} in the payment note.` : ""}\nWe'll tell you when it's ready.`; }
+  }
   if (o.status === "delivered") return `${hi}your Spartan Biolabs order ${o.id} was delivered. Thank you for ordering!\nHow did we do? Rate your order in 30 seconds: ${rate}`;
   if (o.status === "shipped") return `${hi}your Spartan Biolabs order ${o.id} has shipped via UPS.${o.tracking ? `\nTracking: ${upsLink(o.tracking)}` : ""}\nThe COA for your lot is in the box. Research use only.`;
   if (o.status === "cancelled") return `${hi}your Spartan Biolabs order ${o.id} has been cancelled. Reply here with any questions.`;
@@ -1491,7 +1512,7 @@ function noteSaid(o, how){
 // ----- Confirmation email: checked here, then sent from the Spartan Gmail by the alerts script -----
 const emDrafts = new Map(), emKeys = new Map();         // edited emails, and one key per exact email so a repeated tap can't send it twice
 let emOrder = "", emBusy = false, emPics = {};
-const EM = { subject:"emSubj", intro:"emIntro", how:"emHow", closing:"emClosing" };
+const EM = { subject:"emSubj", intro:"emIntro", how:"emHow", place:"emPlace", closing:"emClosing" };
 fetch("../../products/photos.json").then(r => r.json()).then(j => { emPics = j; }).catch(() => {});
 // The look of every customer email. The same function is in admin/ops/index.html and admin/alerts/SpartanAlerts.gs: change both.
 function emailHtml(m) {
@@ -1506,17 +1527,17 @@ function emailHtml(m) {
     + '<td align="right" style="' + F + 'padding:10px 0;border-top:1px solid #e2dbc9;font-size:16px;color:#1b1812;white-space:nowrap">' + e(i.amt || "") + "</td></tr>").join("");
   const line = (l, v, big) => '<tr><td style="' + F + (big ? "font-size:19px;font-weight:bold;color:#1b1812" : G + "font-size:15px") + ";padding:" + (big ? "10px 0 0" : "4px 0") + '">' + e(l) + '</td><td align="right" style="' + F + (big ? "font-size:19px;font-weight:bold" : "font-size:15px") + ";color:#1b1812;padding:" + (big ? "10px 0 0" : "4px 0") + '">' + e(v) + "</td></tr>";
   const sums = (m.rows || []).map(r => line(r[0], r[1])).join("") + (m.total ? line("Total", m.total, true) : "");
-  const p = m.pay, cell = (l, v) => '<div style="margin:0 0 10px"><span style="' + G + 'font-size:13px">' + e(l) + '</span><br><b style="font-size:17px">' + br(v) + "</b></div>";
+  const p = m.box, cell = (l, v) => '<div style="margin:0 0 10px"><span style="' + G + 'font-size:13px">' + e(l) + '</span><br><b style="font-size:17px">' + br(v) + "</b></div>";
   return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:0;background:#f4efe2">'
     + table + ' style="background:#f4efe2"><tr><td align="center" style="padding:16px 8px">' + table + ' style="max-width:560px;background:#ffffff;border-radius:12px;overflow:hidden">'
     + '<tr><td align="center" bgcolor="#0b0a08" style="background:#0b0a08;border-bottom:3px solid #cfa543;padding:20px 16px 16px"><a href="' + S + '" style="text-decoration:none"><img src="' + S + 'images/helmet-192.png" width="72" alt="" style="display:block;margin:0 auto 8px;width:72px;height:auto;border:0"><span style="font-family:Georgia,serif;font-size:20px;letter-spacing:3px;color:#e8c874">SPARTAN BIOLABS</span></a></td></tr>'
     + row('<div style="font-family:Georgia,serif;font-size:25px;line-height:1.25;font-weight:bold;margin:0 0 4px">' + e(m.title) + '</div><div style="' + G + 'font-size:14px">Order ' + e(m.order) + "</div>", "26px 24px 14px")
     + row(br(m.intro))
     + (items ? row(table + ">" + items + "</table>" + (sums ? table + ' style="border-top:1px solid #e2dbc9;margin-top:4px;padding-top:8px">' + sums + "</table>" : "")) : "")
-    + (p ? row('<div style="background:#f9f5ea;border:1px solid #cfa543;border-radius:10px;padding:16px 16px 6px">' + head("How to pay") + cell("Amount", m.total) + (p.link ? '<a href="' + e(p.link) + '" style="display:block;background:#0b0a08;color:#e8c874;text-decoration:none;text-align:center;font-size:18px;font-weight:bold;border-radius:8px;padding:15px 12px;margin:4px 0 8px">Pay ' + e(m.total) + ' by card</a><div style="' + G + 'font-size:13px;text-align:center;margin:0 0 10px;word-break:break-all">Button not working? Open ' + e(p.link) + "</div>" : "")
-      + (p.how ? cell(p.link ? "Good to know" : p.method + " to", p.how) : "") + (p.link ? "" : cell("Put this in the payment note", m.order)) + "</div>") : "")
+    + (p ? row('<div style="background:#f9f5ea;border:1px solid #cfa543;border-radius:10px;padding:16px 16px 6px">' + head(p.head) + p.cells.map(c => cell(c[0], c[1])).join("")
+      + (p.btn ? '<a href="' + e(p.btn[1]) + '" style="display:block;background:#0b0a08;color:#e8c874;text-decoration:none;text-align:center;font-size:18px;font-weight:bold;border-radius:8px;padding:15px 12px;margin:4px 0 8px">' + e(p.btn[0]) + '</a><div style="' + G + 'font-size:13px;text-align:center;margin:0 0 10px;word-break:break-all">Button not working? Open ' + e(p.btn[1]) + "</div>" : "") + "</div>") : "")
     + (m.steps ? row(head("What happens next") + table + ">" + m.steps.map((s, i) => '<tr><td width="26" valign="top" style="' + F + 'font-size:16px;line-height:1.5;padding:3px 0;color:#9a7420;font-weight:bold">' + (i + 1) + '.</td><td style="' + F + 'font-size:16px;line-height:1.5;padding:3px 0;color:#1b1812">' + e(s) + "</td></tr>").join("") + "</table>") : "")
-    + (m.ship ? row(head("Shipping to") + br(m.ship)) : "")
+    + (m.place ? row(head(m.place[0]) + br(m.place[1])) : "")
     + (m.closing ? row(br(m.closing)) : "")
     + row('<a href="' + S + '" style="color:#7a5a14">spartanbio-labs.com</a><br>Research use only. Not for human or veterinary use.', "16px 24px 22px;border-top:1px solid #e2dbc9;text-align:center").replace("font-size:16px;line-height:1.5;color:#1b1812", "font-size:13px;line-height:1.6;color:#6f6754")
     + "</table></td></tr></table></body></html>";
@@ -1527,9 +1548,9 @@ function emailText(m) {
   (m.items || []).forEach(i => L.push(i.qty + " x " + [i.name, i.spec].filter(Boolean).join(" ") + (i.amt ? ": " + i.amt : "")));
   (m.rows || []).forEach(r => L.push(r[0] + ": " + r[1]));
   if (m.total) L.push("Total: " + m.total);
-  if (m.pay) L.push("", "HOW TO PAY", "Amount: " + m.total, ...(m.pay.link ? ["Pay by card: " + m.pay.link] : []), ...(m.pay.how ? [(m.pay.link ? "" : m.pay.method + " to: ") + m.pay.how] : []), ...(m.pay.link ? [] : ["Put this in the payment note: " + m.order]));
+  if (m.box) L.push("", m.box.head.toUpperCase(), ...m.box.cells.map(c => c[0] + ": " + c[1]), ...(m.box.btn ? [m.box.btn[0] + ": " + m.box.btn[1]] : []));
   if (m.steps) L.push("", "WHAT HAPPENS NEXT", ...m.steps.map((s, i) => i + 1 + ". " + s));
-  if (m.ship) L.push("", "SHIPPING TO", m.ship);
+  if (m.place) L.push("", m.place[0].toUpperCase(), m.place[1]);
   if (m.closing) L.push("", m.closing);
   L.push("", "Spartan Biolabs, https://spartanbio-labs.com", "Research use only. Not for human or veterinary use.");
   return L.join("\n");
@@ -1541,27 +1562,65 @@ const okLink = t => { let v = String(t || "").trim(); if (/^[\w-]+(\.[\w-]+)+\//
 const savedPay = o => payDetails(o.pay, sellerInfo()) || "";
 const cardLink = o => o.pay === "Card" ? okLink(o.payLink) || okLink(savedPay(o)) : "";
 const payHow = o => cardLink(o) || savedPay(o);           // what a text message or email says after "Pay by …"
+// One template per payment type and per step. "how" is the editable payment line; mailBox turns it into the gold box.
+const MAIL = { awaiting:"Confirmation email", paid:"Payment received email", packed:"Payment received email", shipped:"Shipped email", delivered:"Review request email", cancelled:"Cancelled email" };
+const mailName = o => isPick(o) && o.status === "packed" ? "Ready for pickup email" : MAIL[o.status] || MAIL.awaiting;
+const sentHere = o => o.said && o.said.st === o.status && o.said.how === "sent" ? o.said.at : "";
+const reviewUrl = o => "https://spartanbio-labs.com/#review/" + encodeURIComponent(o.id);
 function confirmEmail(o){
-  const c = orderSums(o), moved = pricesMoved(o), off = c.volAmt + c.payAmt + c.giftAmt;
-  return { order: o.id, title: "Your order is confirmed",
-    subject: `Order ${o.id} confirmed: how to pay`,
-    intro: `Hi ${(o.name || "").trim().split(/\s+/)[0] || "there"},\n\nWe've checked your order and it's ready to go. Below are your final total and how to pay.`,
+  const c = orderSums(o), moved = pricesMoved(o), off = c.volAmt + c.payAmt + c.giftAmt, pick = isPick(o), cash = isCash(o), id = o.id;
+  const hi = `Hi ${(o.name || "").trim().split(/\s+/)[0] || "there"},\n\n`, st = o.status, ask = "Questions? Just reply to this email.";
+  const m = { order: id, how: "",
     items: (o.items || []).map(it => { const p = byId[it.pid]; return { name: p ? p.name : it.pid, spec: p ? p.spec : "", qty: it.qty, amt: moved || !p ? "" : money2(unitPrice(it) * it.qty), img: emPics[it.pid] || "" }; }),
-    rows: moved ? [] : [...(off ? [["Discount", "-" + money2(off)]] : []), ["Shipping (UPS)", money2(c.shipping)]],
-    total: orderTotals(o), pay: { method: o.pay || "Zelle", link: cardLink(o), how: okLink(savedPay(o)) ? "" : zelleNumber(o.pay, savedPay(o)) }, ship: labelText(o),
-    closing: "Once your payment arrives, we ship within 1 to 2 business days and send you the UPS tracking number.\n\nIf anything looks wrong, reply to this email before you pay." };
+    rows: moved ? [] : [...(off ? [["Discount", "-" + money2(off)]] : []), [pick ? "Local pickup" : "Shipping (UPS)", pick && !c.shipping ? "Free" : money2(c.shipping)]],
+    total: orderTotals(o), place: pick ? ["Pick up at", pickupText()] : ["Shipping to", labelText(o)] };
+  const plain = () => { m.items.forEach(i => { i.amt = ""; }); m.rows = []; m.total = ""; };
+  if (st === "awaiting") {
+    m.title = "Your order is confirmed";
+    if (cash) return Object.assign(m, { how: pick ? "Cash, when you pick up" : "Cash, in person", subject: `Order ${id} confirmed: pay cash${pick ? " at pickup" : ""}`,
+      intro: hi + `We've checked your order. Your final total is below, and you pay in cash${pick ? " when you pick it up" : ""}.`,
+      closing: (pick ? "Please wait for our \"ready for pickup\" email before you come. Exact cash helps, if you have it." : "We'll be in touch to arrange the handover.") + "\n\nIf anything looks wrong, just reply to this email." });
+    return Object.assign(m, { how: okLink(savedPay(o)) ? "" : zelleNumber(o.pay, savedPay(o)), link: cardLink(o), subject: `Order ${id} confirmed: how to pay`,
+      intro: hi + `We've checked your order and it's ready to go. Below are your final total and how to pay${o.pay === "Card" ? " by card" : o.pay === "Zelle" ? " with Zelle" : ""}.`,
+      closing: (pick ? "Once your payment arrives, we get your order ready and email you when you can pick it up. Please wait for that email before you come." : "Once your payment arrives, we ship within 1 to 2 business days and send you the UPS tracking number.") + "\n\nIf anything looks wrong, reply to this email before you pay." });
+  }
+  if (pick && st === "packed") return Object.assign(m, { how: owesCash(o) ? "Cash, when you pick up" : "", title: "Ready for pickup", subject: `Order ${id} is ready for pickup`,
+    intro: hi + `Your order is packed and waiting for you.${owesCash(o) ? ` Please bring ${orderTotals(o)} in cash.` : " It's already paid, so there's nothing to bring but your order number."}`, closing: "The COA for your lot comes with your order.\n\nCan't make it? Reply to this email and we'll find another time." });
+  if (st === "paid" || st === "packed") return Object.assign(m, { title: "We got your payment", subject: `Payment received for order ${id}`,
+    intro: hi + `Your ${o.pay ? o.pay + " " : ""}payment of ${orderTotals(o)} is in. Thank you!`, closing: (pick ? "We're getting your order ready now. We'll email you when you can pick it up." : "We're packing your order now. It ships within 1 to 2 business days, and we'll send you the UPS tracking number.") + "\n\n" + ask });
+  if (st === "shipped") { plain(); return Object.assign(m, { title: "Your order is on its way", subject: `Order ${id} has shipped`,
+    box: o.tracking ? { head: "Track your package", cells: [["UPS tracking number", o.tracking]], btn: ["Track on UPS", upsLink(o.tracking)] } : null,
+    intro: hi + "Your order has shipped with UPS.", closing: "UPS can take a few hours to show the first scan. The COA for your lot is in the box.\n\nIf the package arrives damaged or something is missing, reply to this email with a photo within 7 days." }); }
+  if (st === "delivered") { plain(); m.place = null; return Object.assign(m, { title: pick ? "Thank you for picking up" : "Your order was delivered", subject: `How did we do with order ${id}?`,
+    box: { head: "Rate your order", cells: [["Takes about", "30 seconds"]], btn: ["Leave a review", reviewUrl(o)] },
+    intro: hi + (pick ? "Thank you for picking up your order." : "Your order has been delivered. Thank you for ordering from us.") + " We'd love to know how we did.", closing: "Something not right? Reply to this email and we'll sort it out." }); }
+  plain(); m.place = null;
+  return Object.assign(m, { title: "Your order was cancelled", subject: `Order ${id} was cancelled`, intro: hi + "Your order has been cancelled, and nothing will be sent.", closing: "If you already paid or didn't ask for this, reply to this email and we'll sort it out." });
+}
+// the gold "how to pay" box, for the steps where money is still owed
+function payBoxOf(o, m){
+  if (m.box !== undefined) return m.box;
+  if (isCash(o)) return m.how ? { head: "How to pay", cells: [["Amount", orderTotals(o)], ["Pay with", m.how]] } : null;
+  if (o.status !== "awaiting") return null;
+  return { head: "How to pay", cells: [["Amount", orderTotals(o)], ...(m.how ? [[m.link ? "Good to know" : (o.pay || "Zelle") + " to", m.how]] : []), ...(m.link ? [] : [["Put this in the payment note", o.id]])],
+    btn: m.link ? [`Pay ${orderTotals(o)} by card`, m.link] : null };
 }
 // the email as it stands: the order's own numbers, plus whatever wording was changed here
 function emNow(o){
   const m = confirmEmail(o);
-  m.subject = $("emSubj").value.trim(); m.intro = $("emIntro").value.trim(); m.closing = $("emClosing").value.trim(); m.pay.how = $("emHow").value.trim();
+  m.subject = $("emSubj").value.trim(); m.intro = $("emIntro").value.trim(); m.closing = $("emClosing").value.trim(); m.how = $("emHow").value.trim(); if (m.place && isPick(o)) m.place[1] = $("emPlace").value.trim() || m.place[1];
+  m.box = payBoxOf(o, m);
   return m;
 }
 function emDraw(o){
   const m = emNow(o), f = $("emPrev");
   f.srcdoc = emailHtml(m).replace("<head>", '<head><base target="_blank">');
-  $("emWarn").textContent = [o.said && o.said.st === "awaiting" && o.said.how === "sent" ? `You already sent a confirmation ${when(o.said.at)}.` : "",
-    m.pay.how || m.pay.link ? "" : o.pay === "Card" ? "Paste the card payment link above so the customer can pay." : `This doesn't say where to send the money. Fill in "How to pay" below, or add your ${m.pay.method} details in the Invoice tab, step 5.`].filter(Boolean).join(" ");
+  const due = o.status === "awaiting";
+  $("emWarn").textContent = [sentHere(o) ? `You already sent this email ${when(sentHere(o))}.` : "",
+    o.status === "shipped" && !o.tracking ? "There's no tracking number on this order yet, so the email leaves it out." : "",
+    due && !isPick(o) && !String(o.addr || "").trim() ? "This order has no shipping address." : "",
+    isPick(o) && m.place && !sellerInfo().pickup && $("emPlace").value.trim() === pickupText() ? "Your pickup address isn't filled in. Add it in the Invoice tab, step 5, or under \"Change the wording\" below." : "",
+    !due || m.how || m.link ? "" : o.pay === "Card" ? "Paste the card payment link above so the customer can pay." : `This doesn't say where to send the money. Fill in "How to pay" below, or add your ${o.pay || "Zelle"} details in the Invoice tab, step 5.`].filter(Boolean).join(" ");
   $("emWarn").hidden = !$("emWarn").textContent;
   $("emOwn").href = `mailto:${encodeURIComponent(o.email).replace(/%40/g, "@")}?subject=${encodeURIComponent(m.subject)}&body=${encodeURIComponent(emailText(m).replace(/\n/g, "\r\n"))}`;
 }
@@ -1577,24 +1636,25 @@ $("emLink").addEventListener("input", () => {            // kept on the order, s
 });
 function openEmail(o){
   // edited wording is kept, unless the order itself has changed since
-  const b = confirmEmail(o), base = JSON.stringify([b.intro, b.rows, b.total, b.pay.method, b.pay.how, b.items.map(i => [i.name, i.qty, i.amt])]), kept = emDrafts.get(o.id);
-  const d = kept && kept.base === base ? kept : { subject: b.subject, intro: b.intro, how: b.pay.how, closing: b.closing };
+  const b = confirmEmail(o), base = JSON.stringify([b.intro, b.rows, b.total, b.how, b.place, b.closing, b.items.map(i => [i.name, i.qty, i.amt])]), kept = emDrafts.get(draftKey(o));
+  const d = kept && kept.base === base ? kept : { subject: b.subject, intro: b.intro, how: b.how, place: b.place ? b.place[1] : "", closing: b.closing };
   emOrder = o.id; $("emDlg").dataset.base = base; $("emTo").textContent = o.email; Object.entries(EM).forEach(([k, id]) => { $(id).value = d[k]; }); flash("emMsg", "", "ok");
-  $("emCard").hidden = o.pay !== "Card"; $("emLink").value = cardLink(o); emHint(o);
-  $("emSend").textContent = o.said && o.said.st === "awaiting" && o.said.how === "sent" ? "Send again" : "Send email"; emDraw(o);
+  $("emTitle").textContent = mailName(o); $("emHow").parentElement.hidden = !b.how && o.status !== "awaiting"; $("emPlace").parentElement.hidden = !(isPick(o) && b.place);
+  $("emCard").hidden = o.pay !== "Card" || o.status !== "awaiting"; $("emLink").value = cardLink(o); emHint(o);
+  $("emSend").textContent = sentHere(o) ? "Send again" : "Send email"; emDraw(o);
   $("emDlg").hidden = false; $("emDlg").scrollTop = 0; $("emClose").focus({ preventScroll: true });
   try { history.pushState({ ord: o.id, em: 1 }, "", location.href); } catch (e) {}      // the phone's back button closes the email, not the order
 }
 function hideEmail(){ $("emDlg").hidden = true; emOrder = ""; }
 function closeEmail(){ if (emBusy) return; hideEmail(); if (history.state && history.state.em) history.back(); }
 $("emClose").onclick = closeEmail;
-$("emDlg").addEventListener("input", () => { const o = orders.find(x => x.id === emOrder); if (!o) return; emDrafts.set(o.id, { base: $("emDlg").dataset.base, ...Object.fromEntries(Object.entries(EM).map(([k, id]) => [k, $(id).value])) }); emDraw(o); });
+$("emDlg").addEventListener("input", () => { const o = orders.find(x => x.id === emOrder); if (!o) return; emDrafts.set(draftKey(o), { base: $("emDlg").dataset.base, ...Object.fromEntries(Object.entries(EM).map(([k, id]) => [k, $(id).value])) }); emDraw(o); });
 $("emOwn").onclick = () => { const o = orders.find(x => x.id === emOrder); if (o) { noteSaid(o, "email"); closeEmail(); setTimeout(renderOrders, 400); } };
 $("emSend").onclick = async () => {
   const o = orders.find(x => x.id === emOrder), to = $("emTo").textContent; if (!o || emBusy) return;
   const m = emNow(o), subject = m.subject, body = emailText(m), html = emailHtml(m);
   if (!subject || !m.intro) { flash("emMsg", "The email needs a subject and a message.", "warn"); return; }
-  if (o.pay === "Card" && ((!m.pay.link && !m.pay.how) || ($("emLink").value.trim() && !okLink($("emLink").value)))) { flash("emMsg", "Paste the full card payment link first, at the top.", "warn"); $("emLink").focus(); return; }
+  if (o.pay === "Card" && o.status === "awaiting" && ((!m.link && !m.how) || ($("emLink").value.trim() && !okLink($("emLink").value)))) { flash("emMsg", "Paste the full card payment link first, at the top.", "warn"); $("emLink").focus(); return; }
   if (!window.Cloud) { flash("emMsg", "Still connecting. Try again in a moment.", "warn"); return; }
   const again = o.said && o.said.how === "sent" ? o.said.at : "", sig = [o.id, to, subject, html, again].join("|");
   if (!emKeys.has(sig)) emKeys.set(sig, (Date.now().toString(36) + Math.random().toString(36).slice(2, 10) + "00000000").slice(0, 20));
@@ -1604,7 +1664,7 @@ $("emSend").onclick = async () => {
     const j = await (await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ send: { order: o.id, to, subject, body, html, key: emKeys.get(sig) }, token: await Cloud.idToken() }) })).json();
     if (!j.ok) throw new Error(j.error === "Nothing to do" ? "The alerts script needs its update first: Admin → Settings → Phone alerts." : j.error || "The script said no.");
     emBusy = false; const cur = orders.find(x => x.id === o.id); if (cur) noteSaid(cur, "sent");
-    emDrafts.delete(o.id); closeEmail(); renderOrders(); toast(`Email sent to ${j.sent}`);
+    emDrafts.delete(draftKey(o)); closeEmail(); renderOrders(); toast(`Email sent to ${j.sent}`);
   } catch (err) { console.warn(err); flash("emMsg", err instanceof TypeError || err instanceof SyntaxError ? "No answer from the script. Tap Send again: it won't go out twice." : err.message, "bad"); if ($("emDlg").hidden) toast(`The email for ${o.id} didn't go out. Open it and try again.`); }
   emBusy = false; $("emSend").disabled = false;
 };
@@ -1614,13 +1674,13 @@ $("emDlg").addEventListener("click", e => { if (e.target === $("emDlg")) closeEm
 const orderSums = o => totalsFor(o.items || [], o.pay, o.disc || {}, o.shipping ?? DEFAULT_SHIPPING);
 // today's price list no longer adds up to what this order was placed at
 const pricesMoved = o => Math.abs(orderSums(o).total - (o.total || 0)) > 0.01;
-const docKind = o => o.paidDate || !["awaiting","cancelled"].includes(o.status) ? "receipt" : "invoice";
+const docKind = o => o.paidDate || !(isPick(o) && isCash(o)) && !["awaiting","cancelled"].includes(o.status) ? "receipt" : "invoice";
 async function shareOrderPdf(o){
   if (pricesMoved(o)) { toast("Check the prices first, then share it from here"); loadOrderIntoInvoice(o, docKind(o) === "receipt"); return; }
   if (!window.jspdf) { toast("The PDF tool didn't load. Check your connection and reload."); return; }
   const s = sellerInfo();
   const r = await shareFile(pdfOf({ ...orderSums(o), type: docKind(o), s, payHow: payDetails(o.pay, s), orderId: o.id, date: o.date || today(),
-    name: o.name || "", email: o.email || "", phone: o.phone || "", addr: o.addr || "", notes: o.notes || "", paidDate: o.paidDate || today(), tracking: o.tracking || "" }));
+    name: o.name || "", email: o.email || "", phone: o.phone || "", addr: o.addr || "", notes: o.notes || "", pickup: isPick(o), paidDate: o.paidDate || today(), tracking: o.tracking || "" }));
   if (r === "downloaded" || r === "nofiles") toast("PDF downloaded");
 }
 
@@ -1660,37 +1720,52 @@ const NEXT = {
   delivered:{ title:"Delivered" },
   cancelled:{ title:"Cancelled" }
 };
+const nextOf = o => !isPick(o) ? NEXT[o.status] || NEXT.awaiting
+  : o.status === "packed" ? { title:"Ready for pickup", go:"delivered", btn: owesCash(o) ? `Collected, ${orderTotals(o)} cash paid` : "Mark collected" }
+  : o.status === "paid" || (o.status === "awaiting" && isCash(o)) ? { title:"Get it ready", go:"packed", btn:"Mark ready for pickup" }
+  : o.status === "delivered" ? { title:"Collected" } : NEXT[o.status] || NEXT.awaiting;
+function nextText(o, first){
+  if (isPick(o)) {
+    if (o.status === "awaiting" && isCash(o)) return `${orderTotals(o)} in cash at pickup. Send the confirmation, then pack it.`;
+    if (o.status === "paid") return "Tick each item as it goes in the bag.";
+    if (o.status === "packed") return `Tell ${first} it's ready.${owesCash(o) ? ` Collect ${orderTotals(o)} in cash.` : " It's already paid."}`;
+    if (o.status === "delivered") return `All done. You can ask ${first} for a review.`;
+  }
+  return { awaiting: `${orderTotals(o)} by ${o.pay || "Zelle"}. Send the details, then mark it paid when the money lands.`,
+    paid: "Tick each item as it goes in the box.", packed: "Buy the label, add the tracking number, then mark it shipped.",
+    shipped: `Send ${first} the tracking.`, delivered: `All done. You can ask ${first} for a review.`, cancelled: "Nothing left to do on this order." }[o.status] || "";
+}
 const trackHint = t => /^1Z/i.test(t) && t.length !== 18 ? `UPS numbers that start with 1Z have 18 characters. This one has ${t.length}.` : "";
 function renderOrder(){
   const o = orders.find(x => x.id === ordOpen); if (!o) { closeOrder(); return; }
-  const nx = NEXT[o.status] || NEXT.awaiting, at = STEPS.findIndex(s => s[0] === o.status), c = orderSums(o), moved = pricesMoved(o);
+  const nx = nextOf(o), flow = stepsOf(o), at = Math.max(0, flow.findIndex(s => s[0] === o.status)), c = orderSums(o), moved = pricesMoved(o);
   const first = (o.name || "").trim().split(/\s+/)[0] || "the customer";
-  const steps = o.status === "cancelled" ? "" : `<div class="od-steps" role="group" aria-label="Order step">${STEPS.map(([id, t], i) =>
+  const steps = o.status === "cancelled" ? "" : `<div class="od-steps" role="group" aria-label="Order step">${flow.map(([id, t], i) =>
     `<button type="button" data-act="status" data-st="${id}" class="${i < at ? "past" : i === at ? "now" : ""}" ${i === at ? 'aria-current="step"' : ""}><i>${i < at || o.status === "delivered" ? "✓" : ""}</i>${t}</button>`).join("")}</div>`;
   const itemRows = (o.items || []).map((it, i) => {
     const p = byId[it.pid], have = inv[it.pid] ? inv[it.pid].onHand || 0 : 0, short = !o.deducted && OPEN.includes(o.status) && have < it.qty, k = o.id + "|" + i;
     const txt = `<span class="od-q mono">${it.qty} ×</span><span class="od-p"><b>${esc(p ? p.name : it.pid)}</b><small>${esc(p ? p.spec : "")}${short ? ` <em>${have ? `only ${have} in stock` : "none in stock"}</em>` : ""}</small></span>${moved || !p ? "" : `<span class="mono">${money2(unitPrice(it) * it.qty)}</span>`}`;
-    return o.status === "paid" ? `<label class="od-item"><input type="checkbox" data-tick="${esc(k)}"${ticked.has(k) ? " checked" : ""}>${txt}</label>` : `<div class="od-item">${txt}</div>`;
+    return o.status === "paid" || (o.status === "awaiting" && isPick(o) && isCash(o)) ? `<label class="od-item"><input type="checkbox" data-tick="${esc(k)}"${ticked.has(k) ? " checked" : ""}>${txt}</label>` : `<div class="od-item">${txt}</div>`;
   }).join("");
   const off = c.volAmt + c.payAmt + c.giftAmt;
   const itemsCard = `<section class="od-card"><h3>${plural(vialCount(o), "item")}</h3>${itemRows}
     <div class="od-sum">${moved ? `<p class="hint">Your price list has changed since this order. It was placed at ${orderTotals(o)}.</p>`
-      : `${off ? `<div><span>Discounts</span><span class="mono">-${money2(off)}</span></div>` : ""}<div><span>Shipping</span><span class="mono">${money2(c.shipping)}</span></div>`}
+      : `${off ? `<div><span>Discounts</span><span class="mono">-${money2(off)}</span></div>` : ""}<div><span>${isPick(o) ? "Local pickup" : "Shipping"}</span><span class="mono">${money2(c.shipping)}</span></div>`}
       <div class="t"><span>Total, ${esc(o.pay || "")}</span><span class="mono">${orderTotals(o)}</span></div></div></section>`;
   // everything about the customer, each line tappable
   const custCard = `<section class="od-card od-cust"><h3>Customer</h3>
     ${o.phone ? `<a class="od-row" href="tel:${esc(telOf(o))}"><small>Phone</small><span>${esc(o.phone)}</span><em>Call</em></a>` : ""}
     ${o.email ? `<a class="od-row" data-act="email" href="${esc(mailHref(o))}"><small>Email</small><span>${esc(o.email)}</span><em>Email</em></a>` : ""}
-    <a class="od-row" href="${esc(mapsLink(o))}" target="_blank" rel="noopener"><small>Ship to</small><span class="od-addr">${esc(labelText(o))}</span><em>Map</em></a>
-    <div class="od-btns"><button type="button" data-act="copyaddr">Copy address</button><a class="btnlink" data-act="ups" href="https://www.ups.com/ship" target="_blank" rel="noopener">Ship with UPS</a></div>
+    ${isPick(o) ? `<div class="od-row"><small>Delivery</small><span>Local pickup</span></div>` : `<a class="od-row" href="${esc(mapsLink(o))}" target="_blank" rel="noopener"><small>Ship to</small><span class="od-addr">${esc(labelText(o))}</span><em>Map</em></a>
+    <div class="od-btns"><button type="button" data-act="copyaddr">Copy address</button><a class="btnlink" data-act="ups" href="https://www.ups.com/ship" target="_blank" rel="noopener">Ship with UPS</a></div>`}
     ${o.phone || o.email ? "" : `<p class="hint">No phone or email here. Orders typed into Ops keep only the name and address.</p>`}</section>`;
-  const trackCard = o.status === "awaiting" || o.status === "cancelled" ? "" : `<section class="od-card"><label>UPS tracking number<input id="odTrack" class="mono" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(o.tracking || "")}"></label>
+  const trackCard = isPick(o) || o.status === "awaiting" || o.status === "cancelled" ? "" : `<section class="od-card"><label>UPS tracking number<input id="odTrack" class="mono" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(o.tracking || "")}"></label>
     <p class="hint" id="odTrackHint">${esc(trackHint(o.tracking || ""))}</p><a class="od-link" id="odTrackLink" href="${esc(upsLink(o.tracking || ""))}" target="_blank" rel="noopener"${o.tracking ? "" : " hidden"}>Track on UPS</a></section>`;
-  const said = o.said && o.said.st === o.status ? `<p class="hint">${{ text:"Text opened", email:"Email opened", copy:"Message copied", sent:"Confirmation email sent" }[o.said.how] || "Messaged"} ${esc(when(o.said.at))}</p>` : "";
+  const said = o.said && o.said.st === o.status ? `<p class="hint">${{ text:"Text opened", email:"Email opened", copy:"Message copied", sent:"Email sent" }[o.said.how] || "Messaged"} ${esc(when(o.said.at))}</p>` : "";
   const noPay = o.status === "awaiting" && !payHow(o) ? `<p class="hint od-warn">${o.pay === "Card" ? "No card payment link yet, so this message leaves it out. Paste it under Review confirmation email." : `Your ${esc(o.pay)} details aren't filled in yet, so this message leaves them out. Add them in the Invoice tab, step 5.`}</p>` : "";
   const msgCard = `<section class="od-card"><h3>Message ${esc(first)}</h3>
     <textarea id="odMsg" rows="5" aria-label="Message to the customer">${esc(draftOf(o))}</textarea>${noPay}
-    <div class="od-btns">${o.phone ? `<a class="btnlink" data-act="text" href="${esc(smsHref(o))}">Text</a>` : ""}${o.email ? o.status === "awaiting" ? `<button type="button" class="primary" data-act="confirm">Review email</button>` : `<a class="btnlink" data-act="email" href="${esc(mailHref(o))}">Email</a>` : ""}<button type="button" data-act="copymsg">Copy</button></div>${said}</section>`;
+    <div class="od-btns">${o.phone ? `<a class="btnlink" data-act="text" href="${esc(smsHref(o))}">Text</a>` : ""}${o.email ? `<button type="button" class="primary" data-act="confirm">Review email</button>` : ""}<button type="button" data-act="copymsg">Copy</button></div>${said}</section>`;
   // what this step needs comes first
   const cards = { paid: [itemsCard, custCard, trackCard, msgCard], packed: [custCard, trackCard, itemsCard, msgCard], shipped: [msgCard, custCard, trackCard, itemsCard], delivered: [msgCard, custCard, itemsCard, trackCard] }[o.status] || [custCard, itemsCard, msgCard];
   const log = [["Ordered", o.created ? when(o.created) : niceDate(o.date)], ["Paid", niceDate(o.paidDate)], ["Shipped", o.shippedAt && when(o.shippedAt)], ["Delivered", o.deliveredAt && when(o.deliveredAt)]].filter(x => x[1]);
@@ -1702,9 +1777,7 @@ function renderOrder(){
     <div class="od-body">
       ${steps}
       ${cardNote(o)}
-      <div class="od-next"><b>${nx.title}</b><span>${esc({ awaiting: `${orderTotals(o)} by ${o.pay || "Zelle"}. Send the details, then mark it paid when the money lands.`,
-        paid: "Tick each item as it goes in the box.", packed: "Buy the label, add the tracking number, then mark it shipped.",
-        shipped: `Send ${first} the tracking.`, delivered: `All done. You can ask ${first} for a review.`, cancelled: "Nothing left to do on this order." }[o.status] || "")}</span>${o.status === "awaiting" && o.email ? `<button type="button" class="od-mail" data-act="confirm">${o.said && o.said.st === "awaiting" && o.said.how === "sent" ? "Confirmation email sent ✓" : "Review confirmation email"}</button>` : ""}</div>
+      <div class="od-next"><b>${nx.title}</b><span>${esc(nextText(o, first))}</span>${o.email && (o.status !== "packed" || isPick(o)) ? `<button type="button" class="od-mail" data-act="confirm">${sentHere(o) ? mailName(o) + " sent ✓" : "Review " + mailName(o).toLowerCase()}</button>` : ""}</div>
       ${o.notes ? `<div class="od-note"><b>Note from ${esc(first)}</b>${esc(o.notes)}</div>` : ""}
       ${cards.join("")}
       <section class="od-card od-log">${log.map(([k, v]) => `<div><span>${k}</span><span>${esc(v)}</span></div>`).join("")}<div><span>Came from</span><span>${o.source === "web" ? "Website" : "Typed into Ops"}</span></div></section>
@@ -2371,7 +2444,7 @@ window.OpsSync = (() => {
     on = true; errored = ""; userEmail = email; gotData = false;
     document.body.dataset.role = role;
     const rep = role === "rep";
-    ["setZelle","setCard","setWa"].forEach(k => { $(k).readOnly = rep; });
+    ["setZelle","setCard","setPickup","setWa"].forEach(k => { $(k).readOnly = rep; });
     $("setLockNote").hidden = !rep;
     const cur = (document.querySelector('.opstabs [aria-selected="true"]') || {}).dataset;
     if (rep && cur && (cur.tab === "stock" || cur.tab === "supply" || cur.tab === "quick")) showTab("orders");

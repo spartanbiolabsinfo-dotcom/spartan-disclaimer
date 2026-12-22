@@ -65,7 +65,9 @@ function payLink(id) {
     if (rec && rec.state === "open" && rec.cents === cents(o.total)) return { ok: true, url: rec.url };
     if (rec) return { ok: false, error: "This order's payment link is closed" };
     if (!(Date.now() - Date.parse(o.created) < LINK_H * 3600e3)) return { ok: false, error: "This order is too old to pay by link" };
-    const s = prices(), want = tally(o.items, s);
+    const s = prices();
+    if (o.method === "pickup") s.shipping = 0;
+    const want = tally(o.items, s);
     if (want.cents !== cents(o.total)) return { ok: false, error: "Prices changed since this order was placed" };
     const made = makeLink(id, o.items, s);
     patch(PAYCOL + "/" + id, { state: "open", url: made.url, linkId: made.linkId, squareOrder: made.squareOrder, cents: made.cents, created: new Date().toISOString() });

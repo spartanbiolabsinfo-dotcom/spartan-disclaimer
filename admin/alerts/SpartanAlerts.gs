@@ -1,4 +1,4 @@
-// Spartan Ops phone alerts and customer order emails (version 5)
+// Spartan Ops phone alerts and customer order emails (version 6)
 // Sends a notification to every team phone that turned alerts on in Spartan Ops when a website order comes in.
 // It runs on the owner's Google account (spartanbiolabs.info@gmail.com), so it can read the orders and send them
 // through Firebase Cloud Messaging for the spartan-ops project. Nothing is stored here.
@@ -13,7 +13,7 @@
 // (Only // comments in this file, so it pastes cleanly into the editor on a phone too.)
 const PROJECT = "spartan-ops";
 const OWNER = "spartanbiolabs.info@gmail.com";
-const VERSION = 5;
+const VERSION = 6;
 const FS = "https://firestore.googleapis.com/v1/projects/" + PROJECT + "/databases/(default)/documents";
 const MAX_AGE_H = 6;                                   // only announce orders newer than this
 const API_KEY = "AIzaSyB0p79ljDiBWzE9Pv0xJxQYg4nYOMMLFig";   // the site's public Firebase key, used to check who is signed in
@@ -84,11 +84,11 @@ function welcome(o) {
   const day = new Date().toISOString().slice(0, 10);
   if (!claim("emailLog/" + o._id, { order: o._id, at: new Date().toISOString() })) return false;
   if (![1, 2, 3].some(n => claim("emailLog/" + encodeURIComponent(day + "~" + n + "~" + to).replace(/%/g, "_"), { at: day }))) return false;
-  const m = welcomeEmail(o._id, o.items);
+  const m = welcomeEmail(o._id, o.items, o.method === "pickup", o.pay === "Cash");
   try { mail(to, m.subject, emailText(m), emailHtml(m)); } catch (e) { del("emailLog/" + o._id); throw e; }   // the 5-minute check tries again
   return true;
 }
-function welcomeEmail(id, items) {
+function welcomeEmail(id, items, pickup, cash) {
   let show = [];
   try {                                                // names and photos come from the store. If that fails the email just goes without them
     const all = {}; list("storeProducts").forEach(p => { all[p._id] = p; });
@@ -96,8 +96,9 @@ function welcomeEmail(id, items) {
     show = (items || []).filter(i => all[i.pid] && Number(i.qty) > 0 && Number(i.qty) < 1000).map(i => ({ name: all[i.pid].name, spec: all[i.pid].spec, qty: Math.floor(i.qty), img: pics[i.pid] || "" }));
   } catch (e) { Logger.log(e); }
   return { subject: "We got your order " + id, title: "Thank you for your order", order: id, items: show,
-    intro: "We have your order and we're checking it over now.\n\nThere's nothing to pay yet. Your next email from us will confirm your final total and show you how to pay.",
-    steps: ["We check your order and email your confirmation.", "You pay using the details in that email.", "We ship within 1 to 2 business days of your payment and send your UPS tracking number. The COA for your lot is in the box."],
+    intro: "We have your order and we're checking it over now.\n\nThere's nothing to pay yet. Your next email from us will confirm your final total" + (cash ? " and tell you where to pick up." : pickup ? ", how to pay and where to pick up." : " and show you how to pay."),
+    steps: pickup ? ["We check your order and email your confirmation with the pickup address.", cash ? "We tell you when it's ready to collect." : "You pay using the details in that email, and we tell you when it's ready to collect.", cash ? "You pick it up and pay in cash. The COA for your lot comes with it." : "You pick it up. The COA for your lot comes with it."]
+      : ["We check your order and email your confirmation.", "You pay using the details in that email.", "We ship within 1 to 2 business days of your payment and send your UPS tracking number. The COA for your lot is in the box."],
     closing: "Questions? Just reply to this email." };
 }
 // the confirmation, checked and sent by someone on the team in Ops
@@ -144,17 +145,17 @@ function emailHtml(m) {
     + '<td align="right" style="' + F + 'padding:10px 0;border-top:1px solid #e2dbc9;font-size:16px;color:#1b1812;white-space:nowrap">' + e(i.amt || "") + "</td></tr>").join("");
   const line = (l, v, big) => '<tr><td style="' + F + (big ? "font-size:19px;font-weight:bold;color:#1b1812" : G + "font-size:15px") + ";padding:" + (big ? "10px 0 0" : "4px 0") + '">' + e(l) + '</td><td align="right" style="' + F + (big ? "font-size:19px;font-weight:bold" : "font-size:15px") + ";color:#1b1812;padding:" + (big ? "10px 0 0" : "4px 0") + '">' + e(v) + "</td></tr>";
   const sums = (m.rows || []).map(r => line(r[0], r[1])).join("") + (m.total ? line("Total", m.total, true) : "");
-  const p = m.pay, cell = (l, v) => '<div style="margin:0 0 10px"><span style="' + G + 'font-size:13px">' + e(l) + '</span><br><b style="font-size:17px">' + br(v) + "</b></div>";
+  const p = m.box, cell = (l, v) => '<div style="margin:0 0 10px"><span style="' + G + 'font-size:13px">' + e(l) + '</span><br><b style="font-size:17px">' + br(v) + "</b></div>";
   return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:0;background:#f4efe2">'
     + table + ' style="background:#f4efe2"><tr><td align="center" style="padding:16px 8px">' + table + ' style="max-width:560px;background:#ffffff;border-radius:12px;overflow:hidden">'
     + '<tr><td align="center" bgcolor="#0b0a08" style="background:#0b0a08;border-bottom:3px solid #cfa543;padding:20px 16px 16px"><a href="' + S + '" style="text-decoration:none"><img src="' + S + 'images/helmet-192.png" width="72" alt="" style="display:block;margin:0 auto 8px;width:72px;height:auto;border:0"><span style="font-family:Georgia,serif;font-size:20px;letter-spacing:3px;color:#e8c874">SPARTAN BIOLABS</span></a></td></tr>'
     + row('<div style="font-family:Georgia,serif;font-size:25px;line-height:1.25;font-weight:bold;margin:0 0 4px">' + e(m.title) + '</div><div style="' + G + 'font-size:14px">Order ' + e(m.order) + "</div>", "26px 24px 14px")
     + row(br(m.intro))
     + (items ? row(table + ">" + items + "</table>" + (sums ? table + ' style="border-top:1px solid #e2dbc9;margin-top:4px;padding-top:8px">' + sums + "</table>" : "")) : "")
-    + (p ? row('<div style="background:#f9f5ea;border:1px solid #cfa543;border-radius:10px;padding:16px 16px 6px">' + head("How to pay") + cell("Amount", m.total) + (p.link ? '<a href="' + e(p.link) + '" style="display:block;background:#0b0a08;color:#e8c874;text-decoration:none;text-align:center;font-size:18px;font-weight:bold;border-radius:8px;padding:15px 12px;margin:4px 0 8px">Pay ' + e(m.total) + ' by card</a><div style="' + G + 'font-size:13px;text-align:center;margin:0 0 10px;word-break:break-all">Button not working? Open ' + e(p.link) + "</div>" : "")
-      + (p.how ? cell(p.link ? "Good to know" : p.method + " to", p.how) : "") + (p.link ? "" : cell("Put this in the payment note", m.order)) + "</div>") : "")
+    + (p ? row('<div style="background:#f9f5ea;border:1px solid #cfa543;border-radius:10px;padding:16px 16px 6px">' + head(p.head) + p.cells.map(c => cell(c[0], c[1])).join("")
+      + (p.btn ? '<a href="' + e(p.btn[1]) + '" style="display:block;background:#0b0a08;color:#e8c874;text-decoration:none;text-align:center;font-size:18px;font-weight:bold;border-radius:8px;padding:15px 12px;margin:4px 0 8px">' + e(p.btn[0]) + '</a><div style="' + G + 'font-size:13px;text-align:center;margin:0 0 10px;word-break:break-all">Button not working? Open ' + e(p.btn[1]) + "</div>" : "") + "</div>") : "")
     + (m.steps ? row(head("What happens next") + table + ">" + m.steps.map((s, i) => '<tr><td width="26" valign="top" style="' + F + 'font-size:16px;line-height:1.5;padding:3px 0;color:#9a7420;font-weight:bold">' + (i + 1) + '.</td><td style="' + F + 'font-size:16px;line-height:1.5;padding:3px 0;color:#1b1812">' + e(s) + "</td></tr>").join("") + "</table>") : "")
-    + (m.ship ? row(head("Shipping to") + br(m.ship)) : "")
+    + (m.place ? row(head(m.place[0]) + br(m.place[1])) : "")
     + (m.closing ? row(br(m.closing)) : "")
     + row('<a href="' + S + '" style="color:#7a5a14">spartanbio-labs.com</a><br>Research use only. Not for human or veterinary use.', "16px 24px 22px;border-top:1px solid #e2dbc9;text-align:center").replace("font-size:16px;line-height:1.5;color:#1b1812", "font-size:13px;line-height:1.6;color:#6f6754")
     + "</table></td></tr></table></body></html>";
@@ -165,9 +166,9 @@ function emailText(m) {
   (m.items || []).forEach(i => L.push(i.qty + " x " + [i.name, i.spec].filter(Boolean).join(" ") + (i.amt ? ": " + i.amt : "")));
   (m.rows || []).forEach(r => L.push(r[0] + ": " + r[1]));
   if (m.total) L.push("Total: " + m.total);
-  if (m.pay) L.push("", "HOW TO PAY", "Amount: " + m.total, ...(m.pay.link ? ["Pay by card: " + m.pay.link] : []), ...(m.pay.how ? [(m.pay.link ? "" : m.pay.method + " to: ") + m.pay.how] : []), ...(m.pay.link ? [] : ["Put this in the payment note: " + m.order]));
+  if (m.box) L.push("", m.box.head.toUpperCase(), ...m.box.cells.map(c => c[0] + ": " + c[1]), ...(m.box.btn ? [m.box.btn[0] + ": " + m.box.btn[1]] : []));
   if (m.steps) L.push("", "WHAT HAPPENS NEXT", ...m.steps.map((s, i) => i + 1 + ". " + s));
-  if (m.ship) L.push("", "SHIPPING TO", m.ship);
+  if (m.place) L.push("", m.place[0].toUpperCase(), m.place[1]);
   if (m.closing) L.push("", m.closing);
   L.push("", "Spartan Biolabs, https://spartanbio-labs.com", "Research use only. Not for human or veterinary use.");
   return L.join("\n");
