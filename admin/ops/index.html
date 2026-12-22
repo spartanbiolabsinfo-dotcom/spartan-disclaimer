@@ -1508,7 +1508,6 @@ function emailHtml(m) {
   const sums = (m.rows || []).map(r => line(r[0], r[1])).join("") + (m.total ? line("Total", m.total, true) : "");
   const p = m.pay, cell = (l, v) => '<div style="margin:0 0 10px"><span style="' + G + 'font-size:13px">' + e(l) + '</span><br><b style="font-size:17px">' + br(v) + "</b></div>";
   return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:0;background:#f4efe2">'
-    + '<div style="display:none;max-height:0;overflow:hidden">' + e(m.peek || "") + "</div>"
     + table + ' style="background:#f4efe2"><tr><td align="center" style="padding:16px 8px">' + table + ' style="max-width:560px;background:#ffffff;border-radius:12px;overflow:hidden">'
     + '<tr><td align="center" bgcolor="#0b0a08" style="background:#0b0a08;border-bottom:3px solid #cfa543;padding:20px 16px 16px"><a href="' + S + '" style="text-decoration:none"><img src="' + S + 'images/helmet-192.png" width="72" alt="" style="display:block;margin:0 auto 8px;width:72px;height:auto;border:0"><span style="font-family:Georgia,serif;font-size:20px;letter-spacing:3px;color:#e8c874">SPARTAN BIOLABS</span></a></td></tr>'
     + row('<div style="font-family:Georgia,serif;font-size:25px;line-height:1.25;font-weight:bold;margin:0 0 4px">' + e(m.title) + '</div><div style="' + G + 'font-size:14px">Order ' + e(m.order) + "</div>", "26px 24px 14px")
@@ -1544,7 +1543,7 @@ const cardLink = o => o.pay === "Card" ? okLink(o.payLink) || okLink(savedPay(o)
 const payHow = o => cardLink(o) || savedPay(o);           // what a text message or email says after "Pay by …"
 function confirmEmail(o){
   const c = orderSums(o), moved = pricesMoved(o), off = c.volAmt + c.payAmt + c.giftAmt;
-  return { order: o.id, title: "Your order is confirmed", peek: `${orderTotals(o)} by ${o.pay || "Zelle"}. Here's how to pay.`,
+  return { order: o.id, title: "Your order is confirmed",
     subject: `Order ${o.id} confirmed: how to pay`,
     intro: `Hi ${(o.name || "").trim().split(/\s+/)[0] || "there"},\n\nWe've checked your order and it's ready to go. Below are your final total and how to pay.`,
     items: (o.items || []).map(it => { const p = byId[it.pid]; return { name: p ? p.name : it.pid, spec: p ? p.spec : "", qty: it.qty, amt: moved || !p ? "" : money2(unitPrice(it) * it.qty), img: emPics[it.pid] || "" }; }),

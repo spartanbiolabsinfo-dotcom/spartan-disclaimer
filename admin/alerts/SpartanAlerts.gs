@@ -1,4 +1,4 @@
-// Spartan Ops phone alerts and customer order emails (version 4)
+// Spartan Ops phone alerts and customer order emails (version 5)
 // Sends a notification to every team phone that turned alerts on in Spartan Ops when a website order comes in.
 // It runs on the owner's Google account (spartanbiolabs.info@gmail.com), so it can read the orders and send them
 // through Firebase Cloud Messaging for the spartan-ops project. Nothing is stored here.
@@ -13,7 +13,7 @@
 // (Only // comments in this file, so it pastes cleanly into the editor on a phone too.)
 const PROJECT = "spartan-ops";
 const OWNER = "spartanbiolabs.info@gmail.com";
-const VERSION = 4;
+const VERSION = 5;
 const FS = "https://firestore.googleapis.com/v1/projects/" + PROJECT + "/databases/(default)/documents";
 const MAX_AGE_H = 6;                                   // only announce orders newer than this
 const API_KEY = "AIzaSyB0p79ljDiBWzE9Pv0xJxQYg4nYOMMLFig";   // the site's public Firebase key, used to check who is signed in
@@ -95,7 +95,7 @@ function welcomeEmail(id, items) {
     const pics = JSON.parse(UrlFetchApp.fetch("https://spartanbio-labs.com/products/photos.json").getContentText());
     show = (items || []).filter(i => all[i.pid] && Number(i.qty) > 0 && Number(i.qty) < 1000).map(i => ({ name: all[i.pid].name, spec: all[i.pid].spec, qty: Math.floor(i.qty), img: pics[i.pid] || "" }));
   } catch (e) { Logger.log(e); }
-  return { subject: "We got your order " + id, peek: "Nothing to pay yet. Your confirmation comes next.", title: "Thank you for your order", order: id, items: show,
+  return { subject: "We got your order " + id, title: "Thank you for your order", order: id, items: show,
     intro: "We have your order and we're checking it over now.\n\nThere's nothing to pay yet. Your next email from us will confirm your final total and show you how to pay.",
     steps: ["We check your order and email your confirmation.", "You pay using the details in that email.", "We ship within 1 to 2 business days of your payment and send your UPS tracking number. The COA for your lot is in the box."],
     closing: "Questions? Just reply to this email." };
@@ -146,7 +146,6 @@ function emailHtml(m) {
   const sums = (m.rows || []).map(r => line(r[0], r[1])).join("") + (m.total ? line("Total", m.total, true) : "");
   const p = m.pay, cell = (l, v) => '<div style="margin:0 0 10px"><span style="' + G + 'font-size:13px">' + e(l) + '</span><br><b style="font-size:17px">' + br(v) + "</b></div>";
   return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:0;background:#f4efe2">'
-    + '<div style="display:none;max-height:0;overflow:hidden">' + e(m.peek || "") + "</div>"
     + table + ' style="background:#f4efe2"><tr><td align="center" style="padding:16px 8px">' + table + ' style="max-width:560px;background:#ffffff;border-radius:12px;overflow:hidden">'
     + '<tr><td align="center" bgcolor="#0b0a08" style="background:#0b0a08;border-bottom:3px solid #cfa543;padding:20px 16px 16px"><a href="' + S + '" style="text-decoration:none"><img src="' + S + 'images/helmet-192.png" width="72" alt="" style="display:block;margin:0 auto 8px;width:72px;height:auto;border:0"><span style="font-family:Georgia,serif;font-size:20px;letter-spacing:3px;color:#e8c874">SPARTAN BIOLABS</span></a></td></tr>'
     + row('<div style="font-family:Georgia,serif;font-size:25px;line-height:1.25;font-weight:bold;margin:0 0 4px">' + e(m.title) + '</div><div style="' + G + 'font-size:14px">Order ' + e(m.order) + "</div>", "26px 24px 14px")
