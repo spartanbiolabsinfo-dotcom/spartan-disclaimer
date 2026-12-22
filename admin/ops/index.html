@@ -1531,6 +1531,8 @@ function emailText(m) {
   L.push("", "Spartan Biolabs, https://spartanbio-labs.com", "Research use only. Not for human or veterinary use.");
   return L.join("\n");
 }
+// "Zelle to" shows only the phone number, even if the saved details also have a name (no number saved: shows them as they are)
+const zelleNumber = (pay, t) => ((pay || "Zelle") === "Zelle" && (/(?:\+?1[\s.-]*)?\(?\d{3}\)?[\s.-]*\d{3}[\s.-]*\d{4}(?!\d)/.exec(t) || [])[0]) || t;
 function confirmEmail(o){
   const c = orderSums(o), moved = pricesMoved(o), off = c.volAmt + c.payAmt + c.giftAmt;
   return { order: o.id, title: "Your order is confirmed", peek: `${orderTotals(o)} by ${o.pay || "Zelle"}. Here's how to pay.`,
@@ -1538,7 +1540,7 @@ function confirmEmail(o){
     intro: `Hi ${(o.name || "").trim().split(/\s+/)[0] || "there"},\n\nWe've checked your order and it's ready to go. Below are your final total and how to pay.`,
     items: (o.items || []).map(it => { const p = byId[it.pid]; return { name: p ? p.name : it.pid, spec: p ? p.spec : "", qty: it.qty, amt: moved || !p ? "" : money2(unitPrice(it) * it.qty), img: emPics[it.pid] || "" }; }),
     rows: moved ? [] : [...(off ? [["Discount", "-" + money2(off)]] : []), ["Shipping (UPS)", money2(c.shipping)]],
-    total: orderTotals(o), pay: { method: o.pay || "Zelle", how: payDetails(o.pay, sellerInfo()) || "" }, ship: labelText(o),
+    total: orderTotals(o), pay: { method: o.pay || "Zelle", how: zelleNumber(o.pay, payDetails(o.pay, sellerInfo()) || "") }, ship: labelText(o),
     closing: "Once your payment arrives, we ship within 1 to 2 business days and send you the UPS tracking number.\n\nIf anything looks wrong, reply to this email before you pay." };
 }
 // the email as it stands: the order's own numbers, plus whatever wording was changed here
