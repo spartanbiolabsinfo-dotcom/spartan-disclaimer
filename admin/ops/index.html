@@ -636,6 +636,8 @@
     <div class="dlg-top"><h2 id="emTitle">Confirmation email</h2><button type="button" class="ghost" id="emClose" aria-label="Close">✕</button></div>
     <p class="hint">To <b id="emTo"></b></p>
     <p class="hint od-warn" id="emWarn" hidden></p>
+    <div id="emCard" hidden><label>Card payment link for this order<input id="emLink" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste it here, e.g. https://square.link/u/…"></label>
+      <p class="hint" id="emLinkHint"></p></div>
     <label>Subject<input id="emSubj" maxlength="200"></label>
     <iframe id="emPrev" title="How the email will look" sandbox="allow-same-origin allow-popups"></iframe>
     <details><summary>Change the wording</summary>
@@ -1472,7 +1474,7 @@ function orderMessage(o){
   if (o.status === "shipped") return `${hi}your Spartan Biolabs order ${o.id} has shipped via UPS.${o.tracking ? `\nTracking: ${upsLink(o.tracking)}` : ""}\nThe COA for your lot is in the box. Research use only.`;
   if (o.status === "cancelled") return `${hi}your Spartan Biolabs order ${o.id} has been cancelled. Reply here with any questions.`;
   if (o.status !== "awaiting") return `${hi}payment for your Spartan Biolabs order ${o.id} is received. Thank you! We'll send your UPS tracking as soon as it ships.`;
-  const how = payDetails(o.pay, sellerInfo());
+  const how = payHow(o);
   return `${hi}this is Spartan Biolabs. We have your order ${o.id}. The total is ${orderTotals(o)}.${how ? `\nPay by ${o.pay}: ${how}` : ""}\nPlease put ${o.id} in the payment note. Your order ships once payment lands.`;
 }
 const drafts = new Map(), ticked = new Set();            // edited messages and ticked-off items, kept while this page is open
@@ -1512,7 +1514,8 @@ function emailHtml(m) {
     + row('<div style="font-family:Georgia,serif;font-size:25px;line-height:1.25;font-weight:bold;margin:0 0 4px">' + e(m.title) + '</div><div style="' + G + 'font-size:14px">Order ' + e(m.order) + "</div>", "26px 24px 14px")
     + row(br(m.intro))
     + (items ? row(table + ">" + items + "</table>" + (sums ? table + ' style="border-top:1px solid #e2dbc9;margin-top:4px;padding-top:8px">' + sums + "</table>" : "")) : "")
-    + (p ? row('<div style="background:#f9f5ea;border:1px solid #cfa543;border-radius:10px;padding:16px 16px 6px">' + head("How to pay") + cell("Amount", m.total) + (p.how ? cell(p.method + " to", p.how) : "") + cell("Put this in the payment note", m.order) + "</div>") : "")
+    + (p ? row('<div style="background:#f9f5ea;border:1px solid #cfa543;border-radius:10px;padding:16px 16px 6px">' + head("How to pay") + cell("Amount", m.total) + (p.link ? '<a href="' + e(p.link) + '" style="display:block;background:#0b0a08;color:#e8c874;text-decoration:none;text-align:center;font-size:18px;font-weight:bold;border-radius:8px;padding:15px 12px;margin:4px 0 8px">Pay ' + e(m.total) + ' by card</a><div style="' + G + 'font-size:13px;text-align:center;margin:0 0 10px;word-break:break-all">Button not working? Open ' + e(p.link) + "</div>" : "")
+      + (p.how ? cell(p.link ? "Good to know" : p.method + " to", p.how) : "") + (p.link ? "" : cell("Put this in the payment note", m.order)) + "</div>") : "")
     + (m.steps ? row(head("What happens next") + table + ">" + m.steps.map((s, i) => '<tr><td width="26" valign="top" style="' + F + 'font-size:16px;line-height:1.5;padding:3px 0;color:#9a7420;font-weight:bold">' + (i + 1) + '.</td><td style="' + F + 'font-size:16px;line-height:1.5;padding:3px 0;color:#1b1812">' + e(s) + "</td></tr>").join("") + "</table>") : "")
     + (m.ship ? row(head("Shipping to") + br(m.ship)) : "")
     + (m.closing ? row(br(m.closing)) : "")
@@ -1525,7 +1528,7 @@ function emailText(m) {
   (m.items || []).forEach(i => L.push(i.qty + " x " + [i.name, i.spec].filter(Boolean).join(" ") + (i.amt ? ": " + i.amt : "")));
   (m.rows || []).forEach(r => L.push(r[0] + ": " + r[1]));
   if (m.total) L.push("Total: " + m.total);
-  if (m.pay) L.push("", "HOW TO PAY", "Amount: " + m.total, ...(m.pay.how ? [m.pay.method + " to: " + m.pay.how] : []), "Put this in the payment note: " + m.order);
+  if (m.pay) L.push("", "HOW TO PAY", "Amount: " + m.total, ...(m.pay.link ? ["Pay by card: " + m.pay.link] : []), ...(m.pay.how ? [(m.pay.link ? "" : m.pay.method + " to: ") + m.pay.how] : []), ...(m.pay.link ? [] : ["Put this in the payment note: " + m.order]));
   if (m.steps) L.push("", "WHAT HAPPENS NEXT", ...m.steps.map((s, i) => i + 1 + ". " + s));
   if (m.ship) L.push("", "SHIPPING TO", m.ship);
   if (m.closing) L.push("", m.closing);
@@ -1534,6 +1537,11 @@ function emailText(m) {
 }
 // "Zelle to" shows only the phone number, even if the saved details also have a name (no number saved: shows them as they are)
 const zelleNumber = (pay, t) => ((pay || "Zelle") === "Zelle" && (/(?:\+?1[\s.-]*)?\(?\d{3}\)?[\s.-]*\d{3}[\s.-]*\d{4}(?!\d)/.exec(t) || [])[0]) || t;
+// A card order gets its own payment link, pasted when the email is checked and kept on the order.
+const okLink = t => { let v = String(t || "").trim(); if (/^[\w-]+(\.[\w-]+)+\//.test(v)) v = "https://" + v; try { const u = new URL(v); return u.protocol === "https:" && u.hostname.includes(".") && !u.username && !/\s/.test(v) ? u.href : ""; } catch (e) { return ""; } };
+const savedPay = o => payDetails(o.pay, sellerInfo()) || "";
+const cardLink = o => o.pay === "Card" ? okLink(o.payLink) || okLink(savedPay(o)) : "";
+const payHow = o => cardLink(o) || savedPay(o);           // what a text message or email says after "Pay by …"
 function confirmEmail(o){
   const c = orderSums(o), moved = pricesMoved(o), off = c.volAmt + c.payAmt + c.giftAmt;
   return { order: o.id, title: "Your order is confirmed", peek: `${orderTotals(o)} by ${o.pay || "Zelle"}. Here's how to pay.`,
@@ -1541,7 +1549,7 @@ function confirmEmail(o){
     intro: `Hi ${(o.name || "").trim().split(/\s+/)[0] || "there"},\n\nWe've checked your order and it's ready to go. Below are your final total and how to pay.`,
     items: (o.items || []).map(it => { const p = byId[it.pid]; return { name: p ? p.name : it.pid, spec: p ? p.spec : "", qty: it.qty, amt: moved || !p ? "" : money2(unitPrice(it) * it.qty), img: emPics[it.pid] || "" }; }),
     rows: moved ? [] : [...(off ? [["Discount", "-" + money2(off)]] : []), ["Shipping (UPS)", money2(c.shipping)]],
-    total: orderTotals(o), pay: { method: o.pay || "Zelle", how: zelleNumber(o.pay, payDetails(o.pay, sellerInfo()) || "") }, ship: labelText(o),
+    total: orderTotals(o), pay: { method: o.pay || "Zelle", link: cardLink(o), how: okLink(savedPay(o)) ? "" : zelleNumber(o.pay, savedPay(o)) }, ship: labelText(o),
     closing: "Once your payment arrives, we ship within 1 to 2 business days and send you the UPS tracking number.\n\nIf anything looks wrong, reply to this email before you pay." };
 }
 // the email as it stands: the order's own numbers, plus whatever wording was changed here
@@ -1554,16 +1562,26 @@ function emDraw(o){
   const m = emNow(o), f = $("emPrev");
   f.srcdoc = emailHtml(m).replace("<head>", '<head><base target="_blank">');
   $("emWarn").textContent = [o.said && o.said.st === "awaiting" && o.said.how === "sent" ? `You already sent a confirmation ${when(o.said.at)}.` : "",
-    m.pay.how ? "" : `This doesn't say where to send the money. Fill in "How to pay" below, or add your ${m.pay.method} details in the Invoice tab, step 5.`].filter(Boolean).join(" ");
+    m.pay.how || m.pay.link ? "" : o.pay === "Card" ? "Paste the card payment link above so the customer can pay." : `This doesn't say where to send the money. Fill in "How to pay" below, or add your ${m.pay.method} details in the Invoice tab, step 5.`].filter(Boolean).join(" ");
   $("emWarn").hidden = !$("emWarn").textContent;
   $("emOwn").href = `mailto:${encodeURIComponent(o.email).replace(/%40/g, "@")}?subject=${encodeURIComponent(m.subject)}&body=${encodeURIComponent(emailText(m).replace(/\n/g, "\r\n"))}`;
 }
 $("emPrev").onload = () => { try { const d = $("emPrev").contentDocument, fit = () => { $("emPrev").style.height = d.documentElement.scrollHeight + "px"; }; fit(); d.querySelectorAll("img").forEach(i => { i.onload = i.onerror = fit; }); } catch (e) {} };
+function emHint(o){
+  const t = $("emLink").value.trim(), l = okLink(t);
+  $("emLinkHint").textContent = !t ? `Make the link in Square for ${orderTotals(o)}, then paste it here. It becomes the Pay button.` : l ? `The Pay button opens ${new URL(l).hostname}. Check that the link asks for ${orderTotals(o)}.` : "That isn't a full link. It should start with https://";
+  $("emLinkHint").classList.toggle("od-warn", !!t && !l);
+}
+$("emLink").addEventListener("input", () => {            // kept on the order, so Text messages use it too
+  const o = orders.find(x => x.id === emOrder); if (!o) return;
+  o.payLink = okLink($("emLink").value); o.updated = new Date().toISOString(); saveOrders(); emHint(o);
+});
 function openEmail(o){
   // edited wording is kept, unless the order itself has changed since
-  const b = confirmEmail(o), base = JSON.stringify([b.intro, b.rows, b.total, b.pay, b.items.map(i => [i.name, i.qty, i.amt])]), kept = emDrafts.get(o.id);
+  const b = confirmEmail(o), base = JSON.stringify([b.intro, b.rows, b.total, b.pay.method, b.pay.how, b.items.map(i => [i.name, i.qty, i.amt])]), kept = emDrafts.get(o.id);
   const d = kept && kept.base === base ? kept : { subject: b.subject, intro: b.intro, how: b.pay.how, closing: b.closing };
   emOrder = o.id; $("emDlg").dataset.base = base; $("emTo").textContent = o.email; Object.entries(EM).forEach(([k, id]) => { $(id).value = d[k]; }); flash("emMsg", "", "ok");
+  $("emCard").hidden = o.pay !== "Card"; $("emLink").value = cardLink(o); emHint(o);
   $("emSend").textContent = o.said && o.said.st === "awaiting" && o.said.how === "sent" ? "Send again" : "Send email"; emDraw(o);
   $("emDlg").hidden = false; $("emDlg").scrollTop = 0; $("emClose").focus({ preventScroll: true });
   try { history.pushState({ ord: o.id, em: 1 }, "", location.href); } catch (e) {}      // the phone's back button closes the email, not the order
@@ -1577,6 +1595,7 @@ $("emSend").onclick = async () => {
   const o = orders.find(x => x.id === emOrder), to = $("emTo").textContent; if (!o || emBusy) return;
   const m = emNow(o), subject = m.subject, body = emailText(m), html = emailHtml(m);
   if (!subject || !m.intro) { flash("emMsg", "The email needs a subject and a message.", "warn"); return; }
+  if (o.pay === "Card" && ((!m.pay.link && !m.pay.how) || ($("emLink").value.trim() && !okLink($("emLink").value)))) { flash("emMsg", "Paste the full card payment link first, at the top.", "warn"); $("emLink").focus(); return; }
   if (!window.Cloud) { flash("emMsg", "Still connecting. Try again in a moment.", "warn"); return; }
   const again = o.said && o.said.how === "sent" ? o.said.at : "", sig = [o.id, to, subject, html, again].join("|");
   if (!emKeys.has(sig)) emKeys.set(sig, (Date.now().toString(36) + Math.random().toString(36).slice(2, 10) + "00000000").slice(0, 20));
@@ -1669,7 +1688,7 @@ function renderOrder(){
   const trackCard = o.status === "awaiting" || o.status === "cancelled" ? "" : `<section class="od-card"><label>UPS tracking number<input id="odTrack" class="mono" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(o.tracking || "")}"></label>
     <p class="hint" id="odTrackHint">${esc(trackHint(o.tracking || ""))}</p><a class="od-link" id="odTrackLink" href="${esc(upsLink(o.tracking || ""))}" target="_blank" rel="noopener"${o.tracking ? "" : " hidden"}>Track on UPS</a></section>`;
   const said = o.said && o.said.st === o.status ? `<p class="hint">${{ text:"Text opened", email:"Email opened", copy:"Message copied", sent:"Confirmation email sent" }[o.said.how] || "Messaged"} ${esc(when(o.said.at))}</p>` : "";
-  const noPay = o.status === "awaiting" && !payDetails(o.pay, sellerInfo()) ? `<p class="hint od-warn">Your ${esc(o.pay)} details aren't filled in yet, so this message leaves them out. Add them in the Invoice tab, step 5.</p>` : "";
+  const noPay = o.status === "awaiting" && !payHow(o) ? `<p class="hint od-warn">${o.pay === "Card" ? "No card payment link yet, so this message leaves it out. Paste it under Review confirmation email." : `Your ${esc(o.pay)} details aren't filled in yet, so this message leaves them out. Add them in the Invoice tab, step 5.`}</p>` : "";
   const msgCard = `<section class="od-card"><h3>Message ${esc(first)}</h3>
     <textarea id="odMsg" rows="5" aria-label="Message to the customer">${esc(draftOf(o))}</textarea>${noPay}
     <div class="od-btns">${o.phone ? `<a class="btnlink" data-act="text" href="${esc(smsHref(o))}">Text</a>` : ""}${o.email ? o.status === "awaiting" ? `<button type="button" class="primary" data-act="confirm">Review email</button>` : `<a class="btnlink" data-act="email" href="${esc(mailHref(o))}">Email</a>` : ""}<button type="button" data-act="copymsg">Copy</button></div>${said}</section>`;

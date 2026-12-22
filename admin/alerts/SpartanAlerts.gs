@@ -152,7 +152,8 @@ function emailHtml(m) {
     + row('<div style="font-family:Georgia,serif;font-size:25px;line-height:1.25;font-weight:bold;margin:0 0 4px">' + e(m.title) + '</div><div style="' + G + 'font-size:14px">Order ' + e(m.order) + "</div>", "26px 24px 14px")
     + row(br(m.intro))
     + (items ? row(table + ">" + items + "</table>" + (sums ? table + ' style="border-top:1px solid #e2dbc9;margin-top:4px;padding-top:8px">' + sums + "</table>" : "")) : "")
-    + (p ? row('<div style="background:#f9f5ea;border:1px solid #cfa543;border-radius:10px;padding:16px 16px 6px">' + head("How to pay") + cell("Amount", m.total) + (p.how ? cell(p.method + " to", p.how) : "") + cell("Put this in the payment note", m.order) + "</div>") : "")
+    + (p ? row('<div style="background:#f9f5ea;border:1px solid #cfa543;border-radius:10px;padding:16px 16px 6px">' + head("How to pay") + cell("Amount", m.total) + (p.link ? '<a href="' + e(p.link) + '" style="display:block;background:#0b0a08;color:#e8c874;text-decoration:none;text-align:center;font-size:18px;font-weight:bold;border-radius:8px;padding:15px 12px;margin:4px 0 8px">Pay ' + e(m.total) + ' by card</a><div style="' + G + 'font-size:13px;text-align:center;margin:0 0 10px;word-break:break-all">Button not working? Open ' + e(p.link) + "</div>" : "")
+      + (p.how ? cell(p.link ? "Good to know" : p.method + " to", p.how) : "") + (p.link ? "" : cell("Put this in the payment note", m.order)) + "</div>") : "")
     + (m.steps ? row(head("What happens next") + table + ">" + m.steps.map((s, i) => '<tr><td width="26" valign="top" style="' + F + 'font-size:16px;line-height:1.5;padding:3px 0;color:#9a7420;font-weight:bold">' + (i + 1) + '.</td><td style="' + F + 'font-size:16px;line-height:1.5;padding:3px 0;color:#1b1812">' + e(s) + "</td></tr>").join("") + "</table>") : "")
     + (m.ship ? row(head("Shipping to") + br(m.ship)) : "")
     + (m.closing ? row(br(m.closing)) : "")
@@ -165,7 +166,7 @@ function emailText(m) {
   (m.items || []).forEach(i => L.push(i.qty + " x " + [i.name, i.spec].filter(Boolean).join(" ") + (i.amt ? ": " + i.amt : "")));
   (m.rows || []).forEach(r => L.push(r[0] + ": " + r[1]));
   if (m.total) L.push("Total: " + m.total);
-  if (m.pay) L.push("", "HOW TO PAY", "Amount: " + m.total, ...(m.pay.how ? [m.pay.method + " to: " + m.pay.how] : []), "Put this in the payment note: " + m.order);
+  if (m.pay) L.push("", "HOW TO PAY", "Amount: " + m.total, ...(m.pay.link ? ["Pay by card: " + m.pay.link] : []), ...(m.pay.how ? [(m.pay.link ? "" : m.pay.method + " to: ") + m.pay.how] : []), ...(m.pay.link ? [] : ["Put this in the payment note: " + m.order]));
   if (m.steps) L.push("", "WHAT HAPPENS NEXT", ...m.steps.map((s, i) => i + 1 + ". " + s));
   if (m.ship) L.push("", "SHIPPING TO", m.ship);
   if (m.closing) L.push("", m.closing);
