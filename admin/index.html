@@ -127,7 +127,8 @@
   .anote{font-size:12.5px;color:var(--muted);margin:4px 0 16px}
   .tabs button{position:relative}
   .rv-badge{position:absolute;top:-7px;right:-5px;min-width:18px;height:18px;line-height:18px;padding:0 5px;border-radius:999px;background:#b42318;color:#fff;font-size:11px;font-weight:700}
-  @media (max-width:420px){ .tabs{gap:4px} .tabs button{font-size:13px;padding:0 2px} }
+  @media (max-width:520px){ .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px} .tabs button{font-size:13px;padding:0 2px;min-height:38px} }
+  .mrow{width:100%;text-align:left} .mrow .go{color:var(--muted);font-size:18px}
   .rv{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:12px 14px;margin-bottom:10px}
   .rv-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
   .rv-top b{font-size:15px}
@@ -269,6 +270,7 @@
         <button type="button" data-tab="products" class="on">Products</button>
         <button type="button" data-tab="coas"><span class="lg">COA Library</span><span class="sm">COAs</span></button>
         <button type="button" data-tab="reviews"><span class="lg">Reviews</span><span class="sm">Revs</span><b class="rv-badge" id="rvBadge" hidden></b></button>
+        <button type="button" data-tab="emails">Emails</button>
         <button type="button" data-tab="settings">Settings</button>
         <button type="button" data-tab="team">Team</button>
         <button type="button" data-tab="stats"><span class="lg">Analytics</span><span class="sm">Stats</span></button>
@@ -336,6 +338,11 @@
       <div id="anaBox"><div class="empty">Loading…</div></div>
     </section>
 
+    <section id="tab-emails" hidden>
+      <div class="bar"><h2>Customer emails <span class="muted">Tap one to change what it says. Changes apply to the next email that goes out.</span></h2></div>
+      <div id="mailList"></div>
+    </section>
+
     <section id="tab-settings" hidden>
       <div class="bar"><h2>Store settings</h2></div>
       <form class="f" id="setForm" autocomplete="off">
@@ -360,7 +367,7 @@
       <div class="acard" id="alertsCard" style="margin-top:22px">
         <h3>Phone alerts and order emails <span class="chip" id="alStatus"></span></h3>
         <p class="muted" style="margin-bottom:10px">A notification on the team's phones the moment a website order comes in. Each person turns alerts on in <b>Ops → Orders</b>. A small Google script on this account sends them. It also emails customers from your Gmail: a short "we got your order" on its own, and the confirmation you check and send in Ops. Set it up once:</p>
-        <p class="muted" style="margin-bottom:10px"><b>Already set up?</b> To update, open your <b>Spartan Ops Alerts</b> project and replace both the script and the settings file (steps 2 and 3). Run <b>setup</b> again and tick every box Google asks about (step 4). Then <b>Deploy → Manage deployments → ✏ → Version: New version → Deploy</b>. The link stays the same. <b>Check</b> should say version 7 with replies on.</p>
+        <p class="muted" style="margin-bottom:10px"><b>Already set up?</b> To update, open your <b>Spartan Ops Alerts</b> project and replace both the script and the settings file (steps 2 and 3). Run <b>setup</b> again and tick every box Google asks about (step 4). Then <b>Deploy → Manage deployments → ✏ → Version: New version → Deploy</b>. The link stays the same. <b>Check</b> should say version 8 with replies on. The wording of the emails is under <b>Emails</b> above, and changing it never needs any of this.</p>
         <ol class="alsteps">
           <li><b>Easiest on a computer.</b> Signed in as <b>spartanbiolabs.info@gmail.com</b>, open <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">script.google.com → New project</a>. Tap the name <b>Untitled project</b> at the top and rename it <b>Spartan Ops Alerts</b>.</li>
           <li>In <b>Code.gs</b>, select everything and delete it. Tap <b>Copy the script</b> below, paste it in, then tap 💾 <b>Save</b> and wait until "Unsaved changes" at the top goes away.</li>
@@ -477,14 +484,34 @@
   </div>
 </div>
 
+<!-- Email wording editor -->
+<div class="sheet" id="mSheet" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="pane">
+    <div class="top"><h3 id="mTitle"></h3><button class="icon" type="button" data-close aria-label="Close">✕</button></div>
+    <form class="body f" id="mForm" autocomplete="off" novalidate>
+      <p class="muted" id="mWhen"></p>
+      <div id="mFields" class="f"></div>
+      <div><p class="muted" id="mVarHint" style="margin-bottom:8px"></p><div class="albtns" id="mVars" style="margin-top:0"></div></div>
+      <p class="muted" id="mErr" role="alert" style="color:var(--bad)"></p>
+      <div><p class="muted" style="margin-bottom:6px"><b>Preview</b> with a made-up order. Prices, payment details and addresses fill in by themselves.</p>
+        <iframe id="mPrev" title="How the email will look" sandbox="allow-same-origin" style="width:100%;height:600px;border:1px solid var(--line);border-radius:10px;background:#f7f4ec"></iframe></div>
+    </form>
+    <div class="foot">
+      <button class="btn" type="button" id="mReset">Use the original</button>
+      <button class="btn gold" type="button" id="mSave">Save</button>
+    </div>
+  </div>
+</div>
+
 <div class="busy" id="busy" hidden><span id="busyTxt">Saving…</span></div>
 <div class="toast" id="toast" hidden></div>
 
+<script src="emails.js"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
 import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, connectAuthEmulator }
   from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
-import { getFirestore, collection, doc, onSnapshot, getDoc, getDocs, query, where, documentId, writeBatch, updateDoc, deleteDoc, setDoc, serverTimestamp }
+import { getFirestore, collection, doc, onSnapshot, getDoc, getDocs, query, where, documentId, writeBatch, updateDoc, deleteDoc, setDoc, deleteField, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 
 // Only this account can change the store (the Firestore rules enforce the same thing)
@@ -593,12 +620,15 @@ onAuthStateChanged(auth, async user => {
     e => { reviewsErr = true; if (tab === "reviews") renderReviews(); }));
   unsubs.push(onSnapshot(collection(db, "reviewLinks"), s => { rlinks = s.docs.map(d => ({ ...d.data(), _id: d.id })); gotLinks = true; if (tab === "reviews") renderReviews(); },
     e => { rlinksErr = true; if (tab === "reviews") renderReviews(); }));
+  mailWords = null; mailErr = false;
+  unsubs.push(onSnapshot(doc(db, "meta", "emails"), s => { mailWords = s.exists() ? s.data() : {}; mailErr = false; if (tab === "emails") renderMails(); },
+    () => { mailErr = true; if (tab === "emails") renderMails(); }));
   unsubs.push(onSnapshot(collection(db, "storeCoas"), s => { coas = s.docs.map(d => ({ ...d.data(), _id: d.id })); gotCoas = true; render(); }, fail));
 });
 
 // ---------- tabs ----------
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { tab = b.dataset.tab; try { history.replaceState(null, "", "#" + tab); localStorage.setItem("sp_last", "admin:" + tab); } catch (e) {} render(); window.scrollTo(0, 0); });
-{ const h = location.hash.slice(1); if (["products", "coas", "reviews", "settings", "team", "stats"].includes(h)) tab = h; }
+{ const h = location.hash.slice(1); if (["products", "coas", "reviews", "emails", "settings", "team", "stats"].includes(h)) tab = h; }
 try { localStorage.setItem("sp_last", "admin:" + tab); } catch (e) {}
 if ("serviceWorker" in navigator && location.hostname !== "localhost") addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
 
@@ -608,16 +638,86 @@ function render(){
   $("loading").hidden = ready;
   $("setup").hidden = !ready || imported;
   document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
-  ["products", "coas", "reviews", "settings", "team", "stats"].forEach(t => $("tab-" + t).hidden = !ready || !imported || t !== tab);
+  ["products", "coas", "reviews", "emails", "settings", "team", "stats"].forEach(t => $("tab-" + t).hidden = !ready || !imported || t !== tab);
   if (!ready || !imported) return;
   if (tab === "stats") loadAnalytics(false);
   if (tab === "team") renderTeam();
+  if (tab === "emails") renderMails();
   if (tab === "reviews") renderReviews();
   if (tab === "products") renderProducts();
   if (tab === "coas") renderCoas();
   if (tab === "settings" && !settingsDirty) fillSettings();
   if (tab === "settings") { fillAlerts(); fillCard(); }
 }
+
+// ---------- Emails: what each customer email says (meta/emails). The original wording and the look are in emails.js ----------
+let mailWords = null, mailErr = false, mKey = "", mField = null;
+const MAILS = [
+  ["Sent by itself, right after an order comes in", { auto_ship: ["Thank you, shipped order", "Zelle or card"], auto_pickup: ["Thank you, local pickup", "Zelle or card"], auto_cash: ["Thank you, cash pickup", "Pays when they collect"] }],
+  ["Confirmation, sent from Ops", { confirm_zelle_ship: ["Zelle, shipped", "Total and your Zelle number"], confirm_card_ship: ["Card, shipped", "Total and the card payment button"], confirm_zelle_pickup: ["Zelle, local pickup", "Zelle number and pickup address"], confirm_card_pickup: ["Card, local pickup", "Payment button and pickup address"], confirm_cash: ["Cash, local pickup", "Amount to bring and pickup address"] }],
+  ["After that, sent from Ops", { paid_ship: ["Payment received, shipped order", "When you mark it paid"], paid_pickup: ["Payment received, local pickup", "When you mark it paid"], shipped: ["Shipped", "With the tracking button"], ready_paid: ["Ready for pickup, already paid", "When you mark it ready"], ready_cash: ["Ready for pickup, cash due", "With the amount to bring"], delivered: ["Delivered", "Asks for a review"], collected: ["Picked up", "Asks for a review"], cancelled: ["Cancelled", "When you cancel an order"] }]
+];
+const mailInfo = k => MAILS.map(g => g[1][k]).find(Boolean);
+const M_FIELDS = { title: ["Heading", 1, 80], intro: ["Opening", 5, 2000], steps: ["What happens next (one step per line)", 4, 1500], label: ["Text next to the button", 1, 40], button: ["Button", 1, 30], closing: ["Closing", 5, 2000] };
+const M_VARS = { name: "First name", order: "Order number", total: "Total", payment: "Payment type" };
+const mVarsOf = k => k.startsWith("auto_") ? ["order"] : Object.keys(M_VARS);
+const mChanged = k => { const a = emailWords(k, mailWords), b = EMAIL_WORDS[k]; return Object.keys(b).some(f => a[f] !== b[f]); };
+function renderMails(){
+  if (!mailWords) { $("mailList").innerHTML = `<div class="empty">${mailErr ? "Can't read the emails right now. Check your connection and reload." : "Loading…"}</div>`; return; }
+  $("mailList").innerHTML = MAILS.map(([h, l]) => `<div class="cat-h">${h}</div>` + Object.entries(l).map(([k, [n, d]]) =>
+    `<button type="button" class="row mrow" data-mail="${k}"><span class="info"><span class="nm" style="display:block">${n}${mChanged(k) ? '<span class="chip gold">Changed</span>' : ""}</span><span class="sub" style="display:block">${d}</span></span><span class="go" aria-hidden="true">›</span></button>`).join("")).join("");
+}
+$("mailList").addEventListener("click", e => { const b = e.target.closest("[data-mail]"); if (b) openMail(b.dataset.mail); });
+const mRead = () => Object.fromEntries([...$("mFields").querySelectorAll("[data-f]")].map(x => [x.dataset.f, x.value.replace(/\r/g, "").trim()]));
+function mFill(w){
+  $("mFields").innerHTML = Object.keys(M_FIELDS).filter(f => f in w).map(f => { const [l, rows, max] = M_FIELDS[f];
+    return `<label>${l}${rows > 1 ? `<textarea data-f="${f}" rows="${rows}" maxlength="${max}">${esc(w[f])}</textarea>` : `<input type="text" data-f="${f}" maxlength="${max}" value="${esc(w[f])}">`}</label>`; }).join("");
+  mField = null; mDraw();
+}
+function openMail(k){
+  mKey = k; const [n, d] = mailInfo(k), vars = mVarsOf(k);
+  $("mTitle").textContent = n; $("mWhen").textContent = d; $("mErr").textContent = "";
+  $("mVarHint").textContent = "Tap to add something that fills in for each order:";
+  $("mVars").innerHTML = vars.map(v => `<button type="button" class="btn sm" data-var="${v}">${M_VARS[v]}</button>`).join("");
+  mFill(emailWords(k, mailWords)); openSheet("mSheet"); mDraw();
+}
+$("mFields").addEventListener("focusin", e => { if (e.target.dataset.f) mField = e.target; });
+$("mFields").addEventListener("input", () => { $("mErr").textContent = ""; mDraw(); });
+$("mVars").addEventListener("click", e => {
+  const b = e.target.closest("[data-var]"); if (!b) return;
+  const f = mField || $("mFields").querySelector('[data-f="intro"]'); f.focus(); f.setRangeText("{" + b.dataset.var + "}", f.selectionStart, f.selectionEnd, "end"); mDraw();
+});
+// the same email with a made-up order
+function mDraw(){
+  const k = mKey, pick = /pickup|cash|ready|collected/.test(k), auto = k.startsWith("auto_"), short = auto || ["shipped", "delivered", "collected", "cancelled"].includes(k), total = pick ? "$120.00" : "$145.00", id = "SB-261222-AB12";
+  const p = products.filter(x => !x.hidden)[0] || { name: "Product", spec: "10mg" }, pay = /card/.test(k) ? "Card" : /cash/.test(k) ? "Cash" : "Zelle";
+  const w = mRead(), v = auto ? { order: id } : { name: "Alex", order: id, total, payment: pay }; Object.keys(w).forEach(f => { w[f] = fillWords(w[f], v); });
+  const box = k === "shipped" ? { head: "UPS tracking", cells: [], btn: ["1Z999AA10123456784", w.button || "Track", "#"] } : /delivered|collected/.test(k) ? { head: "", cells: [], btn: [w.label, w.button || "Leave a review", "#"] }
+    : /confirm_card/.test(k) ? { head: "", cells: [], btn: [w.label || "Pay by card", total, "#"] } : /confirm_zelle/.test(k) ? { head: "How to pay", cells: [["Amount", total], ["Zelle to", "(555) 555-0100"], ["Payment note", id]] }
+    : /confirm_cash|ready_cash/.test(k) ? { head: "How to pay", cells: [["Amount", total], ["Pay with", "Cash, when you pick up"]] } : null;
+  const steps = (w.steps || "").split("\n").map(t => t.trim()).filter(Boolean);
+  $("mPrev").srcdoc = emailHtml({ title: w.title, order: id, intro: w.intro, closing: w.closing, steps: steps.length ? steps : null, box, items: [{ name: p.name, spec: p.spec, qty: 2, amt: short ? "" : "$120.00", img: mPics[p.id] || "" }],
+    rows: short ? [] : [pick ? ["Local pickup", "Free"] : ["Shipping (UPS)", "$25.00"]], total: short ? "" : total,
+    place: auto || /delivered|collected|cancelled/.test(k) ? null : pick ? ["Pick up at", "Your pickup address and times"] : ["Shipping to", "ALEX MORGAN\n1 Test St\nBoise, ID 83702"] });
+}
+let mPics = {}; fetch("../products/photos.json").then(r => r.json()).then(j => { mPics = j; }).catch(() => {});
+$("mPrev").onload = () => { try { const d = $("mPrev").contentDocument, fit = () => { $("mPrev").style.height = d.documentElement.scrollHeight + 2 + "px"; }; fit(); d.querySelectorAll("img").forEach(i => { i.onload = fit; }); d.addEventListener("click", e => e.preventDefault()); } catch (e) {} };
+$("mReset").onclick = () => { mFill({ ...EMAIL_WORDS[mKey] }); $("mErr").textContent = "This is the original wording. Tap Save to use it."; };
+$("mForm").onsubmit = e => e.preventDefault();
+$("mSave").onclick = async () => {
+  const w = mRead(), vars = mVarsOf(mKey), base = EMAIL_WORDS[mKey];
+  const empty = Object.keys(w).find(f => !w[f] && ["title", "intro", "label", "button"].includes(f));
+  if (empty) { $("mErr").textContent = `"${M_FIELDS[empty][0]}" can't be empty.`; return; }
+  const odd = Object.values(w).join(" ").match(/\{[^{}]*\}/g) || [], bad = odd.find(x => !vars.includes(x.slice(1, -1)));
+  if (bad) { $("mErr").textContent = `${bad} can't be used in this email. You can use ${vars.map(x => "{" + x + "}").join(", ")}.`; return; }
+  const diff = Object.fromEntries(Object.entries(w).filter(([f, t]) => t !== base[f]));       // only what's different from the original is kept
+  $("mSave").disabled = true;
+  try {
+    await setDoc(doc(db, "meta", "emails"), { [mKey]: Object.keys(diff).length ? diff : deleteField(), updated: new Date().toISOString(), by: me }, { mergeFields: [mKey, "updated", "by"] });
+    closeSheet("mSheet"); toast("Saved. The next email uses it.");
+  } catch (err) { $("mErr").textContent = failMsg(err); }
+  $("mSave").disabled = false;
+};
 
 // ---------- Reviews: customers' star ratings (reviews/<order number>), shown on the store only once approved ----------
 let reviews = [], gotReviews = false, reviewsErr = false, rvFilter = "pending";

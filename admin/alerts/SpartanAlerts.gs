@@ -1,4 +1,4 @@
-// Spartan Ops phone alerts and customer order emails (version 7)
+// Spartan Ops phone alerts and customer order emails (version 8)
 // Sends a notification to every team phone that turned alerts on in Spartan Ops when a website order comes in.
 // It runs on the owner's Google account (spartanbiolabs.info@gmail.com), so it can read the orders and send them
 // through Firebase Cloud Messaging for the spartan-ops project. Nothing is stored here.
@@ -16,7 +16,7 @@
 // (Only // comments in this file, so it pastes cleanly into the editor on a phone too.)
 const PROJECT = "spartan-ops";
 const OWNER = "spartanbiolabs.info@gmail.com";
-const VERSION = 7;
+const VERSION = 8;
 const FS = "https://firestore.googleapis.com/v1/projects/" + PROJECT + "/databases/(default)/documents";
 const MAX_AGE_H = 6;                                   // only announce orders newer than this
 const API_KEY = "AIzaSyB0p79ljDiBWzE9Pv0xJxQYg4nYOMMLFig";   // the site's public Firebase key, used to check who is signed in
@@ -92,6 +92,21 @@ function welcome(o) {
   try { mail(o._id, to, emailText(m), emailHtml(m)); } catch (e) { del("emailLog/" + o._id); throw e; }   // the 5-minute check tries again
   return true;
 }
+// the original wording. Admin > Emails changes it without touching this script. The same text is in admin/emails.js
+const WORDS = {
+  auto_ship: { title: "Thank you for your order",
+    intro: "We have your order and we're checking it over now.\n\nThere's nothing to pay yet. Your next email from us will confirm your final total and show you how to pay.",
+    steps: "We check your order and email your confirmation.\nYou pay using the details in that email.\nWe ship within 1 to 2 business days of your payment and send your UPS tracking number. The COA for your lot is in the box.",
+    closing: "Questions? Just reply to this email." },
+  auto_pickup: { title: "Thank you for your order",
+    intro: "We have your order and we're checking it over now.\n\nThere's nothing to pay yet. Your next email from us will confirm your final total, how to pay and where to pick up.",
+    steps: "We check your order and email your confirmation with the pickup address.\nYou pay using the details in that email, and we tell you when it's ready to collect.\nYou pick it up. The COA for your lot comes with it.",
+    closing: "Questions? Just reply to this email." },
+  auto_cash: { title: "Thank you for your order",
+    intro: "We have your order and we're checking it over now.\n\nThere's nothing to pay yet. Your next email from us will confirm your final total and tell you where to pick up.",
+    steps: "We check your order and email your confirmation with the pickup address.\nWe tell you when it's ready to collect.\nYou pick it up and pay in cash. The COA for your lot comes with it.",
+    closing: "Questions? Just reply to this email." }
+};
 function welcomeEmail(id, items, pickup, cash) {
   let show = [];
   try {                                                // names and photos come from the store. If that fails the email just goes without them
@@ -99,11 +114,15 @@ function welcomeEmail(id, items, pickup, cash) {
     const pics = JSON.parse(UrlFetchApp.fetch("https://spartanbio-labs.com/products/photos.json").getContentText());
     show = (items || []).filter(i => all[i.pid] && Number(i.qty) > 0 && Number(i.qty) < 1000).map(i => ({ name: all[i.pid].name, spec: all[i.pid].spec, qty: Math.floor(i.qty), img: pics[i.pid] || "" }));
   } catch (e) { Logger.log(e); }
-  return { title: "Thank you for your order", order: id, items: show,
-    intro: "We have your order and we're checking it over now.\n\nThere's nothing to pay yet. Your next email from us will confirm your final total" + (cash ? " and tell you where to pick up." : pickup ? ", how to pay and where to pick up." : " and show you how to pay."),
-    steps: pickup ? ["We check your order and email your confirmation with the pickup address.", cash ? "We tell you when it's ready to collect." : "You pay using the details in that email, and we tell you when it's ready to collect.", cash ? "You pick it up and pay in cash. The COA for your lot comes with it." : "You pick it up. The COA for your lot comes with it."]
-      : ["We check your order and email your confirmation.", "You pay using the details in that email.", "We ship within 1 to 2 business days of your payment and send your UPS tracking number. The COA for your lot is in the box."],
-    closing: "Questions? Just reply to this email." };
+  const key = cash ? "auto_cash" : pickup ? "auto_pickup" : "auto_ship", w = Object.assign({}, WORDS[key]);
+  try {                                                // the wording saved in Admin > Emails. If it can't be read, the original is used
+    const mine = (getDoc("meta/emails") || {})[key] || {};
+    Object.keys(w).forEach(k => { if (typeof mine[k] === "string") w[k] = mine[k]; });
+  } catch (e) { Logger.log(e); }
+  // only the order number is filled in: the name is typed by the customer, so it never goes in an automatic email
+  Object.keys(w).forEach(k => { w[k] = w[k].replace(/\{order\}/g, id).replace(/\{(name|total|payment)\}/g, ""); });
+  const steps = w.steps.split("\n").map(t => t.trim()).filter(Boolean);
+  return { title: w.title, order: id, items: show, intro: w.intro, steps: steps.length ? steps : null, closing: w.closing };
 }
 // every email after that, checked and sent by someone on the team in Ops
 function sendFromOps(m, token) {
@@ -172,7 +191,7 @@ function mime(to, subject, body, html, replyTo) {
     .concat(["MIME-Version: 1.0", 'Content-Type: multipart/alternative; boundary="' + cut + '"', ""], part("text/plain", body), part("text/html", html), ["--" + cut + "--", ""]);
   return Utilities.base64EncodeWebSafe(lines.join("\r\n"), Utilities.Charset.UTF_8);
 }
-// The look of every customer email. The same function is in admin/ops/index.html and admin/alerts/SpartanAlerts.gs: change both.
+// The look of every customer email. The same function is in admin/emails.js and admin/alerts/SpartanAlerts.gs: change both.
 function emailHtml(m) {
   const e = t => String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"), br = t => e(t).replace(/\n/g, "<br>");
   const S = "https://spartanbio-labs.com/", F = "font-family:Helvetica,Arial,sans-serif;", SER = "font-family:Georgia,'Times New Roman',serif;", G = "color:#857b68;", K = "color:#24211b;", HR = "border-top:1px solid #ece6d8;";
