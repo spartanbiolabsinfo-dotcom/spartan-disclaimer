@@ -332,6 +332,8 @@
   .qs-undo > span{display:flex;align-items:center;gap:8px;font-size:13px;flex-wrap:wrap;justify-content:flex-end}
   .qs-undo button{padding:8px 12px;font-size:13px}
   .qs-more{width:100%;margin-top:10px}
+  #emDlg .dlg-card{display:grid;gap:12px} #emDlg p{margin:0} #emDlg p:empty{display:none} #emBody{line-height:1.45}
+  #emDlg .btns > *{flex:1;text-align:center;padding:13px 10px;font-size:15px}
   #qsRcptDlg .btns button{flex:1;padding:13px 14px;font-size:15px}
   #qsRcptDlg .paper{font-size:13px}
   #qrPaper .p-head{padding:14px 14px;gap:10px}
@@ -400,6 +402,7 @@
   .od-steps .past i,.od-steps .now i{border-color:var(--gold)} .od-steps .past i{background:var(--gold)}
   .od-steps .now i{box-shadow:inset 0 0 0 4px var(--panel);background:var(--gold)} .od-steps .now{color:var(--text);font-weight:600}
   .od-steps .now[data-st=delivered] i{box-shadow:none}
+  .od-mail{margin-top:8px;width:100%;padding:13px 14px;font-size:15px}
   .od-next{display:grid;gap:2px;padding:2px 2px 4px} .od-next b{font-size:20px;line-height:1.3} .od-next span{color:var(--muted)}
   .od-note{background:#fdf3e4;border:1px solid #f0cf9f;border-radius:12px;padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere} .od-note b{display:block;font-size:13px;color:#7a4a0b}
   .od-card{display:grid;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
@@ -625,6 +628,18 @@
 </div>
 
 <div class="odlg" id="ordDlg" role="dialog" aria-modal="true" aria-labelledby="odName" hidden><div class="od" id="ordView"></div></div>
+
+<div class="dlg" id="emDlg" role="dialog" aria-modal="true" aria-labelledby="emTitle" hidden>
+  <div class="dlg-card">
+    <div class="dlg-top"><h2 id="emTitle">Confirmation email</h2><button type="button" class="ghost" id="emClose" aria-label="Close">✕</button></div>
+    <p class="hint">To <b id="emTo"></b></p>
+    <p class="hint od-warn" id="emWarn" hidden></p>
+    <label>Subject<input id="emSubj" maxlength="200"></label>
+    <label>Message<textarea id="emBody" rows="16" maxlength="5000"></textarea></label>
+    <div class="btns"><a class="btnlink" id="emOwn" target="_blank" rel="noopener">Use my mail app</a><button type="button" class="primary" id="emSend">Send email</button></div>
+    <p class="flash" id="emMsg" role="status"></p>
+  </div>
+</div>
 
 <div class="dlg" id="qsRcptDlg" role="dialog" aria-modal="true" aria-labelledby="qrTitle" hidden>
   <div class="dlg-card">
@@ -1464,6 +1479,54 @@ function noteSaid(o, how){
   saveOrders(); if (window.OpsSync) OpsSync.push("orders", true);   // before the phone switches to the other app
 }
 
+// ----- Confirmation email: checked here, then sent from the Spartan Gmail by the alerts script -----
+const emDrafts = new Map(), emKeys = new Map();         // edited emails, and one key per exact email so a repeated tap can't send it twice
+let emOrder = "", emBusy = false;
+function confirmEmail(o){
+  const c = orderSums(o), moved = pricesMoved(o), off = c.volAmt + c.payAmt + c.giftAmt, how = payDetails(o.pay, sellerInfo());
+  const L = [`Hi ${(o.name || "").trim().split(/\s+/)[0] || "there"},`, "", `Your Spartan Biolabs order ${o.id} is confirmed.`, ""];
+  (o.items || []).forEach(it => { const p = byId[it.pid]; L.push(`${it.qty} × ${p ? label(p) : it.pid}${moved || !p ? "" : `: ${money2(unitPrice(it) * it.qty)}`}`); });
+  if (!moved) { if (off) L.push(`Discount: -${money2(off)}`); L.push(`Shipping (UPS): ${money2(c.shipping)}`); }
+  L.push(`Total: ${orderTotals(o)}`, "");
+  if (how) L.push(`Pay by ${o.pay}: ${how}`);
+  L.push(`Please put ${o.id} in the payment note.`, "", "Shipping to:", labelText(o), "", "Your order ships within 1-2 business days after your payment arrives, and we'll send you the tracking number. If anything looks wrong, just reply to this email.", "", "Spartan Biolabs", "Research use only. Not for human or veterinary use.");
+  return { subject: `Your Spartan Biolabs order ${o.id}: total and how to pay`, body: L.join("\n") };
+}
+function openEmail(o){
+  // an edited email is kept, unless the order itself has changed since
+  const base = confirmEmail(o), kept = emDrafts.get(o.id), d = kept && kept.base === base.body ? kept : base;
+  emOrder = o.id; $("emTo").textContent = o.email; $("emSubj").value = d.subject; $("emBody").value = d.body; flash("emMsg", "", "ok");
+  const said = o.said && o.said.st === "awaiting" && o.said.how === "sent" ? `You already sent a confirmation ${when(o.said.at)}. ` : "";
+  const warn = said + (payDetails(o.pay, sellerInfo()) ? "" : `Your ${o.pay} details aren't filled in, so this doesn't say how to pay. Add them in the Invoice tab, step 5.`);
+  $("emWarn").textContent = warn; $("emWarn").hidden = !warn;
+  $("emSend").textContent = said ? "Send again" : "Send email"; emLink(o);
+  $("emDlg").hidden = false; $("emDlg").scrollTop = 0; $("emClose").focus({ preventScroll: true });
+  try { history.pushState({ ord: o.id, em: 1 }, "", location.href); } catch (e) {}      // the phone's back button closes the email, not the order
+}
+function emLink(o){ $("emOwn").href = `mailto:${encodeURIComponent(o.email).replace(/%40/g, "@")}?subject=${encodeURIComponent($("emSubj").value)}&body=${encodeURIComponent($("emBody").value.replace(/\n/g, "\r\n"))}`; }
+function hideEmail(){ $("emDlg").hidden = true; emOrder = ""; }
+function closeEmail(){ if (emBusy) return; hideEmail(); if (history.state && history.state.em) history.back(); }
+$("emClose").onclick = closeEmail;
+$("emDlg").addEventListener("input", () => { const o = orders.find(x => x.id === emOrder); if (!o) return; emDrafts.set(o.id, { subject: $("emSubj").value, body: $("emBody").value, base: confirmEmail(o).body }); emLink(o); });
+$("emOwn").onclick = () => { const o = orders.find(x => x.id === emOrder); if (o) { noteSaid(o, "email"); closeEmail(); setTimeout(renderOrders, 400); } };
+$("emSend").onclick = async () => {
+  const o = orders.find(x => x.id === emOrder), subject = $("emSubj").value.trim(), body = $("emBody").value.trim(), to = $("emTo").textContent; if (!o || emBusy) return;
+  if (!subject || !body) { flash("emMsg", "The email needs a subject and a message.", "warn"); return; }
+  if (!window.Cloud) { flash("emMsg", "Still connecting. Try again in a moment.", "warn"); return; }
+  const again = o.said && o.said.how === "sent" ? o.said.at : "", sig = [o.id, to, subject, body, again].join("|");
+  if (!emKeys.has(sig)) emKeys.set(sig, (Date.now().toString(36) + Math.random().toString(36).slice(2, 10) + "00000000").slice(0, 20));
+  emBusy = true; $("emSend").disabled = true; flash("emMsg", "Sending…", "ok");
+  try {
+    const url = await Cloud.alertsUrl(); if (!url) throw new Error("Set up the alerts script first: Admin → Settings → Phone alerts.");
+    const j = await (await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ send: { order: o.id, to, subject, body, key: emKeys.get(sig) }, token: await Cloud.idToken() }) })).json();
+    if (!j.ok) throw new Error(j.error === "Nothing to do" ? "The alerts script needs its update first: Admin → Settings → Phone alerts." : j.error || "The script said no.");
+    emBusy = false; const cur = orders.find(x => x.id === o.id); if (cur) noteSaid(cur, "sent");
+    emDrafts.delete(o.id); closeEmail(); renderOrders(); toast(`Email sent to ${j.sent}`);
+  } catch (err) { console.warn(err); flash("emMsg", err instanceof TypeError || err instanceof SyntaxError ? "No answer from the script. Tap Send again: it won't go out twice." : err.message, "bad"); if ($("emDlg").hidden) toast(`The email for ${o.id} didn't go out. Open it and try again.`); }
+  emBusy = false; $("emSend").disabled = false;
+};
+$("emDlg").addEventListener("click", e => { if (e.target === $("emDlg")) closeEmail(); });
+
 // ----- Invoice or receipt PDF straight from the order -----
 const orderSums = o => totalsFor(o.items || [], o.pay, o.disc || {}, o.shipping ?? DEFAULT_SHIPPING);
 // today's price list no longer adds up to what this order was placed at
@@ -1540,11 +1603,11 @@ function renderOrder(){
     ${o.phone || o.email ? "" : `<p class="hint">No phone or email here. Orders typed into Ops keep only the name and address.</p>`}</section>`;
   const trackCard = o.status === "awaiting" || o.status === "cancelled" ? "" : `<section class="od-card"><label>UPS tracking number<input id="odTrack" class="mono" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(o.tracking || "")}"></label>
     <p class="hint" id="odTrackHint">${esc(trackHint(o.tracking || ""))}</p><a class="od-link" id="odTrackLink" href="${esc(upsLink(o.tracking || ""))}" target="_blank" rel="noopener"${o.tracking ? "" : " hidden"}>Track on UPS</a></section>`;
-  const said = o.said && o.said.st === o.status ? `<p class="hint">${{ text:"Text opened", email:"Email opened", copy:"Message copied" }[o.said.how] || "Messaged"} ${esc(when(o.said.at))}</p>` : "";
+  const said = o.said && o.said.st === o.status ? `<p class="hint">${{ text:"Text opened", email:"Email opened", copy:"Message copied", sent:"Confirmation email sent" }[o.said.how] || "Messaged"} ${esc(when(o.said.at))}</p>` : "";
   const noPay = o.status === "awaiting" && !payDetails(o.pay, sellerInfo()) ? `<p class="hint od-warn">Your ${esc(o.pay)} details aren't filled in yet, so this message leaves them out. Add them in the Invoice tab, step 5.</p>` : "";
   const msgCard = `<section class="od-card"><h3>Message ${esc(first)}</h3>
     <textarea id="odMsg" rows="5" aria-label="Message to the customer">${esc(draftOf(o))}</textarea>${noPay}
-    <div class="od-btns">${o.phone ? `<a class="btnlink" data-act="text" href="${esc(smsHref(o))}">Text</a>` : ""}${o.email ? `<a class="btnlink" data-act="email" href="${esc(mailHref(o))}">Email</a>` : ""}<button type="button" data-act="copymsg">Copy</button></div>${said}</section>`;
+    <div class="od-btns">${o.phone ? `<a class="btnlink" data-act="text" href="${esc(smsHref(o))}">Text</a>` : ""}${o.email ? o.status === "awaiting" ? `<button type="button" class="primary" data-act="confirm">Review email</button>` : `<a class="btnlink" data-act="email" href="${esc(mailHref(o))}">Email</a>` : ""}<button type="button" data-act="copymsg">Copy</button></div>${said}</section>`;
   // what this step needs comes first
   const cards = { paid: [itemsCard, custCard, trackCard, msgCard], packed: [custCard, trackCard, itemsCard, msgCard], shipped: [msgCard, custCard, trackCard, itemsCard], delivered: [msgCard, custCard, itemsCard, trackCard] }[o.status] || [custCard, itemsCard, msgCard];
   const log = [["Ordered", o.created ? when(o.created) : niceDate(o.date)], ["Paid", niceDate(o.paidDate)], ["Shipped", o.shippedAt && when(o.shippedAt)], ["Delivered", o.deliveredAt && when(o.deliveredAt)]].filter(x => x[1]);
@@ -1558,7 +1621,7 @@ function renderOrder(){
       ${cardNote(o)}
       <div class="od-next"><b>${nx.title}</b><span>${esc({ awaiting: `${orderTotals(o)} by ${o.pay || "Zelle"}. Send the details, then mark it paid when the money lands.`,
         paid: "Tick each item as it goes in the box.", packed: "Buy the label, add the tracking number, then mark it shipped.",
-        shipped: `Send ${first} the tracking.`, delivered: `All done. You can ask ${first} for a review.`, cancelled: "Nothing left to do on this order." }[o.status] || "")}</span></div>
+        shipped: `Send ${first} the tracking.`, delivered: `All done. You can ask ${first} for a review.`, cancelled: "Nothing left to do on this order." }[o.status] || "")}</span>${o.status === "awaiting" && o.email ? `<button type="button" class="od-mail" data-act="confirm">${o.said && o.said.st === "awaiting" && o.said.how === "sent" ? "Confirmation email sent ✓" : "Review confirmation email"}</button>` : ""}</div>
       ${o.notes ? `<div class="od-note"><b>Note from ${esc(first)}</b>${esc(o.notes)}</div>` : ""}
       ${cards.join("")}
       <section class="od-card od-log">${log.map(([k, v]) => `<div><span>${k}</span><span>${esc(v)}</span></div>`).join("")}<div><span>Came from</span><span>${o.source === "web" ? "Website" : "Typed into Ops"}</span></div></section>
@@ -1579,7 +1642,7 @@ function openOrder(id, keepHistory){
   $("ordView").querySelector("[data-act=close]").focus({ preventScroll: true });
   if (!keepHistory && !(history.state && history.state.ord === id)) { try { history.pushState({ ord: id }, "", location.href); } catch (e) {} }
 }
-function hideOrder(){ if ($("ordDlg").hidden) return; $("ordDlg").hidden = true; document.body.classList.remove("modal-open"); ordOpen = ""; }
+function hideOrder(){ $("emDlg").hidden = true; if ($("ordDlg").hidden) return; $("ordDlg").hidden = true; document.body.classList.remove("modal-open"); ordOpen = ""; }
 function closeOrder(){ hideOrder(); if (history.state && history.state.ord) history.back(); }
 // from an alert or a link (#orders/SB-…): the order may still be on its way down from the cloud
 const hashOrder = () => (/^#orders\/([\w-]+)$/.exec(location.hash) || [])[1] || "";
@@ -1599,6 +1662,7 @@ $("ordView").addEventListener("click", async e => {
   else if (act === "cancel") setStatus(o, "cancelled");
   else if (act === "reopen") setStatus(o, o.paidDate ? "paid" : "awaiting");
   else if (act === "text" || act === "email") { b.href = act === "text" ? smsHref(o) : mailHref(o); noteSaid(o, act); setTimeout(renderOrders, 400); }
+  else if (act === "confirm") openEmail(o);
   else if (act === "copymsg") { if (await copyText(draftOf(o))) { noteSaid(o, "copy"); renderOrders(); toast("Message copied"); } }
   else if (act === "copyaddr") { if (await copyText(labelText(o))) toast("Address copied"); }
   else if (act === "ups") { if (await copyText(labelText(o))) toast("Address copied. Paste it into UPS."); }   // the link itself opens UPS
@@ -1619,12 +1683,14 @@ $("ordView").addEventListener("input", e => {
   if (e.target.dataset.tick) e.target.checked ? ticked.add(e.target.dataset.tick) : ticked.delete(e.target.dataset.tick);
 });
 $("ordDlg").addEventListener("click", e => { if (e.target === $("ordDlg")) closeOrder(); });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("ordDlg").hidden) closeOrder(); });
+document.addEventListener("keydown", e => { if (e.key !== "Escape") return; if (!$("emDlg").hidden) closeEmail(); else if (!$("ordDlg").hidden) closeOrder(); });
 // phone back button: close what's on top first, otherwise go back to the tab in the address
 addEventListener("popstate", () => {
   if (!$("qsRcptDlg").hidden) { hideQsReceipt(); return; }
-  const id = hashOrder(); if (id) { goOrder(id); return; }
   const st = history.state;
+  if (!$("emDlg").hidden) { hideEmail(); return; }
+  if (st && st.ord && st.ord === ordOpen) return;       // the email just closed: its order is still showing
+  const id = hashOrder(); if (id) { goOrder(id); return; }
   if (!$("ordDlg").hidden && !(st && st.ord)) { hideOrder(); return; }
   const t = location.hash.slice(1); showTab(["orders", "quick", "stock", "supply"].includes(t) ? t : "invoice");
   if (st && st.ord) openOrder(st.ord, true);
@@ -2361,6 +2427,7 @@ window.Cloud = {
     try { const m = await import(MSG); await m.deleteToken(m.getMessaging(app)); } catch (e) {}
     if (token) { try { await deleteDoc(doc(getDb(), "pushTokens", token)); } catch (e) {} }
   },
+  idToken(){ return auth.currentUser ? auth.currentUser.getIdToken() : ""; },
   async alertsUrl(){ const s = await getDoc(doc(getDb(), "store", "settings")); return s.exists() ? String(s.data().alertsUrl || "") : ""; },
   // Who may actually read or write is decided by the Firestore rules (an email allow-list), not here.
   async signIn(){
