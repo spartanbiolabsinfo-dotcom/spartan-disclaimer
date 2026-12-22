@@ -350,6 +350,8 @@ for (const p of products){
 const live = new Set(products.map(p => p.slug));
 for (const d of existsSync(join(ROOT, "products")) ? readdirSync(join(ROOT, "products"), { withFileTypes: true }) : [])
   if (d.isDirectory() && !live.has(d.name)) rmSync(join(ROOT, "products", d.name), { recursive: true });
+// each product's photo, for the customer emails (admin/alerts, admin/ops)
+write("products/photos.json", JSON.stringify(Object.fromEntries(products.filter(p => p.img).map(p => [p.id, p.img])), null, 2) + "\n");
 write(SLUGS_FILE, JSON.stringify(slugs, null, 2) + "\n");
 
 // Shop (all products)

@@ -332,7 +332,9 @@
   .qs-undo > span{display:flex;align-items:center;gap:8px;font-size:13px;flex-wrap:wrap;justify-content:flex-end}
   .qs-undo button{padding:8px 12px;font-size:13px}
   .qs-more{width:100%;margin-top:10px}
-  #emDlg .dlg-card{display:grid;gap:12px} #emDlg p{margin:0} #emDlg p:empty{display:none} #emBody{line-height:1.45}
+  #emDlg .dlg-card{display:grid;gap:12px} #emDlg p{margin:0} #emDlg p:empty{display:none} #emPrev{width:100%;height:560px;border:1px solid var(--line);border-radius:10px;background:#f4efe2}
+  #emDlg details{border:1px solid var(--line);border-radius:10px;padding:0 12px} #emDlg summary{padding:12px 0;cursor:pointer;font-weight:600} #emDlg details label{margin-bottom:12px} #emDlg textarea{line-height:1.45}
+  #emDlg .btns{position:sticky;bottom:-24px;background:var(--panel);padding:10px 0 24px;margin:0 0 -18px;border-radius:0 0 14px 14px}
   #emDlg .btns > *{flex:1;text-align:center;padding:13px 10px;font-size:15px}
   #qsRcptDlg .btns button{flex:1;padding:13px 14px;font-size:15px}
   #qsRcptDlg .paper{font-size:13px}
@@ -634,7 +636,12 @@
     <p class="hint">To <b id="emTo"></b></p>
     <p class="hint od-warn" id="emWarn" hidden></p>
     <label>Subject<input id="emSubj" maxlength="200"></label>
-    <label>Message<textarea id="emBody" rows="16" maxlength="5000"></textarea></label>
+    <iframe id="emPrev" title="How the email will look" sandbox="allow-same-origin allow-popups"></iframe>
+    <details><summary>Change the wording</summary>
+      <label>Opening<textarea id="emIntro" rows="5" maxlength="2000"></textarea></label>
+      <label>How to pay<textarea id="emHow" rows="2" maxlength="500"></textarea></label>
+      <label>Closing<textarea id="emClosing" rows="5" maxlength="2000"></textarea></label>
+    </details>
     <div class="btns"><a class="btnlink" id="emOwn" target="_blank" rel="noopener">Use my mail app</a><button type="button" class="primary" id="emSend">Send email</button></div>
     <p class="flash" id="emMsg" role="status"></p>
   </div>
@@ -1480,44 +1487,100 @@ function noteSaid(o, how){
 
 // ----- Confirmation email: checked here, then sent from the Spartan Gmail by the alerts script -----
 const emDrafts = new Map(), emKeys = new Map();         // edited emails, and one key per exact email so a repeated tap can't send it twice
-let emOrder = "", emBusy = false;
-function confirmEmail(o){
-  const c = orderSums(o), moved = pricesMoved(o), off = c.volAmt + c.payAmt + c.giftAmt, how = payDetails(o.pay, sellerInfo());
-  const L = [`Hi ${(o.name || "").trim().split(/\s+/)[0] || "there"},`, "", `Your Spartan Biolabs order ${o.id} is confirmed.`, ""];
-  (o.items || []).forEach(it => { const p = byId[it.pid]; L.push(`${it.qty} × ${p ? label(p) : it.pid}${moved || !p ? "" : `: ${money2(unitPrice(it) * it.qty)}`}`); });
-  if (!moved) { if (off) L.push(`Discount: -${money2(off)}`); L.push(`Shipping (UPS): ${money2(c.shipping)}`); }
-  L.push(`Total: ${orderTotals(o)}`, "");
-  if (how) L.push(`Pay by ${o.pay}: ${how}`);
-  L.push(`Please put ${o.id} in the payment note.`, "", "Shipping to:", labelText(o), "", "Your order ships within 1-2 business days after your payment arrives, and we'll send you the tracking number. If anything looks wrong, just reply to this email.", "", "Spartan Biolabs", "Research use only. Not for human or veterinary use.");
-  return { subject: `Your Spartan Biolabs order ${o.id}: total and how to pay`, body: L.join("\n") };
+let emOrder = "", emBusy = false, emPics = {};
+const EM = { subject:"emSubj", intro:"emIntro", how:"emHow", closing:"emClosing" };
+fetch("../../products/photos.json").then(r => r.json()).then(j => { emPics = j; }).catch(() => {});
+// The look of every customer email. The same function is in admin/ops/index.html and admin/alerts/SpartanAlerts.gs: change both.
+function emailHtml(m) {
+  const e = t => String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"), br = t => e(t).replace(/\n/g, "<br>");
+  const S = "https://spartanbio-labs.com/", F = "font-family:Arial,Helvetica,sans-serif;", G = "color:#6f6754;";
+  const row = (html, pad) => '<tr><td style="' + F + "padding:" + (pad || "0 24px 20px") + ';font-size:16px;line-height:1.5;color:#1b1812">' + html + "</td></tr>";
+  const table = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"';
+  const head = t => '<div style="' + G + 'font-size:12px;font-weight:bold;letter-spacing:1px;margin:0 0 6px">' + e(t).toUpperCase() + "</div>";
+  const items = (m.items || []).map(i => '<tr><td width="96" style="padding:10px 14px 10px 0;border-top:1px solid #e2dbc9">'
+    + (i.img ? '<img src="' + e(S + i.img) + '" width="96" alt="" style="display:block;width:96px;height:auto;border:0;border-radius:8px">' : "")
+    + '</td><td style="' + F + 'padding:10px 0;border-top:1px solid #e2dbc9;font-size:16px;line-height:1.4;color:#1b1812"><b>' + e(i.name) + '</b><br><span style="' + G + 'font-size:14px">' + e(i.spec ? i.spec + ", " : "") + "Qty " + e(i.qty) + "</span></td>"
+    + '<td align="right" style="' + F + 'padding:10px 0;border-top:1px solid #e2dbc9;font-size:16px;color:#1b1812;white-space:nowrap">' + e(i.amt || "") + "</td></tr>").join("");
+  const line = (l, v, big) => '<tr><td style="' + F + (big ? "font-size:19px;font-weight:bold;color:#1b1812" : G + "font-size:15px") + ";padding:" + (big ? "10px 0 0" : "4px 0") + '">' + e(l) + '</td><td align="right" style="' + F + (big ? "font-size:19px;font-weight:bold" : "font-size:15px") + ";color:#1b1812;padding:" + (big ? "10px 0 0" : "4px 0") + '">' + e(v) + "</td></tr>";
+  const sums = (m.rows || []).map(r => line(r[0], r[1])).join("") + (m.total ? line("Total", m.total, true) : "");
+  const p = m.pay, cell = (l, v) => '<div style="margin:0 0 10px"><span style="' + G + 'font-size:13px">' + e(l) + '</span><br><b style="font-size:17px">' + br(v) + "</b></div>";
+  return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:0;background:#f4efe2">'
+    + '<div style="display:none;max-height:0;overflow:hidden">' + e(m.peek || "") + "</div>"
+    + table + ' style="background:#f4efe2"><tr><td align="center" style="padding:16px 8px">' + table + ' style="max-width:560px;background:#ffffff;border-radius:12px;overflow:hidden">'
+    + '<tr><td align="center" bgcolor="#0b0a08" style="background:#0b0a08;border-bottom:3px solid #cfa543;padding:20px 16px 16px"><a href="' + S + '" style="text-decoration:none"><img src="' + S + 'images/helmet-192.png" width="72" alt="" style="display:block;margin:0 auto 8px;width:72px;height:auto;border:0"><span style="font-family:Georgia,serif;font-size:20px;letter-spacing:3px;color:#e8c874">SPARTAN BIOLABS</span></a></td></tr>'
+    + row('<div style="font-family:Georgia,serif;font-size:25px;line-height:1.25;font-weight:bold;margin:0 0 4px">' + e(m.title) + '</div><div style="' + G + 'font-size:14px">Order ' + e(m.order) + "</div>", "26px 24px 14px")
+    + row(br(m.intro))
+    + (items ? row(table + ">" + items + "</table>" + (sums ? table + ' style="border-top:1px solid #e2dbc9;margin-top:4px;padding-top:8px">' + sums + "</table>" : "")) : "")
+    + (p ? row('<div style="background:#f9f5ea;border:1px solid #cfa543;border-radius:10px;padding:16px 16px 6px">' + head("How to pay") + cell("Amount", m.total) + (p.how ? cell(p.method + " to", p.how) : "") + cell("Put this in the payment note", m.order) + "</div>") : "")
+    + (m.steps ? row(head("What happens next") + table + ">" + m.steps.map((s, i) => '<tr><td width="26" valign="top" style="' + F + 'font-size:16px;line-height:1.5;padding:3px 0;color:#9a7420;font-weight:bold">' + (i + 1) + '.</td><td style="' + F + 'font-size:16px;line-height:1.5;padding:3px 0;color:#1b1812">' + e(s) + "</td></tr>").join("") + "</table>") : "")
+    + (m.ship ? row(head("Shipping to") + br(m.ship)) : "")
+    + (m.closing ? row(br(m.closing)) : "")
+    + row('<a href="' + S + '" style="color:#7a5a14">spartanbio-labs.com</a><br>Research use only. Not for human or veterinary use.', "16px 24px 22px;border-top:1px solid #e2dbc9;text-align:center").replace("font-size:16px;line-height:1.5;color:#1b1812", "font-size:13px;line-height:1.6;color:#6f6754")
+    + "</table></td></tr></table></body></html>";
 }
+// the same email as plain text, for mail apps that don't show pictures
+function emailText(m) {
+  const L = [m.title, "Order " + m.order, "", m.intro, ""];
+  (m.items || []).forEach(i => L.push(i.qty + " x " + [i.name, i.spec].filter(Boolean).join(" ") + (i.amt ? ": " + i.amt : "")));
+  (m.rows || []).forEach(r => L.push(r[0] + ": " + r[1]));
+  if (m.total) L.push("Total: " + m.total);
+  if (m.pay) L.push("", "HOW TO PAY", "Amount: " + m.total, ...(m.pay.how ? [m.pay.method + " to: " + m.pay.how] : []), "Put this in the payment note: " + m.order);
+  if (m.steps) L.push("", "WHAT HAPPENS NEXT", ...m.steps.map((s, i) => i + 1 + ". " + s));
+  if (m.ship) L.push("", "SHIPPING TO", m.ship);
+  if (m.closing) L.push("", m.closing);
+  L.push("", "Spartan Biolabs, https://spartanbio-labs.com", "Research use only. Not for human or veterinary use.");
+  return L.join("\n");
+}
+function confirmEmail(o){
+  const c = orderSums(o), moved = pricesMoved(o), off = c.volAmt + c.payAmt + c.giftAmt;
+  return { order: o.id, title: "Your order is confirmed", peek: `${orderTotals(o)} by ${o.pay || "Zelle"}. Here's how to pay.`,
+    subject: `Order ${o.id} confirmed: how to pay`,
+    intro: `Hi ${(o.name || "").trim().split(/\s+/)[0] || "there"},\n\nWe've checked your order and it's ready to go. Below are your final total and how to pay.`,
+    items: (o.items || []).map(it => { const p = byId[it.pid]; return { name: p ? p.name : it.pid, spec: p ? p.spec : "", qty: it.qty, amt: moved || !p ? "" : money2(unitPrice(it) * it.qty), img: emPics[it.pid] || "" }; }),
+    rows: moved ? [] : [...(off ? [["Discount", "-" + money2(off)]] : []), ["Shipping (UPS)", money2(c.shipping)]],
+    total: orderTotals(o), pay: { method: o.pay || "Zelle", how: payDetails(o.pay, sellerInfo()) || "" }, ship: labelText(o),
+    closing: "Once your payment arrives, we ship within 1 to 2 business days and send you the UPS tracking number.\n\nIf anything looks wrong, reply to this email before you pay." };
+}
+// the email as it stands: the order's own numbers, plus whatever wording was changed here
+function emNow(o){
+  const m = confirmEmail(o);
+  m.subject = $("emSubj").value.trim(); m.intro = $("emIntro").value.trim(); m.closing = $("emClosing").value.trim(); m.pay.how = $("emHow").value.trim();
+  return m;
+}
+function emDraw(o){
+  const m = emNow(o), f = $("emPrev");
+  f.srcdoc = emailHtml(m).replace("<head>", '<head><base target="_blank">');
+  $("emWarn").textContent = [o.said && o.said.st === "awaiting" && o.said.how === "sent" ? `You already sent a confirmation ${when(o.said.at)}.` : "",
+    m.pay.how ? "" : `This doesn't say where to send the money. Fill in "How to pay" below, or add your ${m.pay.method} details in the Invoice tab, step 5.`].filter(Boolean).join(" ");
+  $("emWarn").hidden = !$("emWarn").textContent;
+  $("emOwn").href = `mailto:${encodeURIComponent(o.email).replace(/%40/g, "@")}?subject=${encodeURIComponent(m.subject)}&body=${encodeURIComponent(emailText(m).replace(/\n/g, "\r\n"))}`;
+}
+$("emPrev").onload = () => { try { const d = $("emPrev").contentDocument, fit = () => { $("emPrev").style.height = d.documentElement.scrollHeight + "px"; }; fit(); d.querySelectorAll("img").forEach(i => { i.onload = i.onerror = fit; }); } catch (e) {} };
 function openEmail(o){
-  // an edited email is kept, unless the order itself has changed since
-  const base = confirmEmail(o), kept = emDrafts.get(o.id), d = kept && kept.base === base.body ? kept : base;
-  emOrder = o.id; $("emTo").textContent = o.email; $("emSubj").value = d.subject; $("emBody").value = d.body; flash("emMsg", "", "ok");
-  const said = o.said && o.said.st === "awaiting" && o.said.how === "sent" ? `You already sent a confirmation ${when(o.said.at)}. ` : "";
-  const warn = said + (payDetails(o.pay, sellerInfo()) ? "" : `Your ${o.pay} details aren't filled in, so this doesn't say how to pay. Add them in the Invoice tab, step 5.`);
-  $("emWarn").textContent = warn; $("emWarn").hidden = !warn;
-  $("emSend").textContent = said ? "Send again" : "Send email"; emLink(o);
+  // edited wording is kept, unless the order itself has changed since
+  const b = confirmEmail(o), base = JSON.stringify([b.intro, b.rows, b.total, b.pay, b.items.map(i => [i.name, i.qty, i.amt])]), kept = emDrafts.get(o.id);
+  const d = kept && kept.base === base ? kept : { subject: b.subject, intro: b.intro, how: b.pay.how, closing: b.closing };
+  emOrder = o.id; $("emDlg").dataset.base = base; $("emTo").textContent = o.email; Object.entries(EM).forEach(([k, id]) => { $(id).value = d[k]; }); flash("emMsg", "", "ok");
+  $("emSend").textContent = o.said && o.said.st === "awaiting" && o.said.how === "sent" ? "Send again" : "Send email"; emDraw(o);
   $("emDlg").hidden = false; $("emDlg").scrollTop = 0; $("emClose").focus({ preventScroll: true });
   try { history.pushState({ ord: o.id, em: 1 }, "", location.href); } catch (e) {}      // the phone's back button closes the email, not the order
 }
-function emLink(o){ $("emOwn").href = `mailto:${encodeURIComponent(o.email).replace(/%40/g, "@")}?subject=${encodeURIComponent($("emSubj").value)}&body=${encodeURIComponent($("emBody").value.replace(/\n/g, "\r\n"))}`; }
 function hideEmail(){ $("emDlg").hidden = true; emOrder = ""; }
 function closeEmail(){ if (emBusy) return; hideEmail(); if (history.state && history.state.em) history.back(); }
 $("emClose").onclick = closeEmail;
-$("emDlg").addEventListener("input", () => { const o = orders.find(x => x.id === emOrder); if (!o) return; emDrafts.set(o.id, { subject: $("emSubj").value, body: $("emBody").value, base: confirmEmail(o).body }); emLink(o); });
+$("emDlg").addEventListener("input", () => { const o = orders.find(x => x.id === emOrder); if (!o) return; emDrafts.set(o.id, { base: $("emDlg").dataset.base, ...Object.fromEntries(Object.entries(EM).map(([k, id]) => [k, $(id).value])) }); emDraw(o); });
 $("emOwn").onclick = () => { const o = orders.find(x => x.id === emOrder); if (o) { noteSaid(o, "email"); closeEmail(); setTimeout(renderOrders, 400); } };
 $("emSend").onclick = async () => {
-  const o = orders.find(x => x.id === emOrder), subject = $("emSubj").value.trim(), body = $("emBody").value.trim(), to = $("emTo").textContent; if (!o || emBusy) return;
-  if (!subject || !body) { flash("emMsg", "The email needs a subject and a message.", "warn"); return; }
+  const o = orders.find(x => x.id === emOrder), to = $("emTo").textContent; if (!o || emBusy) return;
+  const m = emNow(o), subject = m.subject, body = emailText(m), html = emailHtml(m);
+  if (!subject || !m.intro) { flash("emMsg", "The email needs a subject and a message.", "warn"); return; }
   if (!window.Cloud) { flash("emMsg", "Still connecting. Try again in a moment.", "warn"); return; }
-  const again = o.said && o.said.how === "sent" ? o.said.at : "", sig = [o.id, to, subject, body, again].join("|");
+  const again = o.said && o.said.how === "sent" ? o.said.at : "", sig = [o.id, to, subject, html, again].join("|");
   if (!emKeys.has(sig)) emKeys.set(sig, (Date.now().toString(36) + Math.random().toString(36).slice(2, 10) + "00000000").slice(0, 20));
   emBusy = true; $("emSend").disabled = true; flash("emMsg", "Sending…", "ok");
   try {
     const url = await Cloud.alertsUrl(); if (!url) throw new Error("Set up the alerts script first: Admin → Settings → Phone alerts.");
-    const j = await (await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ send: { order: o.id, to, subject, body, key: emKeys.get(sig) }, token: await Cloud.idToken() }) })).json();
+    const j = await (await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ send: { order: o.id, to, subject, body, html, key: emKeys.get(sig) }, token: await Cloud.idToken() }) })).json();
     if (!j.ok) throw new Error(j.error === "Nothing to do" ? "The alerts script needs its update first: Admin → Settings → Phone alerts." : j.error || "The script said no.");
     emBusy = false; const cur = orders.find(x => x.id === o.id); if (cur) noteSaid(cur, "sent");
     emDrafts.delete(o.id); closeEmail(); renderOrders(); toast(`Email sent to ${j.sent}`);
