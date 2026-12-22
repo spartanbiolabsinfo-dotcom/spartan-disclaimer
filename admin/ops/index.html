@@ -635,11 +635,10 @@
 <div class="dlg" id="emDlg" role="dialog" aria-modal="true" aria-labelledby="emTitle" hidden>
   <div class="dlg-card">
     <div class="dlg-top"><h2 id="emTitle">Confirmation email</h2><button type="button" class="ghost" id="emClose" aria-label="Close">✕</button></div>
-    <p class="hint">To <b id="emTo"></b></p>
+    <p class="hint">To <b id="emTo"></b>, as a reply in the same conversation as their thank-you email.</p>
     <p class="hint od-warn" id="emWarn" hidden></p>
     <div id="emCard" hidden><label>Card payment link for this order<input id="emLink" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste it here, e.g. https://square.link/u/…"></label>
       <p class="hint" id="emLinkHint"></p></div>
-    <label>Subject<input id="emSubj" maxlength="200"></label>
     <iframe id="emPrev" title="How the email will look" sandbox="allow-same-origin allow-popups"></iframe>
     <details><summary>Change the wording</summary>
       <label>Opening<textarea id="emIntro" rows="5" maxlength="2000"></textarea></label>
@@ -1511,34 +1510,35 @@ function noteSaid(o, how){
 // ----- Confirmation email: checked here, then sent from the Spartan Gmail by the alerts script -----
 const emDrafts = new Map(), emKeys = new Map();         // edited emails, and one key per exact email so a repeated tap can't send it twice
 let emOrder = "", emBusy = false, emPics = {};
-const EM = { subject:"emSubj", intro:"emIntro", how:"emHow", place:"emPlace", closing:"emClosing" };
+const EM = { intro:"emIntro", how:"emHow", place:"emPlace", closing:"emClosing" };
 fetch("../../products/photos.json").then(r => r.json()).then(j => { emPics = j; }).catch(() => {});
 // The look of every customer email. The same function is in admin/ops/index.html and admin/alerts/SpartanAlerts.gs: change both.
 function emailHtml(m) {
   const e = t => String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"), br = t => e(t).replace(/\n/g, "<br>");
-  const S = "https://spartanbio-labs.com/", F = "font-family:Arial,Helvetica,sans-serif;", G = "color:#6f6754;";
-  const row = (html, pad) => '<tr><td style="' + F + "padding:" + (pad || "0 24px 20px") + ';font-size:16px;line-height:1.5;color:#1b1812">' + html + "</td></tr>";
+  const S = "https://spartanbio-labs.com/", F = "font-family:Helvetica,Arial,sans-serif;", SER = "font-family:Georgia,'Times New Roman',serif;", G = "color:#857b68;", K = "color:#24211b;", HR = "border-top:1px solid #ece6d8;";
+  const row = (html, css) => '<tr><td style="' + F + K + "font-size:15px;line-height:1.6;padding:0 32px 24px;" + (css || "") + '">' + html + "</td></tr>";
   const table = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"';
-  const head = t => '<div style="' + G + 'font-size:12px;font-weight:bold;letter-spacing:1px;margin:0 0 6px">' + e(t).toUpperCase() + "</div>";
-  const items = (m.items || []).map(i => '<tr><td width="96" style="padding:10px 14px 10px 0;border-top:1px solid #e2dbc9">'
-    + (i.img ? '<img src="' + e(S + i.img) + '" width="96" alt="" style="display:block;width:96px;height:auto;border:0;border-radius:8px">' : "")
-    + '</td><td style="' + F + 'padding:10px 0;border-top:1px solid #e2dbc9;font-size:16px;line-height:1.4;color:#1b1812"><b>' + e(i.name) + '</b><br><span style="' + G + 'font-size:14px">' + e(i.spec ? i.spec + ", " : "") + "Qty " + e(i.qty) + "</span></td>"
-    + '<td align="right" style="' + F + 'padding:10px 0;border-top:1px solid #e2dbc9;font-size:16px;color:#1b1812;white-space:nowrap">' + e(i.amt || "") + "</td></tr>").join("");
-  const line = (l, v, big) => '<tr><td style="' + F + (big ? "font-size:19px;font-weight:bold;color:#1b1812" : G + "font-size:15px") + ";padding:" + (big ? "10px 0 0" : "4px 0") + '">' + e(l) + '</td><td align="right" style="' + F + (big ? "font-size:19px;font-weight:bold" : "font-size:15px") + ";color:#1b1812;padding:" + (big ? "10px 0 0" : "4px 0") + '">' + e(v) + "</td></tr>";
+  const head = t => '<div style="' + G + 'font-size:11px;letter-spacing:2px;margin:0 0 6px">' + e(t).toUpperCase() + "</div>";
+  const items = (m.items || []).map(i => '<tr><td width="64" style="padding:12px 16px 12px 0;' + HR + '">'
+    + (i.img ? '<img src="' + e(S + i.img) + '" width="64" alt="" style="display:block;width:64px;height:auto;border:0;border-radius:4px">' : "")
+    + '</td><td style="' + F + K + HR + 'padding:12px 0;font-size:15px;line-height:1.5">' + e(i.name) + '<br><span style="' + G + 'font-size:13px">' + e(i.spec ? i.spec + ", " : "") + "Qty " + e(i.qty) + "</span></td>"
+    + '<td align="right" style="' + F + K + HR + 'padding:12px 0;font-size:15px;white-space:nowrap">' + e(i.amt || "") + "</td></tr>").join("");
+  const line = (l, v, big) => '<tr><td style="' + (big ? SER + K + "font-size:18px;padding:8px 0 0" : F + G + "font-size:14px;padding:3px 0") + '">' + e(l) + '</td><td align="right" style="' + K + (big ? SER + "font-size:18px;padding:8px 0 0" : F + "font-size:14px;padding:3px 0") + '">' + e(v) + "</td></tr>";
   const sums = (m.rows || []).map(r => line(r[0], r[1])).join("") + (m.total ? line("Total", m.total, true) : "");
-  const p = m.box, cell = (l, v) => '<div style="margin:0 0 10px"><span style="' + G + 'font-size:13px">' + e(l) + '</span><br><b style="font-size:17px">' + br(v) + "</b></div>";
-  return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:0;background:#f4efe2">'
-    + table + ' style="background:#f4efe2"><tr><td align="center" style="padding:16px 8px">' + table + ' style="max-width:560px;background:#ffffff;border-radius:12px;overflow:hidden">'
-    + '<tr><td align="center" bgcolor="#0b0a08" style="background:#0b0a08;border-bottom:3px solid #cfa543;padding:20px 16px 16px"><a href="' + S + '" style="text-decoration:none"><img src="' + S + 'images/helmet-192.png" width="72" alt="" style="display:block;margin:0 auto 8px;width:72px;height:auto;border:0"><span style="font-family:Georgia,serif;font-size:20px;letter-spacing:3px;color:#e8c874">SPARTAN BIOLABS</span></a></td></tr>'
-    + row('<div style="font-family:Georgia,serif;font-size:25px;line-height:1.25;font-weight:bold;margin:0 0 4px">' + e(m.title) + '</div><div style="' + G + 'font-size:14px">Order ' + e(m.order) + "</div>", "26px 24px 14px")
+  // the one thing to do or know: plain lines, or a line with a small button at the end
+  const p = m.box, cell = (l, v) => '<tr><td valign="top" style="' + F + G + 'font-size:14px;line-height:1.5;padding:4px 16px 4px 0;white-space:nowrap">' + e(l) + '</td><td align="right" style="' + F + K + 'font-size:15px;line-height:1.5;padding:4px 0">' + br(v) + "</td></tr>";
+  const act = b => '<tr><td style="' + SER + K + 'font-size:17px;line-height:1.4;padding:4px 12px 4px 0">' + e(b[0]) + '</td><td align="right" style="padding:4px 0"><a href="' + e(b[2]) + '" style="' + F + 'display:inline-block;background:#14120e;color:#e8c874;text-decoration:none;font-size:14px;letter-spacing:.5px;line-height:20px;white-space:nowrap;border-radius:4px;padding:9px 20px">' + e(b[1]) + "</a></td></tr>";
+  return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:0;background:#f7f4ec">'
+    + table + ' style="background:#f7f4ec"><tr><td align="center" style="padding:20px 10px">' + table + ' style="max-width:540px;background:#ffffff;border-radius:6px;overflow:hidden">'
+    + '<tr><td align="center" bgcolor="#0b0a08" style="background:#0b0a08;border-bottom:1px solid #cfa543;padding:22px 16px 18px"><a href="' + S + '" style="text-decoration:none"><img src="' + S + 'images/helmet-192.png" width="44" alt="" style="display:block;margin:0 auto 10px;width:44px;height:auto;border:0"><span style="' + SER + 'font-size:14px;letter-spacing:4px;color:#e8c874">SPARTAN BIOLABS</span></a></td></tr>'
+    + row('<div style="' + SER + 'font-size:24px;line-height:1.3;margin:0 0 4px">' + e(m.title) + '</div><div style="' + G + 'font-size:13px">Order ' + e(m.order) + "</div>", "padding:32px 32px 18px")
     + row(br(m.intro))
-    + (items ? row(table + ">" + items + "</table>" + (sums ? table + ' style="border-top:1px solid #e2dbc9;margin-top:4px;padding-top:8px">' + sums + "</table>" : "")) : "")
-    + (p ? row('<div style="background:#f9f5ea;border:1px solid #cfa543;border-radius:10px;padding:16px 16px 6px">' + head(p.head) + p.cells.map(c => cell(c[0], c[1])).join("")
-      + (p.btn ? '<a href="' + e(p.btn[1]) + '" style="display:block;background:#0b0a08;color:#e8c874;text-decoration:none;text-align:center;font-size:18px;font-weight:bold;border-radius:8px;padding:15px 12px;margin:4px 0 8px">' + e(p.btn[0]) + '</a><div style="' + G + 'font-size:13px;text-align:center;margin:0 0 10px;word-break:break-all">Button not working? Open ' + e(p.btn[1]) + "</div>" : "") + "</div>") : "")
-    + (m.steps ? row(head("What happens next") + table + ">" + m.steps.map((s, i) => '<tr><td width="26" valign="top" style="' + F + 'font-size:16px;line-height:1.5;padding:3px 0;color:#9a7420;font-weight:bold">' + (i + 1) + '.</td><td style="' + F + 'font-size:16px;line-height:1.5;padding:3px 0;color:#1b1812">' + e(s) + "</td></tr>").join("") + "</table>") : "")
+    + (items ? row(table + ">" + items + "</table>" + (sums ? table + ' style="' + HR + 'padding-top:10px">' + sums + "</table>" : "")) : "")
+    + (p ? row(table + ' style="border-top:1px solid #cfa543;border-bottom:1px solid #cfa543;padding:14px 0"><tr><td>' + (p.head ? head(p.head) : "") + table + ">" + p.cells.map(c => cell(c[0], c[1])).join("") + (p.btn ? act(p.btn) : "") + "</table></td></tr></table>") : "")
+    + (m.steps ? row(head("What happens next") + table + ">" + m.steps.map((s, i) => '<tr><td width="24" valign="top" style="' + SER + 'font-size:15px;line-height:1.6;padding:3px 0;color:#a67c22">' + (i + 1) + '</td><td style="' + F + K + 'font-size:15px;line-height:1.6;padding:3px 0">' + e(s) + "</td></tr>").join("") + "</table>") : "")
     + (m.place ? row(head(m.place[0]) + br(m.place[1])) : "")
     + (m.closing ? row(br(m.closing)) : "")
-    + row('<a href="' + S + '" style="color:#7a5a14">spartanbio-labs.com</a><br>Research use only. Not for human or veterinary use.', "16px 24px 22px;border-top:1px solid #e2dbc9;text-align:center").replace("font-size:16px;line-height:1.5;color:#1b1812", "font-size:13px;line-height:1.6;color:#6f6754")
+    + row('<a href="' + S + '" style="color:#7a5a14;text-decoration:none">spartanbio-labs.com</a><br>Research use only. Not for human or veterinary use.', "font-size:12px;" + G + HR + "padding:18px 32px 22px;text-align:center")
     + "</table></td></tr></table></body></html>";
 }
 // the same email as plain text, for mail apps that don't show pictures
@@ -1547,7 +1547,7 @@ function emailText(m) {
   (m.items || []).forEach(i => L.push(i.qty + " x " + [i.name, i.spec].filter(Boolean).join(" ") + (i.amt ? ": " + i.amt : "")));
   (m.rows || []).forEach(r => L.push(r[0] + ": " + r[1]));
   if (m.total) L.push("Total: " + m.total);
-  if (m.box) L.push("", m.box.head.toUpperCase(), ...m.box.cells.map(c => c[0] + ": " + c[1]), ...(m.box.btn ? [m.box.btn[0] + ": " + m.box.btn[1]] : []));
+  if (m.box) L.push("", ...(m.box.head ? [m.box.head.toUpperCase()] : []), ...m.box.cells.map(c => c[0] + ": " + c[1]), ...(m.box.btn ? [m.box.btn[0] + " (" + m.box.btn[1] + "): " + m.box.btn[2]] : []));
   if (m.steps) L.push("", "WHAT HAPPENS NEXT", ...m.steps.map((s, i) => i + 1 + ". " + s));
   if (m.place) L.push("", m.place[0].toUpperCase(), m.place[1]);
   if (m.closing) L.push("", m.closing);
@@ -1569,45 +1569,45 @@ const reviewUrl = o => "https://spartanbio-labs.com/#review/" + encodeURICompone
 function confirmEmail(o){
   const c = orderSums(o), moved = pricesMoved(o), off = c.volAmt + c.payAmt + c.giftAmt, pick = isPick(o), cash = isCash(o), id = o.id;
   const hi = `Hi ${(o.name || "").trim().split(/\s+/)[0] || "there"},\n\n`, st = o.status, ask = "Questions? Just reply to this email.";
-  const m = { order: id, how: "",
+  const m = { order: id, how: "", subject: "Your Spartan Biolabs order " + id,      // the same on every email, or mail apps split the conversation
     items: (o.items || []).map(it => { const p = byId[it.pid]; return { name: p ? p.name : it.pid, spec: p ? p.spec : "", qty: it.qty, amt: moved || !p ? "" : money2(unitPrice(it) * it.qty), img: emPics[it.pid] || "" }; }),
     rows: moved ? [] : [...(off ? [["Discount", "-" + money2(off)]] : []), [pick ? "Local pickup" : "Shipping (UPS)", pick && !c.shipping ? "Free" : money2(c.shipping)]],
     total: orderTotals(o), place: pick ? ["Pick up at", pickupText()] : ["Shipping to", labelText(o)] };
   const plain = () => { m.items.forEach(i => { i.amt = ""; }); m.rows = []; m.total = ""; };
   if (st === "awaiting") {
     m.title = "Your order is confirmed";
-    if (cash) return Object.assign(m, { how: pick ? "Cash, when you pick up" : "Cash, in person", subject: `Order ${id} confirmed: pay cash${pick ? " at pickup" : ""}`,
+    if (cash) return Object.assign(m, { how: pick ? "Cash, when you pick up" : "Cash, in person",
       intro: hi + `We've checked your order. Your final total is below, and you pay in cash${pick ? " when you pick it up" : ""}.`,
       closing: (pick ? "Please wait for our \"ready for pickup\" email before you come. Exact cash helps, if you have it." : "We'll be in touch to arrange the handover.") + "\n\nIf anything looks wrong, just reply to this email." });
-    return Object.assign(m, { how: okLink(savedPay(o)) ? "" : zelleNumber(o.pay, savedPay(o)), link: cardLink(o), subject: `Order ${id} confirmed: how to pay`,
+    return Object.assign(m, { how: o.pay === "Card" ? "" : zelleNumber(o.pay, savedPay(o)), link: cardLink(o),
       intro: hi + `We've checked your order and it's ready to go. Below are your final total and how to pay${o.pay === "Card" ? " by card" : o.pay === "Zelle" ? " with Zelle" : ""}.`,
       closing: (pick ? "Once your payment arrives, we get your order ready and email you when you can pick it up. Please wait for that email before you come." : "Once your payment arrives, we ship within 1 to 2 business days and send you the UPS tracking number.") + "\n\nIf anything looks wrong, reply to this email before you pay." });
   }
-  if (pick && st === "packed") return Object.assign(m, { how: owesCash(o) ? "Cash, when you pick up" : "", title: "Ready for pickup", subject: `Order ${id} is ready for pickup`,
+  if (pick && st === "packed") return Object.assign(m, { how: owesCash(o) ? "Cash, when you pick up" : "", title: "Ready for pickup",
     intro: hi + `Your order is packed and waiting for you.${owesCash(o) ? ` Please bring ${orderTotals(o)} in cash.` : " It's already paid, so there's nothing to bring but your order number."}`, closing: "The COA for your lot comes with your order.\n\nCan't make it? Reply to this email and we'll find another time." });
-  if (st === "paid" || st === "packed") return Object.assign(m, { title: "We got your payment", subject: `Payment received for order ${id}`,
+  if (st === "paid" || st === "packed") return Object.assign(m, { title: "We got your payment",
     intro: hi + `Your ${o.pay ? o.pay + " " : ""}payment of ${orderTotals(o)} is in. Thank you!`, closing: (pick ? "We're getting your order ready now. We'll email you when you can pick it up." : "We're packing your order now. It ships within 1 to 2 business days, and we'll send you the UPS tracking number.") + "\n\n" + ask });
-  if (st === "shipped") { plain(); return Object.assign(m, { title: "Your order is on its way", subject: `Order ${id} has shipped`,
-    box: o.tracking ? { head: "Track your package", cells: [["UPS tracking number", o.tracking]], btn: ["Track on UPS", upsLink(o.tracking)] } : null,
+  if (st === "shipped") { plain(); return Object.assign(m, { title: "Your order is on its way",
+    box: o.tracking ? { head: "UPS tracking", cells: [], btn: [o.tracking, "Track", upsLink(o.tracking)] } : null,
     intro: hi + "Your order has shipped with UPS.", closing: "UPS can take a few hours to show the first scan. The COA for your lot is in the box.\n\nIf the package arrives damaged or something is missing, reply to this email with a photo within 7 days." }); }
-  if (st === "delivered") { plain(); m.place = null; return Object.assign(m, { title: pick ? "Thank you for picking up" : "Your order was delivered", subject: `How did we do with order ${id}?`,
-    box: { head: "Rate your order", cells: [["Takes about", "30 seconds"]], btn: ["Leave a review", reviewUrl(o)] },
+  if (st === "delivered") { plain(); m.place = null; return Object.assign(m, { title: pick ? "Thank you for picking up" : "Your order was delivered",
+    box: { head: "", cells: [], btn: ["How did we do?", "Leave a review", reviewUrl(o)] },
     intro: hi + (pick ? "Thank you for picking up your order." : "Your order has been delivered. Thank you for ordering from us.") + " We'd love to know how we did.", closing: "Something not right? Reply to this email and we'll sort it out." }); }
   plain(); m.place = null;
-  return Object.assign(m, { title: "Your order was cancelled", subject: `Order ${id} was cancelled`, intro: hi + "Your order has been cancelled, and nothing will be sent.", closing: "If you already paid or didn't ask for this, reply to this email and we'll sort it out." });
+  return Object.assign(m, { title: "Your order was cancelled", intro: hi + "Your order has been cancelled, and nothing will be sent.", closing: "If you already paid or didn't ask for this, reply to this email and we'll sort it out." });
 }
 // the gold "how to pay" box, for the steps where money is still owed
 function payBoxOf(o, m){
   if (m.box !== undefined) return m.box;
   if (isCash(o)) return m.how ? { head: "How to pay", cells: [["Amount", orderTotals(o)], ["Pay with", m.how]] } : null;
+  if (o.status === "awaiting" && o.pay === "Card") return m.link ? { head: "", cells: [], btn: ["Pay by card", orderTotals(o), m.link] } : null;
   if (o.status !== "awaiting") return null;
-  return { head: "How to pay", cells: [["Amount", orderTotals(o)], ...(m.how ? [[m.link ? "Good to know" : (o.pay || "Zelle") + " to", m.how]] : []), ...(m.link ? [] : [["Put this in the payment note", o.id]])],
-    btn: m.link ? [`Pay ${orderTotals(o)} by card`, m.link] : null };
+  return { head: "How to pay", cells: [["Amount", orderTotals(o)], ...(m.how ? [[(o.pay || "Zelle") + " to", m.how]] : []), ["Payment note", o.id]] };
 }
 // the email as it stands: the order's own numbers, plus whatever wording was changed here
 function emNow(o){
   const m = confirmEmail(o);
-  m.subject = $("emSubj").value.trim(); m.intro = $("emIntro").value.trim(); m.closing = $("emClosing").value.trim(); m.how = $("emHow").value.trim(); if (m.place && isPick(o)) m.place[1] = $("emPlace").value.trim() || m.place[1];
+  m.intro = $("emIntro").value.trim(); m.closing = $("emClosing").value.trim(); m.how = $("emHow").value.trim(); if (m.place && isPick(o)) m.place[1] = $("emPlace").value.trim() || m.place[1];
   m.box = payBoxOf(o, m);
   return m;
 }
@@ -1619,14 +1619,14 @@ function emDraw(o){
     o.status === "shipped" && !o.tracking ? "There's no tracking number on this order yet, so the email leaves it out." : "",
     due && !isPick(o) && !String(o.addr || "").trim() ? "This order has no shipping address." : "",
     isPick(o) && m.place && !sellerInfo().pickup && $("emPlace").value.trim() === pickupText() ? "Your pickup address isn't filled in. Add it in the Invoice tab, step 5, or under \"Change the wording\" below." : "",
-    !due || m.how || m.link ? "" : o.pay === "Card" ? "Paste the card payment link above so the customer can pay." : `This doesn't say where to send the money. Fill in "How to pay" below, or add your ${o.pay || "Zelle"} details in the Invoice tab, step 5.`].filter(Boolean).join(" ");
+    !due || (o.pay === "Card" ? m.link : m.how) ? "" : o.pay === "Card" ? "Paste the card payment link above so the customer can pay." : `This doesn't say where to send the money. Fill in "How to pay" below, or add your ${o.pay || "Zelle"} details in the Invoice tab, step 5.`].filter(Boolean).join(" ");
   $("emWarn").hidden = !$("emWarn").textContent;
   $("emOwn").href = `mailto:${encodeURIComponent(o.email).replace(/%40/g, "@")}?subject=${encodeURIComponent(m.subject)}&body=${encodeURIComponent(emailText(m).replace(/\n/g, "\r\n"))}`;
 }
 $("emPrev").onload = () => { try { const d = $("emPrev").contentDocument, fit = () => { $("emPrev").style.height = d.documentElement.scrollHeight + "px"; }; fit(); d.querySelectorAll("img").forEach(i => { i.onload = i.onerror = fit; }); } catch (e) {} };
 function emHint(o){
   const t = $("emLink").value.trim(), l = okLink(t);
-  $("emLinkHint").textContent = !t ? `Make the link in Square for ${orderTotals(o)}, then paste it here. It becomes the Pay button.` : l ? `The Pay button opens ${new URL(l).hostname}. Check that the link asks for ${orderTotals(o)}.` : "That isn't a full link. It should start with https://";
+  $("emLinkHint").textContent = !t ? `Make the link in Square for ${orderTotals(o)}, then paste it here. It goes behind the "Pay by card" button.` : l ? `The Pay button opens ${new URL(l).hostname}. Check that the link asks for ${orderTotals(o)}.` : "That isn't a full link. It should start with https://";
   $("emLinkHint").classList.toggle("od-warn", !!t && !l);
 }
 $("emLink").addEventListener("input", () => {            // kept on the order, so Text messages use it too
@@ -1636,9 +1636,9 @@ $("emLink").addEventListener("input", () => {            // kept on the order, s
 function openEmail(o){
   // edited wording is kept, unless the order itself has changed since
   const b = confirmEmail(o), base = JSON.stringify([b.intro, b.rows, b.total, b.how, b.place, b.closing, b.items.map(i => [i.name, i.qty, i.amt])]), kept = emDrafts.get(draftKey(o));
-  const d = kept && kept.base === base ? kept : { subject: b.subject, intro: b.intro, how: b.how, place: b.place ? b.place[1] : "", closing: b.closing };
+  const d = kept && kept.base === base ? kept : { intro: b.intro, how: b.how, place: b.place ? b.place[1] : "", closing: b.closing };
   emOrder = o.id; $("emDlg").dataset.base = base; $("emTo").textContent = o.email; Object.entries(EM).forEach(([k, id]) => { $(id).value = d[k]; }); flash("emMsg", "", "ok");
-  $("emTitle").textContent = mailName(o); $("emHow").parentElement.hidden = !b.how && o.status !== "awaiting"; $("emPlace").parentElement.hidden = !(isPick(o) && b.place);
+  $("emTitle").textContent = mailName(o); $("emHow").parentElement.hidden = !b.how && (o.status !== "awaiting" || o.pay === "Card"); $("emPlace").parentElement.hidden = !(isPick(o) && b.place);
   $("emCard").hidden = o.pay !== "Card" || o.status !== "awaiting"; $("emLink").value = cardLink(o); emHint(o);
   $("emSend").textContent = sentHere(o) ? "Send again" : "Send email"; emDraw(o);
   $("emDlg").hidden = false; $("emDlg").scrollTop = 0; $("emClose").focus({ preventScroll: true });
@@ -1652,8 +1652,8 @@ $("emOwn").onclick = () => { const o = orders.find(x => x.id === emOrder); if (o
 $("emSend").onclick = async () => {
   const o = orders.find(x => x.id === emOrder), to = $("emTo").textContent; if (!o || emBusy) return;
   const m = emNow(o), subject = m.subject, body = emailText(m), html = emailHtml(m);
-  if (!subject || !m.intro) { flash("emMsg", "The email needs a subject and a message.", "warn"); return; }
-  if (o.pay === "Card" && o.status === "awaiting" && ((!m.link && !m.how) || ($("emLink").value.trim() && !okLink($("emLink").value)))) { flash("emMsg", "Paste the full card payment link first, at the top.", "warn"); $("emLink").focus(); return; }
+  if (!m.intro) { flash("emMsg", "The email needs an opening message.", "warn"); return; }
+  if (o.pay === "Card" && o.status === "awaiting" && (!m.link || ($("emLink").value.trim() && !okLink($("emLink").value)))) { flash("emMsg", "Paste the full card payment link first, at the top.", "warn"); $("emLink").focus(); return; }
   if (!window.Cloud) { flash("emMsg", "Still connecting. Try again in a moment.", "warn"); return; }
   const again = o.said && o.said.how === "sent" ? o.said.at : "", sig = [o.id, to, subject, html, again].join("|");
   if (!emKeys.has(sig)) emKeys.set(sig, (Date.now().toString(36) + Math.random().toString(36).slice(2, 10) + "00000000").slice(0, 20));
