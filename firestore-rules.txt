@@ -13,9 +13,10 @@ service cloud.firestore {
     function str(v, min, max) { return v is string && v.size() >= min && v.size() <= max; }
     function validWebOrder(id, d) {
       return id.matches('^SB-[0-9]{6}-[A-Z0-9]{4}$') && d.id == id
-        && d.keys().hasOnly(['id','source','status','date','name','addr','notes','pay','items','disc','shipping','subtotal','total','paidDate','tracking','deducted','created','updated'])
+        && d.keys().hasOnly(['id','source','status','date','name','email','phone','addr','notes','pay','items','disc','shipping','subtotal','total','paidDate','tracking','deducted','created','updated'])
         && d.keys().hasAll(['id','source','status','date','name','addr','pay','items','shipping','subtotal','total','created'])
         && d.source == 'web' && d.status == 'awaiting' && d.pay in ['Zelle', 'Crypto', 'Card']
+        && (!('email' in d) || str(d.email, 0, 200)) && (!('phone' in d) || str(d.phone, 0, 40))
         && str(d.date, 10, 10) && str(d.name, 1, 100) && str(d.addr, 1, 400) && (!('notes' in d) || str(d.notes, 0, 1000))
         && d.items is list && d.items.size() >= 1 && d.items.size() <= 40
         && d.shipping is number && d.subtotal is number && d.total is number
@@ -34,7 +35,11 @@ service cloud.firestore {
     // ----- Ops desk -----
     // Sales reps: invoices + orders (and the stock count that drops when they ship). Admins: everything.
     match /orders/{id} {
-      allow read, update: if isStaff();
+      allow read: if isStaff();
+      // A website order keeps the email and phone the customer gave (an old copy of Ops left open can't wipe them)
+      allow update: if isStaff()
+        && (!('email' in resource.data) || 'email' in request.resource.data)
+        && (!('phone' in resource.data) || 'phone' in request.resource.data);
       // Website checkout can drop a NEW order in (it can't read, change or delete anything)
       allow create: if isStaff() || validWebOrder(id, request.resource.data);
       allow delete: if isAdmin();

@@ -163,6 +163,8 @@
   .ord-right{display:grid;justify-items:end;gap:4px}
   .ord-right b{font-size:16px}
   .ord-lines{font-size:13.5px;color:#d9d2c3}
+  .ord-contact{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;margin-top:6px}
+  .ord-contact a{color:inherit;text-decoration:underline;overflow-wrap:anywhere;padding:4px 0}
   .ord-meta{font-size:12.5px;color:var(--muted)}
   .pill{font:700 10.5px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;border-radius:4px;padding:4px 7px;background:rgba(224,164,88,.16);color:var(--due)}
   .pill.st-paid{background:rgba(106,166,224,.16);color:#8cc0f0} .pill.st-packed{background:rgba(180,138,224,.16);color:#cfaaf5}
@@ -1090,8 +1092,10 @@ const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); retu
 let orders = load(ORDERS_KEY, []);
 let inv = load(INV_KEY, {});
 CATALOG.forEach(p => { if (!inv[p.id]) inv[p.id] = { onHand: 0, lowAt: 10 }; });
-// Customer contact details (email/phone) are never kept: only name and shipping address.
-orders.forEach(o => { delete o.email; delete o.phone; });
+// Website orders keep the email and phone the customer gave at checkout, on that order only.
+// Orders typed in here never keep them: only name and shipping address.
+const dropContact = o => { if (o.source !== "web") { delete o.email; delete o.phone; } return o; };
+orders.forEach(dropContact);
 const cloudPush = k => { if (window.OpsSync) OpsSync.push(k); };
 const saveOrders = () => { store(ORDERS_KEY, orders); cloudPush("orders"); };
 const saveInv = () => { store(INV_KEY, inv); cloudPush("inventory"); };
@@ -1231,11 +1235,12 @@ function newOrderId(){
   return `SB-${String(t.getFullYear()).slice(2)}${p(t.getMonth()+1)}${p(t.getDate())}-${Math.random().toString(36).slice(2,6).toUpperCase()}`;
 }
 function saveCurrentOrder(silent){
-  const rec = currentRecord(); delete rec.email; delete rec.phone;
+  const rec = currentRecord();
   if (!rec.items.length || !rec.name) { if (!silent) flash("dlMsg", "Add the customer's name and at least one item first.", "warn"); return null; }
   if (!rec.id) { rec.id = newOrderId(); $("orderId").value = rec.id; update(); }
   const isR = document.querySelector('input[name=docType]:checked').value === "receipt";
   const i = orders.findIndex(o => o.id === rec.id);
+  if (!(i >= 0 && orders[i].source === "web")) dropContact(rec);
   if (i >= 0) {
     const prev = orders[i];
     let status = prev.status;
@@ -1332,6 +1337,7 @@ function renderOrders(){
         <div class="ord-right"><span class="pill st-${o.status}">${stLabel(o.status)}</span>${o.source === "web" ? '<span class="pill web" title="Placed on the website">Website</span>' : ""}<b class="mono">${orderTotals(o)}</b></div>
       </div>
       <div class="ord-lines">${lines}</div>
+      ${o.email || o.phone ? `<div class="ord-contact">${o.email ? `<a href="mailto:${esc(encodeURIComponent(o.email).replace(/%40/g, "@"))}?subject=${encodeURIComponent("Spartan Biolabs order " + o.id)}">${esc(o.email)}</a>` : ""}${o.phone ? `<a href="tel:${esc(String(o.phone).replace(/[^\d+]/g, ""))}">${esc(o.phone)}</a>` : ""}</div>` : ""}
       <div class="ord-meta">${esc(niceDate(o.date))} · ${esc(o.pay || "")} · ${vialCount(o)} item${vialCount(o) === 1 ? "" : "s"}${o.tracking ? ` · UPS <span class="mono">${esc(o.tracking)}</span>` : ""}</div>
       <div class="ord-steps" role="group" aria-label="Set status">${STATUSES.map(s => `<button type="button" data-act="status" data-st="${s.id}" aria-pressed="${o.status === s.id}">${s.label}</button>`).join("")}</div>
       <div class="ord-track"><input class="mono" data-act="trackinput" placeholder="UPS tracking number" value="${esc(o.tracking || "")}" aria-label="UPS tracking for ${esc(o.id)}"><button type="button" data-act="savetrack">Save</button></div>
@@ -1902,7 +1908,7 @@ window.OpsSync = (() => {
   const newest = (a, b) => String(b.created || b.date || "").localeCompare(String(a.created || a.date || ""));
   const K = {
     orders: {
-      all: () => orders.map(o => { const x = plain(o); delete x.email; delete x.phone; return [docId(x.id), x]; }).filter(([id]) => id),
+      all: () => orders.map(o => { const x = dropContact(plain(o)); return [docId(x.id), x]; }).filter(([id]) => id),
       set: list => { orders = list.map(([, v]) => v).sort(newest); store(ORDERS_KEY, orders); }
     },
     supply: {

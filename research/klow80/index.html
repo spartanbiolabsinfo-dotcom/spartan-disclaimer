@@ -1687,7 +1687,7 @@ window.addEventListener("hashchange", route);
 window.addEventListener("popstate", route);
 
 // ----- Send / copy -----
-// One order number per order, so the PDF copy, Ops and the order email match.
+// One order number per order, so the PDF copy and Ops match.
 // A new number is made whenever the cart changes.
 let currentOrderId = null;
 function orderId(){
@@ -1755,44 +1755,43 @@ $("send").onclick = () => {
   openViewer(snapshot(), "review");
 };
 // Step 2: PLACE ORDER inside the review sends it, and the customer stays on the site.
-//  - Spartan Ops (Orders tab) gets what Ops keeps: name, shipping address, notes, items, payment choice and totals.
-//    Never email or phone.
-//  - The alerts script (admin/alerts/SpartanAlerts.gs) emails the full order, with email and phone, to the owner.
-// The customer only sees "received" once the script says that email went out: it's the only place their contact details go.
+// The order goes to Spartan Ops (Orders tab) with the email and phone the customer typed, so the team can reach them
+// about that order. The customer only sees "received" once Ops has it.
 function opsRecord(id){
   const c = calc(), now = new Date(), p = n => String(n).padStart(2, "0");
   return {
     id, source: "web", status: "awaiting",
     date: `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}`,
-    name: $("name").value.trim().slice(0, 100), addr: $("addr").value.trim().slice(0, 400), notes: $("notes").value.trim().slice(0, 1000),
+    name: $("name").value.trim().slice(0, 100), email: $("email").value.trim().slice(0, 200), phone: $("phone").value.trim().slice(0, 40), addr: $("addr").value.trim().slice(0, 400), notes: $("notes").value.trim().slice(0, 1000),
     pay: c.pay, items: c.items.map(x => ({ pid: x.id, qty: x.q })).slice(0, 40),
     disc: { pay: c.payPct > 0, vol5: false, vol10: false, gift: false },
     shipping: SHIPPING, subtotal: Math.round(c.subtotal * 100) / 100, total: Math.round(c.total * 100) / 100,
     paidDate: "", tracking: "", deducted: false, created: now.toISOString(), updated: now.toISOString()
   };
 }
-let ALERTS_URL = "", sending = false;
-async function emailOrder(body){
-  if (!/^https:\/\/script\.google\.com\//.test(ALERTS_URL)) throw new Error("no order link");
-  const r = await fetch(ALERTS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
-  const j = await r.json();
-  if (!j.emailed) throw new Error(j.error || "not emailed");
+// tell the team's phones (the alerts script checks the order is real before it sends anything)
+let ALERTS_URL = "";
+function pingAlerts(id){
+  if (!/^https:\/\/script\.google\.com\//.test(ALERTS_URL)) return;
+  try { fetch(ALERTS_URL, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ order: id }) }).catch(() => {}); } catch (e) {}
 }
+let sending = false, unsure = "";      // unsure: an order number whose last try got no answer, so Ops may already have it
 const within = (ms, p) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("timeout")), ms))]);
 async function placeOrder(){
   if (sending || !calc().items.length) return;
   const id = orderId(), rec = opsRecord(id), copy = viewing || snapshot();
-  const email = $("email").value.trim(), phone = $("phone").value.trim();
-  const body = { order: id, email, phone, message: buildMessage() };
   const btn = $("send");
   sending = true; btn.disabled = true; btn.textContent = "SENDING…"; $("err").textContent = ""; $("sent").hidden = true;
   try {
-    // permission-denied = Ops already has this order number (a retry). The script checks the order is really there.
-    await within(20000, new Promise((ok, no) => whenCloud(api => api.submitOrder(rec).then(ok, e => e && e.code === "permission-denied" ? ok() : no(e)))));
-    await within(45000, emailOrder(body));
+    try { await within(20000, new Promise((ok, no) => whenCloud(api => api.submitOrder(rec).then(ok, no)))); }
+    catch (e) {
+      const refused = e && e.code === "permission-denied";
+      if (!(refused && unsure === id)) { if (!refused) unsure = id; throw e; }      // refused after an unanswered try = Ops already has it
+    }
+    pingAlerts(id);
     Stats.hit("c-sent"); rememberOrder(copy);
     Object.keys(qty).forEach(k => qty[k] = 0); restoredQ = {}; refreshAll();      // sent: empty the cart so it can't be ordered twice
-    $("sentId").textContent = id; $("sentTo").textContent = email || phone; $("sent").hidden = false;
+    $("sentId").textContent = id; $("sentTo").textContent = rec.email || rec.phone; $("sent").hidden = false;
     $("sent").scrollIntoView({ block:"center", behavior:"smooth" });
   } catch (e) {
     $("err").innerHTML = `Your order didn't go through. Check your connection and tap <b>Place Order</b> again. If it keeps happening, <a class="wa-link" href="${WA_URL}" target="_blank" rel="noopener">message us</a>.`;
