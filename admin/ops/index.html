@@ -162,9 +162,6 @@
   .ord-name{font-weight:600;font-size:16px}
   .ord-right{display:grid;justify-items:end;gap:4px}
   .ord-right b{font-size:16px}
-  .ord-lines{font-size:13.5px;color:#d9d2c3}
-  .ord-contact{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;margin-top:6px}
-  .ord-contact a{color:inherit;text-decoration:underline;overflow-wrap:anywhere;padding:4px 0}
   .ord-meta{font-size:12.5px;color:var(--muted)}
   .pill{font:700 10.5px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;border-radius:4px;padding:4px 7px;background:rgba(224,164,88,.16);color:var(--due)}
   .pill.st-paid{background:rgba(106,166,224,.16);color:#8cc0f0} .pill.st-packed{background:rgba(180,138,224,.16);color:#cfaaf5}
@@ -173,7 +170,6 @@
   .ord-steps{display:flex;gap:4px;overflow-x:auto;padding-bottom:2px}
   .ord-steps button{flex:none;padding:8px 10px;font-size:12.5px;border-color:var(--line);color:var(--muted)}
   .ord-steps button[aria-pressed="true"]{background:var(--gold);color:#16130c;border-color:var(--gold)}
-  .ord-track{display:grid;grid-template-columns:1fr auto;gap:8px}
   .ord-acts{display:flex;flex-wrap:wrap;gap:6px}
   .ord-acts button{padding:9px 12px;font-size:13px}
   button.danger{border-color:rgba(224,122,122,.55);color:var(--bad)}
@@ -220,13 +216,14 @@
   .dlg-top{display:flex;justify-content:space-between;align-items:center}
   .dlg-top h2{margin:0;font:700 18px var(--display);letter-spacing:.06em;color:var(--gold-hi)}
   .dlg-top button{padding:8px 12px}
-  pre.lbl{margin:0;background:#fff;color:#111;border-radius:8px;padding:14px 16px;font:600 16px/1.45 var(--mono);white-space:pre-wrap;word-break:break-word}
   .btnlink{display:inline-flex;align-items:center;border:1px solid var(--gold);color:var(--gold-hi);border-radius:8px;padding:11px 14px;font:600 14px var(--body);text-decoration:none}
   body.modal-open{overflow:hidden}
   .bar .in button{flex:none}
   @media (max-width:520px){ .bar .total{flex-basis:100%} .bar .in button{flex:1;padding:13px 8px;font-size:14px} }
   .toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--gold);color:#16130c;font:600 14px var(--body);padding:10px 16px;border-radius:999px;z-index:80;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
   .toast.show{opacity:1}
+  .toast.has-act{pointer-events:auto;display:flex;align-items:center;gap:14px;border-radius:12px;padding:8px 8px 8px 16px;width:max-content;text-align:left}
+  .toast button{flex:none;background:rgba(255,255,255,.14);border:none;color:#fff;padding:10px 14px}
   .sync{font-weight:600} .sync.ok{color:var(--paid)} .sync.warn{color:var(--due)} .sync.bad{color:var(--bad)}
   body.auth-lock{overflow:hidden}
   body[data-role=rep] .admin-only{display:none !important}
@@ -358,7 +355,6 @@
   .bar{background:rgba(255,255,255,.97);box-shadow:0 -4px 16px rgba(16,24,40,.06)}
   header.top h1{color:#1f3a5f}
   header.top img{border-radius:8px}
-  .ord-lines{color:var(--text)}
   .sup-notes{color:var(--text)}
   .sample{background:#fdf3e4;border-color:#f0cf9f;color:#7a4a0b}
   .pill{background:#fdf0dc}
@@ -374,6 +370,60 @@
   button.danger{border-color:rgba(180,35,24,.35)}
   .badge{background:var(--bad)}
   .pill.web{background:#e8eef7;color:#1f3a5f}
+  /* ===== Orders: the to-do list ===== */
+  .ogrp + .ogrp{margin-top:10px}
+  .ogrp h2{display:flex;justify-content:space-between;margin:0 2px 8px;font:600 14px/1.3 var(--body);color:var(--text)}
+  .ogrp h2 span{color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums}
+  .orows{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .orow{display:flex;justify-content:space-between;gap:12px;width:100%;padding:13px 14px;border:none;border-radius:0;background:var(--panel);color:var(--text);text-align:left;font-weight:400}
+  .orow + .orow{border-top:1px solid var(--line)}
+  .orow:hover,.orow:focus-visible{background:var(--panel-2)} .orow:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+  .orow.new{background:#fffaf0}
+  .orow-l{display:grid;gap:4px;min-width:0} .orow-l > *{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .orow-l b{font-size:16px;line-height:1.25} .orow-l span{font-size:14px;line-height:1.3} .orow-l small{font-size:13px;line-height:1.3;color:var(--muted)}
+  .orow-l small span{font-size:inherit} .orow-l .late{color:var(--due);font-weight:600}
+  .orow-r{display:grid;justify-items:end;align-content:space-between;gap:8px;flex:none} .orow-r b{font-size:15px;line-height:1.25}
+  .pill.new{background:var(--brand);color:#1b1505}
+  /* ===== One order ===== */
+  .odlg{position:fixed;inset:0;z-index:60;background:var(--ink);overflow-y:auto;overscroll-behavior:contain}
+  .od{min-height:100%;display:flex;flex-direction:column;background:var(--ink)}
+  .od-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 10px;background:var(--panel);border-bottom:1px solid var(--line)}
+  .od-head button{flex:none;width:44px;height:44px;padding:0;font-size:20px;color:var(--text)}
+  .od-head div{flex:1;min-width:0;display:grid} .od-head span{font-size:13px;color:var(--muted)}
+  .od-head h2{margin:0;font:600 18px/1.25 var(--body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .od-head > b{font-size:17px}
+  .od-body{flex:1;display:grid;align-content:start;gap:12px;padding:14px 16px 24px}
+  .od-steps{display:grid;grid-template-columns:repeat(5,1fr)}
+  .od-steps button{position:relative;display:grid;justify-items:center;gap:6px;padding:6px 0;min-height:48px;border:none;border-radius:8px;background:none;color:var(--muted);font:500 12px/1.2 var(--body)}
+  .od-steps button + button::before{content:"";position:absolute;top:16px;right:calc(50% + 15px);width:calc(100% - 30px);height:2px;background:var(--line)}
+  .od-steps button.past::before,.od-steps button.now::before{background:var(--gold)}
+  .od-steps i{width:22px;height:22px;border-radius:50%;border:2px solid #b9c3d0;background:var(--panel);display:grid;place-items:center;font:700 12px/1 var(--body);color:#fff}
+  .od-steps .past i,.od-steps .now i{border-color:var(--gold)} .od-steps .past i{background:var(--gold)}
+  .od-steps .now i{box-shadow:inset 0 0 0 4px var(--panel);background:var(--gold)} .od-steps .now{color:var(--text);font-weight:600}
+  .od-steps .now[data-st=delivered] i{box-shadow:none}
+  .od-next{display:grid;gap:2px;padding:2px 2px 4px} .od-next b{font-size:20px;line-height:1.3} .od-next span{color:var(--muted)}
+  .od-note{background:#fdf3e4;border:1px solid #f0cf9f;border-radius:12px;padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere} .od-note b{display:block;font-size:13px;color:#7a4a0b}
+  .od-card{display:grid;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .od-card h3{margin:0;font:600 15px/1.3 var(--body)} .od-card .hint{margin:0} .od-card .hint:empty{display:none}
+  #odMsg{field-sizing:content;min-height:130px}
+  .od-warn{color:var(--due)}
+  .od-item{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--text);letter-spacing:0;text-transform:none} label.od-item{min-height:44px;cursor:pointer}
+  .od-item input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--gold)}
+  .od-q{flex:none;font-weight:600} .od-p{flex:1;min-width:0;display:grid} .od-p small{font-size:13px;color:var(--muted)} .od-p em{font-style:normal;font-weight:600;color:var(--bad)}
+  .od-sum{display:grid;gap:4px;border-top:1px solid var(--line);padding-top:10px;font-size:14px} .od-sum div,.od-log div{display:flex;justify-content:space-between;gap:12px} .od-sum .t{font-weight:600;font-size:16px}
+  .od-cust{gap:0} .od-cust h3{margin-bottom:4px} .od-cust .od-btns{margin-top:12px} .od-cust .hint{margin-top:10px}
+  .od-row{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:12px 0;color:var(--text);text-decoration:none;border-top:1px solid var(--line)}
+  .od-row small{font-size:13px;color:var(--muted)} .od-row span{font-size:16px;overflow-wrap:anywhere} .od-row em{font:600 14px var(--body);color:var(--gold-hi);text-decoration:underline}
+  .od-addr{line-height:1.45;white-space:pre-wrap}
+  .od-btns{display:flex;gap:8px} .od-btns > *{flex:1;justify-content:center;min-height:44px;text-align:center}
+  .od-link{color:var(--gold-hi);text-decoration:underline;padding:4px 0}
+  .od-log{gap:6px;font-size:14px} .od-log span:first-child{color:var(--muted)}
+  .od-more{display:grid;grid-template-columns:1fr 1fr;gap:8px} .od-more button{min-height:44px}
+  .od-foot{position:sticky;bottom:0;z-index:2;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--panel);border-top:1px solid var(--line)}
+  .od-foot button{width:100%;padding:15px;font-size:16px}
+  @media (min-width:761px){
+    .odlg{background:rgba(16,24,40,.45)} .od{width:540px;margin-left:auto}
+    .toast.has-act{bottom:90px}
+  }
 </style>
 
 </head><body class="auth-lock">
@@ -528,9 +578,8 @@
 
   <section class="tabp" id="tab-orders" hidden>
     <div class="alertcard" id="alertCard" hidden><span class="ic" aria-hidden="true">🔔</span><span class="tx" id="alertTxt"></span><span id="alertBtns" style="display:flex;gap:6px"></span></div>
-    <div class="stats" id="ordStats"></div>
-    <input id="ordSearch" type="search" placeholder="Search name, order #, phone or tracking" aria-label="Search orders" autocomplete="off">
-    <div class="chips" id="ordFilters" aria-label="Filter by status"></div>
+    <input id="ordSearch" type="search" placeholder="Search all orders" aria-label="Search orders" autocomplete="off">
+    <div class="chips" id="ordFilters" aria-label="Which orders to show"></div>
     <div class="ordlist" id="ordList"></div>
   </section>
 
@@ -574,24 +623,7 @@
   </section>
 </div>
 
-<div class="dlg" id="labelDlg" role="dialog" aria-modal="true" aria-labelledby="lblTitle" hidden>
-  <div class="dlg-card">
-    <div class="dlg-top"><h2 id="lblTitle">Shipping label</h2><button type="button" class="ghost" id="lblClose" aria-label="Close">✕</button></div>
-    <div class="p-k" style="color:var(--muted)">Ship to</div>
-    <pre class="lbl" id="lblTo"></pre>
-    <p class="hint" id="lblPkg"></p>
-    <div class="btns">
-      <button type="button" class="primary" id="lblCopy">Copy address</button>
-      <a class="btnlink" href="https://www.ups.com/ship" target="_blank" rel="noopener">Open UPS shipping</a>
-    </div>
-    <label>UPS tracking number<input id="lblTrack" class="mono" autocomplete="off"></label>
-    <div class="btns">
-      <button type="button" id="lblSaveTrack">Save tracking</button>
-      <button type="button" class="primary" id="lblShip">Mark shipped</button>
-    </div>
-    <p class="flash ok" id="lblMsg" role="status"></p>
-  </div>
-</div>
+<div class="odlg" id="ordDlg" role="dialog" aria-modal="true" aria-labelledby="odName" hidden><div class="od" id="ordView"></div></div>
 
 <div class="dlg" id="qsRcptDlg" role="dialog" aria-modal="true" aria-labelledby="qrTitle" hidden>
   <div class="dlg-card">
@@ -833,19 +865,19 @@ $("clearBtn").onclick = () => {
 };
 
 // ----- Totals -----
-function calc(){
-  const lines = items.filter(it => byId[it.pid]).map(it => ({ ...byId[it.pid], qty:it.qty, price: unitPrice(it), amount: unitPrice(it) * it.qty }));
+function totalsFor(list, pay, disc, ship){
+  const lines = list.filter(it => byId[it.pid]).map(it => ({ ...byId[it.pid], qty:it.qty, price: unitPrice(it), amount: unitPrice(it) * it.qty }));
   const subtotal = lines.reduce((s, l) => s + l.amount, 0);
-  const pay = $("payMethod").value;
-  const volPct = $("dVol10").checked ? VOL10_PCT : $("dVol5").checked ? VOL5_PCT : 0;
-  const payPct = oldPayDisc ? OLD_PAY_PCT : 0;
-  const giftPct = $("dGift").checked ? GIFT_PCT : 0;
+  const volPct = disc.vol10 ? VOL10_PCT : disc.vol5 ? VOL5_PCT : 0;
+  const payPct = disc.pay ? OLD_PAY_PCT : 0;
+  const giftPct = disc.gift ? GIFT_PCT : 0;
   const payLabel = pay === "Card" ? "Zelle/Crypto" : pay;
   const volAmt = subtotal * volPct, payAmt = subtotal * payPct, giftAmt = subtotal * giftPct;
-  const shipping = lines.length ? Math.max(0, parseFloat($("shipping").value) || 0) : 0;
+  const shipping = lines.length ? Math.max(0, parseFloat(ship) || 0) : 0;
   const total = lines.length ? subtotal - volAmt - payAmt - giftAmt + shipping : 0;
   return { lines, subtotal, pay, payLabel, volPct, payPct, giftPct, volAmt, payAmt, giftAmt, shipping, total };
 }
+const calc = () => totalsFor(items, $("payMethod").value, { vol5: $("dVol5").checked, vol10: $("dVol10").checked, gift: $("dGift").checked, pay: oldPayDisc }, $("shipping").value);
 // Old orders can carry a method that is no longer offered (Crypto); show it for that order only
 function setPayMethod(p){
   const sel = $("payMethod");
@@ -859,13 +891,13 @@ $("dVol5").addEventListener("change", () => { if ($("dVol5").checked) $("dVol10"
 $("dVol10").addEventListener("change", () => { if ($("dVol10").checked) $("dVol5").checked = false; update(); });
 ["dGift"].forEach(k => $(k).addEventListener("change", update));
 
+const sellerInfo = () => ({ zelle:$("setZelle").value.trim(), card:$("setCard").value.trim(), wa:$("setWa").value.trim() || DEFAULT_WA });
+const payDetails = (pay, s) => pay === "Zelle" ? s.zelle : s.card;
 function docData(){
-  const c = calc();
+  const c = calc(), s = sellerInfo();
   const type = document.querySelector('input[name=docType]:checked').value;
-  const s = { zelle:$("setZelle").value.trim(), card:$("setCard").value.trim(), wa:$("setWa").value.trim() || DEFAULT_WA };
-  const payHow = c.pay === "Zelle" ? s.zelle : s.card;
   return {
-    ...c, type, s, payHow,
+    ...c, type, s, payHow: payDetails(c.pay, s),
     orderId: $("orderId").value.trim() || "(no order #)",
     date: $("orderDate").value || today(),
     name: $("cName").value.trim(), email: $("cEmail").value.trim(), phone: $("cPhone").value.trim(),
@@ -886,7 +918,7 @@ function renderPreview(){
     ? d.lines.map(l => `<tr><td>${esc(l.name)}<br><span style="color:var(--paper-muted)">${esc(l.spec)}</span></td><td class="r">${l.qty}</td><td class="r">${money2(l.price)}</td><td class="r">${money2(l.amount)}</td></tr>`).join("")
     : `<tr><td colspan="4" style="color:var(--paper-muted)">No items yet</td></tr>`;
   const payBox = isR
-    ? `<div class="p-box"><b>Payment received</b><div>Paid by ${esc(d.pay)} on ${esc(niceDate(d.paidDate))}. Thank you.</div>${d.tracking ? `<div>UPS tracking: <span class="mono">${esc(d.tracking)}</span></div>` : `<div style="color:var(--paper-muted)">Tracking number will follow by WhatsApp.</div>`}</div>`
+    ? `<div class="p-box"><b>Payment received</b><div>Paid by ${esc(d.pay)} on ${esc(niceDate(d.paidDate))}. Thank you.</div>${d.tracking ? `<div>UPS tracking: <span class="mono">${esc(d.tracking)}</span></div>` : `<div style="color:var(--paper-muted)">Your tracking number will follow.</div>`}</div>`
     : `<div class="p-box"><b>How to pay · ${esc(d.pay)}</b><div class="p-v">${d.payHow ? esc(d.payHow) : `<span style="color:#b8742a">Add your ${esc(d.pay)} details in step 5.</span>`}</div><div>Put <b style="letter-spacing:0;text-transform:none;color:var(--paper-ink)" class="mono">${esc(d.orderId)}</b> in the payment note. Your order ships once payment lands.</div></div>`;
   $("paper").innerHTML = `
     <div class="p-head">
@@ -1044,7 +1076,7 @@ function buildPdf(d){
   const boxLines = [];
   if (isR) {
     boxLines.push(`Paid by ${d.pay} on ${niceDate(d.paidDate)}. Thank you for your order.`);
-    boxLines.push(d.tracking ? `UPS tracking: ${d.tracking}` : "Your tracking number will follow by WhatsApp.");
+    boxLines.push(d.tracking ? `UPS tracking: ${d.tracking}` : "Your tracking number will follow.");
   } else {
     doc.setFontSize(10.5);
     (d.payHow ? doc.splitTextToSize(clean(d.payHow), R - M - 28) : [`(add your ${d.pay} details)`]).forEach(t => boxLines.push(t));
@@ -1100,11 +1132,14 @@ const cloudPush = k => { if (window.OpsSync) OpsSync.push(k); };
 const saveOrders = () => { store(ORDERS_KEY, orders); cloudPush("orders"); };
 const saveInv = () => { store(INV_KEY, inv); cloudPush("inventory"); };
 
-function toast(msg){
+// act: { label, fn } puts a button on the message (Undo, Open)
+function toast(msg, act){
   let t = document.querySelector(".toast");
   if (!t) { t = document.createElement("div"); t.className = "toast"; t.setAttribute("role","status"); document.body.appendChild(t); }
-  t.textContent = msg; t.classList.add("show");
-  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2600);
+  t.textContent = msg; t.classList.toggle("has-act", !!act); t.classList.add("show");
+  const hide = () => t.classList.remove("show", "has-act");
+  if (act) { const b = document.createElement("button"); b.type = "button"; b.textContent = act.label; b.onclick = () => { hide(); act.fn(); }; t.append(b); }
+  clearTimeout(t._h); t._h = setTimeout(hide, act ? 7000 : 2600);
 }
 
 // ----- Tabs -----
@@ -1250,7 +1285,7 @@ function saveCurrentOrder(silent){
     orders.unshift({ ...rec, status: isR ? "paid" : "awaiting", created: new Date().toISOString(), updated: new Date().toISOString(), deducted: false });
   }
   saveOrders(); renderOrderCount();
-  if (!silent) toast(`Saved ${rec.id} to Orders`);
+  if (!silent) toast(`Saved ${rec.id} to Orders`, { label: "Open", fn: () => goOrder(rec.id) });
   return rec.id;
 }
 function loadOrderIntoInvoice(o, asReceipt){
@@ -1266,7 +1301,8 @@ function loadOrderIntoInvoice(o, asReceipt){
   $("paidDate").value = o.paidDate || today(); $("tracking").value = o.tracking || "";
   msgDiscounts = null; $("paste").value = ""; flash("parseMsg", `Loaded ${o.id} from Orders.`, "ok");
   renderItems(); update();
-  // coming from Orders: the phone's back button returns to Orders instead of leaving the site
+  // coming from an order: the phone's back button returns to that order instead of leaving the site
+  hideOrder();
   if (!$("tab-orders").hidden) { try { history.pushState({ fromOrders: 1 }, "", location.pathname); } catch (e) {} }
   showTab("invoice");
 }
@@ -1278,7 +1314,9 @@ function pdfFile(){
   if (!d.name || !d.addr) { flash("dlMsg", "Add the customer's name and shipping address first (step 2).", "warn"); return null; }
   if (!window.jspdf) { flash("dlMsg", "The PDF tool didn't load. Check your connection and reload.", "bad"); return null; }
   if (!$("orderId").value.trim()) { $("orderId").value = newOrderId(); update(); }
-  const dd = docData();
+  return pdfOf(docData());
+}
+function pdfOf(dd){
   const name = `Spartan-${dd.type === "receipt" ? "Receipt" : "Invoice"}-${dd.orderId.replace(/[^A-Za-z0-9-]/g, "")}.pdf`;
   const blob = buildPdf(dd).output("blob");
   return { dd, name, file: new File([blob], name, { type: "application/pdf" }), blob };
@@ -1287,26 +1325,36 @@ function downloadBlob(blob, name){
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
+const docText = d => d.type === "receipt"
+  ? `Spartan Biolabs receipt ${d.orderId}. Thank you for your order.`
+  : `Spartan Biolabs invoice ${d.orderId}. Total due ${money2(d.total)}.`;
+// "shared", "cancelled", or "downloaded" / "nofiles" when the file was saved to this device instead
+async function shareFile(f){
+  if (!(navigator.canShare && navigator.canShare({ files: [f.file] }))) { downloadBlob(f.blob, f.name); return "nofiles"; }
+  try { await navigator.share({ files: [f.file], title: f.name, text: docText(f.dd) }); return "shared"; }
+  catch (e) { if (e && e.name === "AbortError") return "cancelled"; downloadBlob(f.blob, f.name); return "downloaded"; }
+}
 $("shareBtn").onclick = async () => {
   const f = pdfFile(); if (!f) return;
   saveCurrentOrder(true);
-  const text = f.dd.type === "receipt"
-    ? `Spartan Biolabs receipt ${f.dd.orderId}. Thank you for your order.`
-    : `Spartan Biolabs invoice ${f.dd.orderId}. Total due ${money2(f.dd.total)}.`;
-  if (navigator.canShare && navigator.canShare({ files: [f.file] })) {
-    try { await navigator.share({ files: [f.file], title: f.name, text }); flash("dlMsg", `Shared ${f.name}. Saved to Orders.`, "ok"); }
-    catch (e) { if (e && e.name !== "AbortError") { downloadBlob(f.blob, f.name); flash("dlMsg", "Sharing didn't open, so the PDF was downloaded instead.", "warn"); } }
-  } else {
-    downloadBlob(f.blob, f.name);
-    flash("dlMsg", "This browser can't share files, so the PDF was downloaded. Open this page in Chrome to share directly.", "warn");
-  }
+  const r = await shareFile(f);
+  if (r === "shared") flash("dlMsg", `Shared ${f.name}. Saved to Orders.`, "ok");
+  if (r === "downloaded") flash("dlMsg", "Sharing didn't open, so the PDF was downloaded instead.", "warn");
+  if (r === "nofiles") flash("dlMsg", "This browser can't share files, so the PDF was downloaded. Open this page in Chrome to share directly.", "warn");
 };
 $("dlBtn").onclick = () => { const f = pdfFile(); if (!f) return; saveCurrentOrder(true); downloadBlob(f.blob, f.name); flash("dlMsg", `Downloaded ${f.name}. Saved to Orders.`, "ok"); };
 $("saveBtn").onclick = () => { if (saveCurrentOrder(false)) flash("dlMsg", "", ""); };
 
-// ----- Orders -----
-let ordFilter = "open", ordQuery = "";
+// ----- Orders: a to-do list, and one page per order that leads with its next step -----
+let ordFilter = "todo", ordQuery = "";
 const OPEN = ["awaiting","paid","packed"];
+const VIEWS = [
+  { id:"todo", label:"To do",      st: OPEN },
+  { id:"way",  label:"On the way", st: ["shipped"] },
+  { id:"done", label:"Done",       st: ["delivered","cancelled"] },
+  { id:"all",  label:"All",        st: STATUSES.map(s => s.id) }
+];
+const STEPS = [["awaiting","Ordered"], ["paid","Paid"], ["packed","Packed"], ["shipped","Shipped"], ["delivered","Delivered"]];
 function renderOrderCount(){
   const open = orders.filter(o => OPEN.includes(o.status)).length;
   $("ordCount").textContent = open ? String(open) : "";
@@ -1315,93 +1363,121 @@ function renderOrderCount(){
 }
 function orderTotals(o){ return money2(o.total || 0); }
 function vialCount(o){ return (o.items || []).reduce((s, it) => s + it.qty, 0); }
+const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const shipOrders = () => orders.filter(o => o.source !== "quick");   // quick sales live on their own tab
+const isNew = o => o.source === "web" && o.status === "awaiting" && !o.seen;   // nobody on the team has opened it yet
+const when = iso => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleString("en-US", { month:"short", day:"numeric", hour:"numeric", minute:"2-digit" }); };
+function ago(o){
+  const t = Date.parse(o.created || ""); if (isNaN(t)) return niceDate(o.date);
+  const m = Math.max(0, Math.round((Date.now() - t) / 6e4));
+  return m < 1 ? "just now" : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} hr ago` : m < 10080 ? `${plural(Math.round(m / 1440), "day")} ago` : niceDate(o.date);
+}
+
+function ordRow(o){
+  const its = o.items || [], p = its[0] && byId[its[0].pid];
+  const what = its.length ? `${its[0].qty} × ${p ? label(p) : its[0].pid}${its.length > 1 ? ` + ${its.length - 1} more` : ""}` : "No items";
+  const late = o.status === "awaiting" && Date.now() - Date.parse(o.created || "") > 2 * 864e5;
+  const bits = [`<span${late ? ' class="late"' : ""}>${esc(ago(o))}</span>`, esc(o.pay || "")];
+  if (o.said && o.said.st === o.status) bits.push("messaged");
+  return `<button type="button" class="orow${isNew(o) ? " new" : ""}" data-id="${esc(o.id)}">
+    <span class="orow-l"><b>${esc(o.name || "No name")}</b><span>${esc(what)}</span><small>${bits.filter(Boolean).join(" · ")}</small></span>
+    <span class="orow-r"><b class="mono">${orderTotals(o)}</b>${isNew(o) ? '<span class="pill new">New</span>' : `<span class="pill st-${o.status}">${o.status === "awaiting" ? "Unpaid" : stLabel(o.status)}</span>`}</span>
+  </button>`;
+}
 function renderOrders(){
-  const orders = shipOrders();
-  const counts = Object.fromEntries(STATUSES.map(s => [s.id, orders.filter(o => o.status === s.id).length]));
-  const filters = [["open", "Open", orders.filter(o => OPEN.includes(o.status)).length], ["all", "All", orders.length], ...STATUSES.map(s => [s.id, s.label, counts[s.id]])];
-  $("ordFilters").innerHTML = filters.map(([id, lab, n]) => `<button type="button" class="chip" aria-pressed="${ordFilter === id}" data-f="${id}">${lab} <span>${n}</span></button>`).join("");
-  const q = ordQuery.toLowerCase();
-  const list = orders.filter(o => ordFilter === "all" ? true : ordFilter === "open" ? OPEN.includes(o.status) : o.status === ordFilter)
-    .filter(o => !q || [o.id, o.name, o.phone, o.email, o.tracking, o.addr].join(" ").toLowerCase().includes(q));
-  const due = orders.filter(o => o.status === "awaiting").reduce((s, o) => s + (o.total || 0), 0);
-  const toShip = orders.filter(o => o.status === "paid" || o.status === "packed").length;
-  $("ordStats").innerHTML = `<div><b>${orders.filter(o => OPEN.includes(o.status)).length}</b><span>Open orders</span></div><div><b>${toShip}</b><span>Ready to ship</span></div><div><b>${money(due)}</b><span>Awaiting payment</span></div>`;
-  if (!orders.length) { $("ordList").innerHTML = `<div class="empty"><b>No orders yet</b>Build an invoice and tap Save order or Share, and it shows up here.</div>`; return; }
-  if (!list.length) { $("ordList").innerHTML = `<div class="empty"><b>Nothing here</b>No orders match this filter.</div>`; return; }
-  $("ordList").innerHTML = list.map(o => {
-    const lines = (o.items || []).map(it => { const p = byId[it.pid]; return p ? `${it.qty} × ${esc(p.name)} ${esc(p.spec)}` : ""; }).join("<br>");
-    return `<article class="ord st-${o.status}" data-id="${esc(o.id)}">
-      <div class="ord-top">
-        <div><div class="ord-id mono">${esc(o.id)}</div><div class="ord-name">${esc(o.name || "")}</div></div>
-        <div class="ord-right"><span class="pill st-${o.status}">${stLabel(o.status)}</span>${o.source === "web" ? '<span class="pill web" title="Placed on the website">Website</span>' : ""}<b class="mono">${orderTotals(o)}</b></div>
-      </div>
-      <div class="ord-lines">${lines}</div>
-      ${o.email || o.phone ? `<div class="ord-contact">${o.email ? `<a href="mailto:${esc(encodeURIComponent(o.email).replace(/%40/g, "@"))}?subject=${encodeURIComponent("Spartan Biolabs order " + o.id)}">${esc(o.email)}</a>` : ""}${o.phone ? `<a href="tel:${esc(String(o.phone).replace(/[^\d+]/g, ""))}">${esc(o.phone)}</a>` : ""}</div>` : ""}
-      <div class="ord-meta">${esc(niceDate(o.date))} · ${esc(o.pay || "")} · ${vialCount(o)} item${vialCount(o) === 1 ? "" : "s"}${o.tracking ? ` · UPS <span class="mono">${esc(o.tracking)}</span>` : ""}</div>
-      <div class="ord-steps" role="group" aria-label="Set status">${STATUSES.map(s => `<button type="button" data-act="status" data-st="${s.id}" aria-pressed="${o.status === s.id}">${s.label}</button>`).join("")}</div>
-      <div class="ord-track"><input class="mono" data-act="trackinput" placeholder="UPS tracking number" value="${esc(o.tracking || "")}" aria-label="UPS tracking for ${esc(o.id)}"><button type="button" data-act="savetrack">Save</button></div>
-      <div class="ord-acts">
-        <button type="button" data-act="label">Shipping label</button>
-        <button type="button" data-act="receipt">Receipt PDF</button>
-        <button type="button" data-act="open">Edit</button>
-        <button type="button" data-act="delete" class="danger admin-only">Delete</button>
-      </div>
-      <div class="ord-confirm" hidden><span>Delete ${esc(o.id)} for good?</span><button type="button" data-act="nodel">Keep</button><button type="button" data-act="yesdel" class="danger">Delete</button></div>
-    </article>`;
-  }).join("");
+  const all = shipOrders(), q = ordQuery.trim().toLowerCase(), view = VIEWS.find(v => v.id === ordFilter) || VIEWS[0];
+  $("ordFilters").innerHTML = VIEWS.map(v => `<button type="button" class="chip" aria-pressed="${!q && v === view}" data-f="${v.id}">${v.label} <span>${all.filter(o => v.st.includes(o.status)).length}</span></button>`).join("");
+  const group = (title, list, note) => list.length ? `<section class="ogrp"><h2>${title}<span>${note || list.length}</span></h2><div class="orows">${list.map(ordRow).join("")}</div></section>` : "";
+  const sum = list => `${list.length} · ${money(list.reduce((s, o) => s + (o.total || 0), 0))}`;
+  let html;
+  if (!all.length) html = `<div class="empty"><b>No orders yet</b>Website orders land here on their own. Invoices you save show up here too.</div>`;
+  else if (q) {                                          // a search looks through every order, whatever is picked above
+    const hit = all.filter(o => [o.id, o.name, o.phone, o.email, o.tracking, o.addr].join(" ").toLowerCase().includes(q));
+    html = group("Search results", hit) || `<div class="empty"><b>No match</b>Try a name, order number, phone, email or tracking number.</div>`;
+  } else if (view.id === "todo") {
+    const by = f => all.filter(f), oldest = l => l.slice().reverse();
+    html = group("New", by(isNew))
+      + group("Pack and ship", oldest(by(o => o.status === "paid" || o.status === "packed")))
+      + (l => group("Waiting for payment", l, sum(l)))(by(o => o.status === "awaiting" && !isNew(o)))
+      || `<div class="empty"><b>All caught up</b>Nothing to collect, pack or ship.</div>`;
+  } else html = group(view.label, all.filter(o => view.st.includes(o.status))) || `<div class="empty"><b>Nothing here</b></div>`;
+  $("ordList").innerHTML = html;
+  if (!$("ordDlg").hidden) renderOrder();
 }
-$("ordFilters").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (!b) return; ordFilter = b.dataset.f; renderOrders(); });
+$("ordFilters").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (!b) return; ordFilter = b.dataset.f; ordQuery = $("ordSearch").value = ""; renderOrders(); });
 $("ordSearch").addEventListener("input", e => { ordQuery = e.target.value; renderOrders(); });
+$("ordList").addEventListener("click", e => { const b = e.target.closest(".orow"); if (b) openOrder(b.dataset.id); });
 
-function setStatus(o, st){
-  const shippedNow = (st === "shipped" || st === "delivered");
-  if (shippedNow && !o.deducted) {
-    (o.items || []).forEach(it => { if (inv[it.pid]) inv[it.pid].onHand = Math.max(0, (inv[it.pid].onHand || 0) - it.qty); });
-    o.deducted = true; saveInv();
-    toast(`${vialCount(o)} item${vialCount(o) === 1 ? "" : "s"} taken out of inventory`);
+// ----- Status: every change can be undone, stock included -----
+function moveStock(o, out){
+  if (out) {
+    o.took = {};                                         // what really left the shelf (a count never goes below 0)
+    (o.items || []).forEach(it => { const r = inv[it.pid]; if (!r) return; const n = Math.min(r.onHand || 0, it.qty); r.onHand = (r.onHand || 0) - n; o.took[it.pid] = (o.took[it.pid] || 0) + n; });
+  } else {
+    const back = o.took || (o.items || []).reduce((m, it) => (m[it.pid] = (m[it.pid] || 0) + it.qty, m), {});
+    Object.entries(back).forEach(([pid, n]) => { if (inv[pid]) inv[pid].onHand = (inv[pid].onHand || 0) + n; });
+    delete o.took;
   }
-  if (st === "cancelled" && o.deducted) {
-    (o.items || []).forEach(it => { if (inv[it.pid]) inv[it.pid].onHand = (inv[it.pid].onHand || 0) + it.qty; });
-    o.deducted = false; saveInv();
-    toast("Items put back into inventory");
-  }
-  if (st === "paid" && !o.paidDate) o.paidDate = today();
-  if (st === "shipped" && !o.shippedAt) o.shippedAt = new Date().toISOString();
-  o.status = st; o.updated = new Date().toISOString();
-  saveOrders(); renderOrderCount(); renderOrders();
+  o.deducted = out; saveInv();
 }
-function waNumber(phone){ let d = String(phone || "").replace(/\D/g, ""); if (d.length === 10) d = "1" + d; return d; }
-function upsLink(t){ return "https://www.ups.com/track?tracknum=" + encodeURIComponent(t); }
-$("ordList").addEventListener("click", e => {
-  const b = e.target.closest("[data-act]"); if (!b) return;
-  const card = b.closest(".ord"); const o = orders.find(x => x.id === card.dataset.id); if (!o) return;
-  const act = b.dataset.act;
-  if (act === "status") setStatus(o, b.dataset.st);
-  else if (act === "savetrack") { o.tracking = card.querySelector("[data-act=trackinput]").value.trim(); o.updated = new Date().toISOString(); saveOrders(); renderOrders(); toast("Tracking saved"); }
-  else if (act === "label") openLabel(o);
-  else if (act === "receipt") loadOrderIntoInvoice(o, true);
-  else if (act === "open") loadOrderIntoInvoice(o);
-  else if (act === "notify") {
-    const first = (o.name || "").split(/\s+/)[0] || "there";
-    // link straight to the store's guided review with this order number filled in
-    const rateLink = new URL("../../", location.href).href.replace(/\/$/, "/") + "#review/" + encodeURIComponent(o.id);
-    const msg = o.status === "delivered"
-      ? `Hi ${first}, your Spartan Biolabs order ${o.id} was delivered. Thank you for ordering!\nHow did we do? Rate your order in 30 seconds (packaging, shipping and service): ${rateLink}`
-      : o.status === "shipped"
-      ? `Hi ${first}, your Spartan Biolabs order ${o.id} has shipped via UPS.${o.tracking ? `\nTracking: ${upsLink(o.tracking)}` : ""}\nThe COA for your lot is in the box. Research use only.\nOnce it arrives, rate your order in 30 seconds: ${rateLink}`
-      : o.status === "paid" || o.status === "packed"
-      ? `Hi ${first}, payment for order ${o.id} is received. Thank you! We'll send your UPS tracking as soon as it ships.`
-      : `Hi ${first}, just checking in on order ${o.id}. Total due is ${orderTotals(o)}. Your invoice has the payment details.`;
-    window.open(`https://wa.me/${waNumber(o.phone)}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
-  }
-  else if (act === "delete") card.querySelector(".ord-confirm").hidden = false;
-  else if (act === "nodel") card.querySelector(".ord-confirm").hidden = true;
-  else if (act === "yesdel") { orders = orders.filter(x => x.id !== o.id); saveOrders(); renderOrderCount(); renderOrders(); toast(`Deleted ${o.id}`); }
-});
+function setStatus(o, st){
+  if (o.status === st) return;
+  const F = ["status", "paidDate", "shippedAt", "deliveredAt"], before = F.map(k => o[k]), had = !!o.deducted, now = new Date().toISOString();
+  const gone = st === "shipped" || st === "delivered";
+  if (gone !== had) moveStock(o, gone);
+  if (st === "paid" && !o.paidDate) o.paidDate = today();
+  if (st === "shipped" && !o.shippedAt) o.shippedAt = now;
+  if (st === "delivered") o.deliveredAt = now;
+  o.status = st; o.updated = now;
+  saveOrders(); renderOrderCount(); renderOrders();
+  if (!$("ordDlg").hidden) $("ordDlg").scrollTop = 0;
+  toast(`${stLabel(st)}${gone && !had ? ", stock taken out" : !gone && had ? ", stock put back" : ""}`, { label: "Undo", fn: () => {
+    const x = orders.find(y => y.id === o.id); if (!x) return;
+    if (!!x.deducted !== had) moveStock(x, had);
+    F.forEach((k, i) => { if (before[i] === undefined) delete x[k]; else x[k] = before[i]; });
+    x.updated = new Date().toISOString();
+    saveOrders(); renderOrderCount(); renderOrders();
+  } });
+}
 
-// ----- Shipping label helper -----
-let labelOrder = null;
+// ----- What to say to the customer at each step -----
+const upsLink = t => "https://www.ups.com/track?tracknum=" + encodeURIComponent(t);
+function orderMessage(o){
+  const hi = `Hi ${(o.name || "").trim().split(/\s+/)[0] || "there"}, `;
+  const rate = new URL("../../", location.href).href + "#review/" + encodeURIComponent(o.id);   // the store's guided review for this order
+  if (o.status === "delivered") return `${hi}your Spartan Biolabs order ${o.id} was delivered. Thank you for ordering!\nHow did we do? Rate your order in 30 seconds: ${rate}`;
+  if (o.status === "shipped") return `${hi}your Spartan Biolabs order ${o.id} has shipped via UPS.${o.tracking ? `\nTracking: ${upsLink(o.tracking)}` : ""}\nThe COA for your lot is in the box. Research use only.`;
+  if (o.status === "cancelled") return `${hi}your Spartan Biolabs order ${o.id} has been cancelled. Reply here with any questions.`;
+  if (o.status !== "awaiting") return `${hi}payment for your Spartan Biolabs order ${o.id} is received. Thank you! We'll send your UPS tracking as soon as it ships.`;
+  const how = payDetails(o.pay, sellerInfo());
+  return `${hi}this is Spartan Biolabs. We have your order ${o.id}. The total is ${orderTotals(o)}.${how ? `\nPay by ${o.pay}: ${how}` : ""}\nPlease put ${o.id} in the payment note. Your order ships once payment lands.`;
+}
+const drafts = new Map(), ticked = new Set();            // edited messages and ticked-off items, kept while this page is open
+const draftKey = o => o.id + "|" + o.status;
+const draftOf = o => drafts.get(draftKey(o)) ?? orderMessage(o);
+const telOf = o => String(o.phone || "").replace(/[^\d+]/g, "");
+const smsHref = o => `sms:${telOf(o)}?&body=${encodeURIComponent(draftOf(o))}`;      // "?&" is read by both iPhone and Android
+const mailHref = o => `mailto:${encodeURIComponent(o.email).replace(/%40/g, "@")}?subject=${encodeURIComponent("Spartan Biolabs order " + o.id)}&body=${encodeURIComponent(draftOf(o).replace(/\n/g, "\r\n"))}`;
+function noteSaid(o, how){
+  o.said = { st: o.status, how, at: new Date().toISOString() };
+  saveOrders(); if (window.OpsSync) OpsSync.push("orders", true);   // before the phone switches to the other app
+}
+
+// ----- Invoice or receipt PDF straight from the order -----
+const orderSums = o => totalsFor(o.items || [], o.pay, o.disc || {}, o.shipping ?? DEFAULT_SHIPPING);
+// today's price list no longer adds up to what this order was placed at
+const pricesMoved = o => Math.abs(orderSums(o).total - (o.total || 0)) > 0.01;
+const docKind = o => o.paidDate || !["awaiting","cancelled"].includes(o.status) ? "receipt" : "invoice";
+async function shareOrderPdf(o){
+  if (pricesMoved(o)) { toast("Check the prices first, then share it from here"); loadOrderIntoInvoice(o, docKind(o) === "receipt"); return; }
+  if (!window.jspdf) { toast("The PDF tool didn't load. Check your connection and reload."); return; }
+  const s = sellerInfo();
+  const r = await shareFile(pdfOf({ ...orderSums(o), type: docKind(o), s, payHow: payDetails(o.pay, s), orderId: o.id, date: o.date || today(),
+    name: o.name || "", email: o.email || "", phone: o.phone || "", addr: o.addr || "", notes: o.notes || "", paidDate: o.paidDate || today(), tracking: o.tracking || "" }));
+  if (r === "downloaded" || r === "nofiles") toast("PDF downloaded");
+}
+
+// ----- Shipping address -----
 function addrLines(raw){
   const t = String(raw || "").trim();
   if (t.includes("\n")) return t.split("\n").map(x => x.trim()).filter(Boolean);
@@ -1410,39 +1486,136 @@ function addrLines(raw){
   if (m) return [...m[1].split(",").map(x => x.trim()).filter(Boolean), `${m[2].trim()}, ${m[3].toUpperCase()} ${m[4]}`];
   return [t];
 }
+const mapsLink = o => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(addrLines(o.addr).join(", "));
 function labelText(o){
   const lines = addrLines(o.addr);
   return [String(o.name || "").toUpperCase(), ...lines].filter(Boolean).join("\n");
 }
-function openLabel(o){
-  labelOrder = o;
-  $("lblTo").textContent = labelText(o);
-  $("lblPkg").textContent = `Order ${o.id} · ${vialCount(o)} item${vialCount(o) === 1 ? "" : "s"} · UPS (up to 6×4×3 in, 4 lb for Simple Rate)`;
-  $("lblTrack").value = o.tracking || ""; $("lblMsg").textContent = "";
-  $("labelDlg").hidden = false; document.body.classList.add("modal-open"); $("lblCopy").focus();
-  if (!(history.state && history.state.label)) { try { history.pushState({ label: 1 }, "", location.href); } catch (e) {} }
+
+// ----- The order page -----
+let ordOpen = "", ordWanted = "";
+const NEXT = {
+  awaiting: { title:"Collect payment",  go:"paid",      btn:"Mark paid" },
+  paid:     { title:"Pack the order",   go:"packed",    btn:"Mark packed" },
+  packed:   { title:"Ship the order",   go:"shipped",   btn:"Mark shipped" },
+  shipped:  { title:"On its way",       go:"delivered", btn:"Mark delivered" },
+  delivered:{ title:"Delivered" },
+  cancelled:{ title:"Cancelled" }
+};
+const trackHint = t => /^1Z/i.test(t) && t.length !== 18 ? `UPS numbers that start with 1Z have 18 characters. This one has ${t.length}.` : "";
+function renderOrder(){
+  const o = orders.find(x => x.id === ordOpen); if (!o) { closeOrder(); return; }
+  const nx = NEXT[o.status] || NEXT.awaiting, at = STEPS.findIndex(s => s[0] === o.status), c = orderSums(o), moved = pricesMoved(o);
+  const first = (o.name || "").trim().split(/\s+/)[0] || "the customer";
+  const steps = o.status === "cancelled" ? "" : `<div class="od-steps" role="group" aria-label="Order step">${STEPS.map(([id, t], i) =>
+    `<button type="button" data-act="status" data-st="${id}" class="${i < at ? "past" : i === at ? "now" : ""}" ${i === at ? 'aria-current="step"' : ""}><i>${i < at || o.status === "delivered" ? "✓" : ""}</i>${t}</button>`).join("")}</div>`;
+  const itemRows = (o.items || []).map((it, i) => {
+    const p = byId[it.pid], have = inv[it.pid] ? inv[it.pid].onHand || 0 : 0, short = !o.deducted && OPEN.includes(o.status) && have < it.qty, k = o.id + "|" + i;
+    const txt = `<span class="od-q mono">${it.qty} ×</span><span class="od-p"><b>${esc(p ? p.name : it.pid)}</b><small>${esc(p ? p.spec : "")}${short ? ` <em>${have ? `only ${have} in stock` : "none in stock"}</em>` : ""}</small></span>${moved || !p ? "" : `<span class="mono">${money2(unitPrice(it) * it.qty)}</span>`}`;
+    return o.status === "paid" ? `<label class="od-item"><input type="checkbox" data-tick="${esc(k)}"${ticked.has(k) ? " checked" : ""}>${txt}</label>` : `<div class="od-item">${txt}</div>`;
+  }).join("");
+  const off = c.volAmt + c.payAmt + c.giftAmt;
+  const itemsCard = `<section class="od-card"><h3>${plural(vialCount(o), "item")}</h3>${itemRows}
+    <div class="od-sum">${moved ? `<p class="hint">Your price list has changed since this order. It was placed at ${orderTotals(o)}.</p>`
+      : `${off ? `<div><span>Discounts</span><span class="mono">-${money2(off)}</span></div>` : ""}<div><span>Shipping</span><span class="mono">${money2(c.shipping)}</span></div>`}
+      <div class="t"><span>Total, ${esc(o.pay || "")}</span><span class="mono">${orderTotals(o)}</span></div></div></section>`;
+  // everything about the customer, each line tappable
+  const custCard = `<section class="od-card od-cust"><h3>Customer</h3>
+    ${o.phone ? `<a class="od-row" href="tel:${esc(telOf(o))}"><small>Phone</small><span>${esc(o.phone)}</span><em>Call</em></a>` : ""}
+    ${o.email ? `<a class="od-row" data-act="email" href="${esc(mailHref(o))}"><small>Email</small><span>${esc(o.email)}</span><em>Email</em></a>` : ""}
+    <a class="od-row" href="${esc(mapsLink(o))}" target="_blank" rel="noopener"><small>Ship to</small><span class="od-addr">${esc(labelText(o))}</span><em>Map</em></a>
+    <div class="od-btns"><button type="button" data-act="copyaddr">Copy address</button><a class="btnlink" data-act="ups" href="https://www.ups.com/ship" target="_blank" rel="noopener">Ship with UPS</a></div>
+    ${o.phone || o.email ? "" : `<p class="hint">No phone or email here. Orders typed into Ops keep only the name and address.</p>`}</section>`;
+  const trackCard = o.status === "awaiting" || o.status === "cancelled" ? "" : `<section class="od-card"><label>UPS tracking number<input id="odTrack" class="mono" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(o.tracking || "")}"></label>
+    <p class="hint" id="odTrackHint">${esc(trackHint(o.tracking || ""))}</p><a class="od-link" id="odTrackLink" href="${esc(upsLink(o.tracking || ""))}" target="_blank" rel="noopener"${o.tracking ? "" : " hidden"}>Track on UPS</a></section>`;
+  const said = o.said && o.said.st === o.status ? `<p class="hint">${{ text:"Text opened", email:"Email opened", copy:"Message copied" }[o.said.how] || "Messaged"} ${esc(when(o.said.at))}</p>` : "";
+  const noPay = o.status === "awaiting" && !payDetails(o.pay, sellerInfo()) ? `<p class="hint od-warn">Your ${esc(o.pay)} details aren't filled in yet, so this message leaves them out. Add them in the Invoice tab, step 5.</p>` : "";
+  const msgCard = `<section class="od-card"><h3>Message ${esc(first)}</h3>
+    <textarea id="odMsg" rows="5" aria-label="Message to the customer">${esc(draftOf(o))}</textarea>${noPay}
+    <div class="od-btns">${o.phone ? `<a class="btnlink" data-act="text" href="${esc(smsHref(o))}">Text</a>` : ""}${o.email ? `<a class="btnlink" data-act="email" href="${esc(mailHref(o))}">Email</a>` : ""}<button type="button" data-act="copymsg">Copy</button></div>${said}</section>`;
+  // what this step needs comes first
+  const cards = { paid: [itemsCard, custCard, trackCard, msgCard], packed: [custCard, trackCard, itemsCard, msgCard], shipped: [msgCard, custCard, trackCard, itemsCard], delivered: [msgCard, custCard, itemsCard, trackCard] }[o.status] || [custCard, itemsCard, msgCard];
+  const log = [["Ordered", o.created ? when(o.created) : niceDate(o.date)], ["Paid", niceDate(o.paidDate)], ["Shipped", o.shippedAt && when(o.shippedAt)], ["Delivered", o.deliveredAt && when(o.deliveredAt)]].filter(x => x[1]);
+  const a = document.activeElement, back = a && a.closest("#ordView") && a.dataset.act;
+  $("ordView").innerHTML = `
+    <header class="od-head"><button type="button" class="ghost" data-act="close" aria-label="Back to orders">←</button>
+      <div><h2 id="odName">${esc(o.name || "No name")}</h2><span class="mono">${esc(o.id)}</span></div>
+      <b class="mono">${orderTotals(o)}</b></header>
+    <div class="od-body">
+      ${steps}
+      <div class="od-next"><b>${nx.title}</b><span>${esc({ awaiting: `${orderTotals(o)} by ${o.pay || "Zelle"}. Send the details, then mark it paid when the money lands.`,
+        paid: "Tick each item as it goes in the box.", packed: "Buy the label, add the tracking number, then mark it shipped.",
+        shipped: `Send ${first} the tracking.`, delivered: `All done. You can ask ${first} for a review.`, cancelled: "Nothing left to do on this order." }[o.status] || "")}</span></div>
+      ${o.notes ? `<div class="od-note"><b>Note from ${esc(first)}</b>${esc(o.notes)}</div>` : ""}
+      ${cards.join("")}
+      <section class="od-card od-log">${log.map(([k, v]) => `<div><span>${k}</span><span>${esc(v)}</span></div>`).join("")}<div><span>Came from</span><span>${o.source === "web" ? "Website" : "Typed into Ops"}</span></div></section>
+      <div class="od-more">
+        <button type="button" data-act="pdf">Share ${docKind(o)} PDF</button><button type="button" data-act="edit">Edit order</button>
+        ${o.status === "cancelled" ? '<button type="button" data-act="reopen">Reopen order</button>' : '<button type="button" class="danger" data-act="cancel">Cancel order</button>'}
+        <button type="button" class="danger admin-only" data-act="delete">Delete</button></div>
+      <div class="ord-confirm" id="odDel" hidden><span>Delete ${esc(o.id)} for good?</span><button type="button" data-act="nodel">Keep</button><button type="button" data-act="yesdel" class="danger">Delete</button></div>
+    </div>
+    ${nx.go ? `<div class="od-foot"><button type="button" class="primary" data-act="status" data-st="${nx.go}">${nx.btn}</button></div>` : ""}`;
+  if (back) { const f = $("ordView").querySelector(`[data-act="${back}"]`); if (f) f.focus({ preventScroll: true }); }
 }
-function hideLabel(){ $("labelDlg").hidden = true; document.body.classList.remove("modal-open"); labelOrder = null; }
-function closeLabel(){ hideLabel(); if (history.state && history.state.label) history.back(); }
-// phone back button: close the label first, otherwise go back to the tab in the address
-addEventListener("popstate", () => {
-  if (!$("labelDlg").hidden) { hideLabel(); return; }
-  if (!$("qsRcptDlg").hidden) { hideQsReceipt(); return; }
-  const t = location.hash.slice(1); showTab(["orders", "quick", "stock", "supply"].includes(t) ? t : "invoice");
+function openOrder(id, keepHistory){
+  const o = orders.find(x => x.id === id); if (!o) return;
+  if (isNew(o)) { o.seen = new Date().toISOString(); saveOrders(); }
+  ordOpen = id; $("ordDlg").hidden = false; document.body.classList.add("modal-open");
+  renderOrders(); $("ordDlg").scrollTop = 0;
+  $("ordView").querySelector("[data-act=close]").focus({ preventScroll: true });
+  if (!keepHistory && !(history.state && history.state.ord === id)) { try { history.pushState({ ord: id }, "", location.href); } catch (e) {} }
+}
+function hideOrder(){ if ($("ordDlg").hidden) return; $("ordDlg").hidden = true; document.body.classList.remove("modal-open"); ordOpen = ""; }
+function closeOrder(){ hideOrder(); if (history.state && history.state.ord) history.back(); }
+// from an alert or a link (#orders/SB-…): the order may still be on its way down from the cloud
+const hashOrder = () => (/^#orders\/([\w-]+)$/.exec(location.hash) || [])[1] || "";
+function goOrder(id){ hideOrder(); showTab("orders"); ordWanted = id; openWanted(); }
+function openWanted(sure){
+  if (!ordWanted) return;
+  if (orders.some(o => o.id === ordWanted)) { const id = ordWanted; ordWanted = ""; openOrder(id); }
+  else if (sure) { ordWanted = ""; toast("That order isn't in Ops anymore"); }
+}
+async function copyText(t){ try { await navigator.clipboard.writeText(t); return true; } catch (e) { toast("Couldn't copy. Press and hold the text to copy it."); return false; } }
+
+$("ordView").addEventListener("click", async e => {
+  const b = e.target.closest("[data-act]"), o = orders.find(x => x.id === ordOpen); if (!b || !o) return;
+  const act = b.dataset.act;
+  if (act === "close") closeOrder();
+  else if (act === "status") setStatus(o, b.dataset.st);
+  else if (act === "cancel") setStatus(o, "cancelled");
+  else if (act === "reopen") setStatus(o, o.paidDate ? "paid" : "awaiting");
+  else if (act === "text" || act === "email") { b.href = act === "text" ? smsHref(o) : mailHref(o); noteSaid(o, act); setTimeout(renderOrders, 400); }
+  else if (act === "copymsg") { if (await copyText(draftOf(o))) { noteSaid(o, "copy"); renderOrders(); toast("Message copied"); } }
+  else if (act === "copyaddr") { if (await copyText(labelText(o))) toast("Address copied"); }
+  else if (act === "ups") { if (await copyText(labelText(o))) toast("Address copied. Paste it into UPS."); }   // the link itself opens UPS
+  else if (act === "pdf") shareOrderPdf(o);
+  else if (act === "edit") loadOrderIntoInvoice(o);
+  else if (act === "delete") { $("odDel").hidden = false; $("odDel").scrollIntoView({ block: "center" }); }
+  else if (act === "nodel") $("odDel").hidden = true;
+  else if (act === "yesdel") { closeOrder(); orders = orders.filter(x => x.id !== o.id); saveOrders(); renderOrderCount(); renderOrders(); toast(`Deleted ${o.id}`); }
 });
-$("lblClose").onclick = closeLabel;
-$("labelDlg").addEventListener("click", e => { if (e.target === $("labelDlg")) closeLabel(); });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("labelDlg").hidden) closeLabel(); });
-$("lblCopy").onclick = async () => {
-  try { await navigator.clipboard.writeText($("lblTo").textContent); $("lblMsg").textContent = "Address copied. Paste it into UPS."; }
-  catch (e) { const r = document.createRange(); r.selectNodeContents($("lblTo")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $("lblMsg").textContent = "Address selected. Copy it from here."; }
-};
-$("lblShip").onclick = () => {
-  if (!labelOrder) return;
-  labelOrder.tracking = $("lblTrack").value.trim() || labelOrder.tracking || "";
-  const o = labelOrder; closeLabel(); setStatus(o, "shipped");
-};
-$("lblSaveTrack").onclick = () => { if (!labelOrder) return; labelOrder.tracking = $("lblTrack").value.trim(); saveOrders(); renderOrders(); $("lblMsg").textContent = "Tracking saved."; };
+$("ordView").addEventListener("input", e => {
+  const o = orders.find(x => x.id === ordOpen); if (!o) return;
+  if (e.target.id === "odMsg") drafts.set(draftKey(o), e.target.value);
+  if (e.target.id === "odTrack") {                       // saved as it's typed, so there is no Save to forget
+    o.tracking = e.target.value.replace(/\s+/g, "").toUpperCase(); o.updated = new Date().toISOString(); saveOrders();
+    $("odTrackHint").textContent = trackHint(o.tracking);
+    $("odTrackLink").hidden = !o.tracking; $("odTrackLink").href = upsLink(o.tracking);
+  }
+  if (e.target.dataset.tick) e.target.checked ? ticked.add(e.target.dataset.tick) : ticked.delete(e.target.dataset.tick);
+});
+$("ordDlg").addEventListener("click", e => { if (e.target === $("ordDlg")) closeOrder(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("ordDlg").hidden) closeOrder(); });
+// phone back button: close what's on top first, otherwise go back to the tab in the address
+addEventListener("popstate", () => {
+  if (!$("qsRcptDlg").hidden) { hideQsReceipt(); return; }
+  const id = hashOrder(); if (id) { goOrder(id); return; }
+  const st = history.state;
+  if (!$("ordDlg").hidden && !(st && st.ord)) { hideOrder(); return; }
+  const t = location.hash.slice(1); showTab(["orders", "quick", "stock", "supply"].includes(t) ? t : "invoice");
+  if (st && st.ord) openOrder(st.ord, true);
+});
 
 // ----- Inventory -----
 function reservedFor(pid){
@@ -1941,7 +2114,7 @@ window.OpsSync = (() => {
   let redrawLater = false;
   function redraw(){
     const a = document.activeElement;
-    if (a && a.matches("input,textarea,select") && a.closest("#tab-orders,#tab-quick,#tab-stock,#tab-supply")) { redrawLater = true; return; }
+    if (a && a.matches("input,textarea,select") && a.closest("#tab-orders,#ordDlg,#tab-quick,#tab-stock,#tab-supply")) { redrawLater = true; return; }
     renderOrderCount();
     const tab = (document.querySelector('.opstabs [aria-selected="true"]') || {}).dataset;
     if (tab && tab.tab === "orders") renderOrders();
@@ -1949,7 +2122,7 @@ window.OpsSync = (() => {
     if (tab && tab.tab === "quick") renderQuick();
     if (tab && tab.tab === "supply") renderSupply();
   }
-  document.addEventListener("focusout", () => setTimeout(() => { if (redrawLater) { redrawLater = false; redraw(); } }, 50));
+  document.addEventListener("focusout", () => setTimeout(() => { if (redrawLater) { redrawLater = false; redraw(); } }, 250));   // after the tap that moved focus has landed
 
   function apply(k, data, meta){
     if (!meta.fromCache) gotData = true;
@@ -1972,15 +2145,18 @@ window.OpsSync = (() => {
       last[k] = new Map(data.map(([id, v]) => [id, stable(v)]));
       setMigrated(k);
       K[k].set(data); redraw();
+      if (k === "orders") openWanted(true);
       if (k === "inventory" && !data.length) push(k, true);   // create the 16 product rows at zero
       status(); return;
     }
     if (k === "orders" && last.orders) {                // announce orders that just came in from the website
       const fresh = data.filter(([id, v]) => !last.orders.has(id) && v && v.source === "web");
-      if (fresh.length) toast(fresh.length === 1 ? `New website order ${fresh[0][1].id} from ${fresh[0][1].name || "a customer"}` : `${fresh.length} new website orders`);
+      if (fresh.length === 1) toast(`New order from ${fresh[0][1].name || "a customer"}`, { label: "Open", fn: () => goOrder(fresh[0][1].id) });
+      else if (fresh.length) toast(`${fresh.length} new website orders`, { label: "See them", fn: () => { ordFilter = "todo"; showTab("orders"); } });
     }
     last[k] = new Map(data.map(([id, v]) => [id, stable(v)]));
     K[k].set(incoming); redraw(); status();
+    if (k === "orders") openWanted(!meta.fromCache);
   }
 
   function push(k, now){
@@ -2075,7 +2251,7 @@ window.OpsSync = (() => {
 
 renderOrderCount();
 // Refresh stays on the tab you were on (#orders, #stock, #supply)
-{ const t = location.hash.slice(1); if (["orders", "quick", "stock", "supply"].includes(t)) showTab(t); }
+{ const t = location.hash.slice(1), id = hashOrder(); if (id) goOrder(id); else if (["orders", "quick", "stock", "supply"].includes(t)) showTab(t); }
 </script>
 <script type="module">
 // ===== Spartan Ops cloud: Firebase sign-in + Firestore sync =====

@@ -1,6 +1,6 @@
 // Spartan Ops service worker: keeps the app's own files on the phone so it opens fast, even with a weak signal.
 // Orders, inventory and the store data are NOT stored here; they come from Firebase (which keeps its own offline copy).
-const VERSION = "spartan-ops-5";
+const VERSION = "spartan-ops-6";
 const SHELL = ["./", "./ops/", "./manifest.webmanifest", "./icons/ops-192.png", "./icons/ops-512.png", "./icons/ops-apple-180.png", "./icons/ops-64.png", "../images/helmet-192.png"];
 const FIREBASE = "https://www.gstatic.com/firebasejs/";                 // versioned URLs, never change
 
@@ -51,11 +51,14 @@ self.addEventListener("push", e => {
   let d = {};
   try { const j = e.data ? e.data.json() : {}; d = j.data || j.notification || j; } catch (err) { d = { body: e.data ? e.data.text() : "" }; }
   const title = d.title || "Spartan Ops";
+  // an order alert is tagged "order-<number>": tapping it opens that order
+  const ord = /^order-(SB-[0-9A-Z-]+)$/.exec(d.tag || "");
+  const url = ord ? "./ops/#orders/" + ord[1] : d.url || "./ops/#orders";
   e.waitUntil(self.registration.showNotification(title, {
     body: d.body || "", tag: d.tag || undefined, renotify: !!d.tag,
     icon: new URL("./icons/ops-192.png", self.registration.scope).href,
     badge: new URL("./icons/ops-64.png", self.registration.scope).href,
-    data: { url: new URL(d.url || "./ops/#orders", self.registration.scope).href }
+    data: { url: new URL(url, self.registration.scope).href }
   }));
 });
 // tap: bring the open app to the front on that page, or open it
