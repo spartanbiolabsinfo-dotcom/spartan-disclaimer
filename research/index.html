@@ -280,6 +280,8 @@
   .pay{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
   .pay label{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:10px 6px;border:1px solid var(--line);border-radius:8px;background:var(--panel);cursor:pointer;text-align:center}
   .pay input{display:none}
+  .pay label[hidden]{display:none} #getBox{display:grid;gap:8px;margin-bottom:8px} #getBox[hidden]{display:none} #getBox .note{margin:0}
+  .pay:has(#cashOpt:not([hidden])){grid-template-columns:repeat(3,1fr)}
   .pay label:has(input:checked){border-color:var(--gold);background:#1f1a10}
   .pay small{color:var(--good);font-size:11px}
   .sum{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
@@ -1202,20 +1204,28 @@
     <p class="note">Adjust quantities here, or add more from the <a href="#catalog">catalog</a>.</p>
     <div id="products"></div>
 
-    <h2 class="step"><span class="n">2</span>Payment Method</h2>
-    <div class="pay">
+    <h2 class="step"><span class="n">2</span><span id="payTitle">Payment Method</span></h2>
+    <div id="getBox" hidden>
+      <div class="pay" role="radiogroup" aria-label="Delivery or pickup">
+        <label><input type="radio" name="get" value="ship" checked>Ship it<small id="shipCost"></small></label>
+        <label><input type="radio" name="get" value="pickup">Local pickup<small>Free</small></label>
+      </div>
+      <p class="note" id="pickupNote" hidden></p>
+    </div>
+    <div class="pay" id="payBox" role="radiogroup" aria-label="Payment method">
       <label><input type="radio" name="pay" value="Zelle" checked>Zelle</label>
       <label><input type="radio" name="pay" value="Card">Card</label>
+      <label id="cashOpt" hidden><input type="radio" name="pay" value="Cash">Cash at pickup</label>
     </div>
 
-    <h2 class="step"><span class="n">3</span>Shipping Details</h2>
+    <h2 class="step"><span class="n">3</span><span id="detTitle">Shipping Details</span></h2>
     <div class="f">
       <label for="name">Full name</label><input id="name" autocomplete="name">
       <div class="row">
         <div><label for="email">Email</label><input id="email" type="email" autocomplete="email"></div>
         <div><label for="phone">Phone</label><input id="phone" type="tel" autocomplete="tel"></div>
       </div>
-      <label for="addr">Shipping address</label><textarea id="addr" autocomplete="street-address" placeholder="Street, City, State, ZIP"></textarea>
+      <div id="addrBox"><label for="addr">Shipping address</label><textarea id="addr" autocomplete="street-address" placeholder="Street, City, State, ZIP"></textarea></div>
       <label for="notes">Notes (optional)</label><input id="notes">
       <div class="remember">
         <label class="rem-toggle"><input type="checkbox" id="remember"><span>Remember my details on this device<small>Saves your name, contact info and address on this phone only. We never see it until you send an order.</small></span></label>
@@ -1240,7 +1250,7 @@
     <div class="err" id="err"></div>
     <div class="sent" id="sent" hidden role="status">
       <b>Order <span id="sentId"></span> received ✓</b>
-      <p>Thank you! There's nothing else to do right now. We'll contact you at <strong id="sentTo"></strong> with your final total and payment details.</p>
+      <p>Thank you! There's nothing else to do right now. We'll contact you at <strong id="sentTo"></strong> with <span id="sentWhat">your final total and payment details</span>.</p>
       <p id="sentSpam" hidden>Watch for our email. Don't see it in a few minutes? Check your <b>spam or junk folder</b> and mark it "Not spam" so the next one reaches your inbox.</p>
       <div class="sent-actions">
         <button type="button" class="linkbtn" id="sentPdf">Save my copy (PDF)</button>
@@ -1307,6 +1317,7 @@
 // The values below are only used if Firebase can't be reached and nothing was saved on this device yet.
 let WHATSAPP = "12089571737";   // every WhatsApp link on the page uses this
 let SHIPPING = 25;
+let PICKUP = false, PICKUP_AREA = "";   // local pickup is offered once it's turned on in Admin > Settings
 const PAY_DISCOUNT = {};   // no payment-method discounts (Zelle 10% removed 2026-12-19)
 const VOLUME_TIERS = [];   // volume discounts are applied by hand on the invoice, not on the site
 
@@ -1390,12 +1401,12 @@ function indexCatalog(){
 }
 // Cart survives a refresh: saved on this device for 7 days, cleared once the order is sent.
 const CART_KEY = "spartan_cart", CART_DAYS = 7;
-let savedPay = null;
+let savedPay = null, savedGet = null;
 try {
   const c = JSON.parse(localStorage.getItem(CART_KEY) || "null");
   if (c && !c.placed && Date.now() - c.t < CART_DAYS * 864e5) {
     restoredQ = c.q || {};
-    savedPay = c.pay || null;
+    savedPay = c.pay || null; savedGet = c.get || null;
   } else if (c) localStorage.removeItem(CART_KEY);
 } catch (e) {}
 function saveCart(placed){
@@ -1403,7 +1414,7 @@ function saveCart(placed){
     const q = Object.fromEntries(Object.entries(qty).filter(([, n]) => n > 0));
     const pay = (document.querySelector('input[name=pay]:checked') || {}).value;
     if (!Object.keys(q).length) localStorage.removeItem(CART_KEY);
-    else localStorage.setItem(CART_KEY, JSON.stringify({ q, pay, t: Date.now(), placed: !!placed }));
+    else localStorage.setItem(CART_KEY, JSON.stringify({ q, pay, get: isPickup() ? "pickup" : "ship", t: Date.now(), placed: !!placed }));
   } catch (e) {}
 }
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
@@ -1610,6 +1621,16 @@ $("products").addEventListener("click", e => {
   refreshAll();
 });
 
+// ----- Ship it or local pickup (cash is for pickup only) -----
+const isPickup = () => PICKUP && document.querySelector('input[name=get]:checked').value === "pickup";
+function drawDelivery(){
+  const p = isPickup();
+  $("getBox").hidden = !PICKUP; $("shipCost").textContent = money(SHIPPING) + " UPS";
+  $("payTitle").textContent = PICKUP ? "Delivery & Payment" : "Payment Method"; $("detTitle").textContent = p ? "Your Details" : "Shipping Details";
+  $("pickupNote").hidden = !p; $("pickupNote").textContent = `Pick up${PICKUP_AREA ? " in " + PICKUP_AREA : " in person"}. We'll send the address and a time after we check your order.`;
+  $("addrBox").hidden = p; $("cashOpt").hidden = !p;
+  if (!p && document.querySelector('input[name=pay]:checked').value === "Cash") document.querySelector('input[name=pay][value=Zelle]').checked = true;
+}
 function calc(){
   const items = PRODUCTS.filter(p => qty[p.id]).map(p => ({ ...p, q: qty[p.id] }));
   const count = items.reduce((s,x) => s + x.q, 0);
@@ -1619,10 +1640,13 @@ function calc(){
   const volPct = tier ? tier.pct : 0;
   const payPct = PAY_DISCOUNT[pay] || 0;
   const volAmt = subtotal * volPct, payAmt = subtotal * payPct;
-  const total = items.length ? subtotal - volAmt - payAmt + SHIPPING : 0;
+  const pickup = isPickup(), ship = pickup ? 0 : SHIPPING;
+  const total = items.length ? subtotal - volAmt - payAmt + ship : 0;
   const next = [...VOLUME_TIERS].reverse().find(t => subtotal < t.min);
-  return { items, count, subtotal, pay, volPct, payPct, volAmt, payAmt, total, next };
+  return { items, count, subtotal, pay, volPct, payPct, volAmt, payAmt, total, next, pickup, ship };
 }
+const shipLabel = pickup => pickup ? "Local pickup" : "Shipping (UPS Standard)";
+
 
 function renderSummary(){
   const c = calc();
@@ -1631,7 +1655,7 @@ function renderSummary(){
   h += `<div class="line" style="border-top:1px solid var(--line);margin-top:6px;padding-top:6px"><span>Subtotal</span><span>${money(c.subtotal)}</span></div>`;
   if (c.volAmt) h += `<div class="line disc"><span>Volume discount (${c.volPct*100}%)</span><span>−${money(c.volAmt)}</span></div>`;
   if (c.payAmt) h += `<div class="line disc"><span>${c.pay} discount (${c.payPct*100}%)</span><span>−${money(c.payAmt)}</span></div>`;
-  h += `<div class="line"><span>Shipping (UPS Standard)</span><span>${money(SHIPPING)}</span></div>`;
+  h += `<div class="line"><span>${shipLabel(c.pickup)}</span><span>${c.pickup ? "Free" : money(c.ship)}</span></div>`;
   h += `<div class="line total"><span>Estimated total</span><span>${money(c.total)}</span></div>`;
   if (c.next) h += `<div class="hint">Add ${money(c.next.min - c.subtotal)} more to unlock ${c.next.pct*100}% off.</div>`;
   $("summary").innerHTML = h;
@@ -1746,9 +1770,9 @@ function buildMessage(){
   L.push("", `Subtotal: ${money(c.subtotal)}`);
   if (c.volAmt) L.push(`Volume discount ${c.volPct*100}%: -${money(c.volAmt)}`);
   if (c.payAmt) L.push(`${c.pay} discount ${c.payPct*100}%: -${money(c.payAmt)}`);
-  L.push(`Shipping (UPS Standard): ${money(SHIPPING)}`, `ESTIMATED TOTAL: ${money(c.total)}`, "");
+  L.push(`${shipLabel(c.pickup)}: ${money(c.ship)}`, `ESTIMATED TOTAL: ${money(c.total)}`, "");
   L.push(`Payment: ${c.pay}`, "");
-  L.push(`Name: ${$("name").value.trim()}`, `Email: ${$("email").value.trim()}`, `Phone: ${$("phone").value.trim()}`, `Ship to: ${$("addr").value.trim()}`);
+  L.push(`Name: ${$("name").value.trim()}`, `Email: ${$("email").value.trim()}`, `Phone: ${$("phone").value.trim()}`, c.pickup ? "Local pickup" : `Ship to: ${$("addr").value.trim()}`);
   if ($("notes").value.trim()) L.push(`Notes: ${$("notes").value.trim()}`);
   L.push("", "Confirmed 21+ and research use only.");
   L.push(`E-signature: /s/ ${$("sig").value.trim()} (${niceStamp(signedAt || stampNow())})`);
@@ -1756,7 +1780,8 @@ function buildMessage(){
 }
 function validate(){
   if (!calc().items.length) return "Add at least one product.";
-  if (!$("name").value.trim() || !$("addr").value.trim()) return "Please enter your name and shipping address.";
+  if (!$("name").value.trim()) return "Please enter your name.";
+  if (!isPickup() && !$("addr").value.trim()) return "Please enter your shipping address.";
   if (!$("email").value.trim() && !$("phone").value.trim()) return "Please enter an email or phone number.";
   if (!$("ruo").checked) return "Please tick the 21+ and research-use confirmation in step 4.";
   if (!checkSig()) return "Type your full name as your signature in step 4. It must match the name in step 3.";
@@ -1805,10 +1830,10 @@ function opsRecord(id){
   return {
     id, source: "web", status: "awaiting",
     date: `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}`,
-    name: $("name").value.trim().slice(0, 100), email: $("email").value.trim().slice(0, 200), phone: $("phone").value.trim().slice(0, 40), addr: $("addr").value.trim().slice(0, 400), notes: $("notes").value.trim().slice(0, 1000),
+    name: $("name").value.trim().slice(0, 100), email: $("email").value.trim().slice(0, 200), phone: $("phone").value.trim().slice(0, 40), ...(c.pickup ? { method: "pickup", addr: "Local pickup" } : { addr: $("addr").value.trim().slice(0, 400) }), notes: $("notes").value.trim().slice(0, 1000),
     pay: c.pay, items: c.items.map(x => ({ pid: x.id, qty: x.q })).slice(0, 40),
     disc: { pay: c.payPct > 0, vol5: false, vol10: false, gift: false },
-    shipping: SHIPPING, subtotal: Math.round(c.subtotal * 100) / 100, total: Math.round(c.total * 100) / 100,
+    shipping: c.ship, subtotal: Math.round(c.subtotal * 100) / 100, total: Math.round(c.total * 100) / 100,
     paidDate: "", tracking: "", deducted: false, created: now.toISOString(), updated: now.toISOString()
   };
 }
@@ -1835,6 +1860,7 @@ async function placeOrder(){
     Stats.hit("c-sent"); rememberOrder(copy);
     Object.keys(qty).forEach(k => qty[k] = 0); restoredQ = {}; refreshAll();      // sent: empty the cart so it can't be ordered twice
     $("sentId").textContent = id; $("sentTo").textContent = rec.email || rec.phone; $("sent").hidden = false; $("sentSpam").hidden = !rec.email;
+    $("sentWhat").textContent = rec.pay === "Cash" ? "your final total and the pickup address and time" : rec.method === "pickup" ? "your final total, payment details and the pickup address" : "your final total and payment details";
     $("sent").scrollIntoView({ block:"center", behavior:"smooth" });
   } catch (e) {
     $("err").innerHTML = `Your order didn't go through. Check your connection and tap <b>Place Order</b> again. If it keeps happening, <a class="wa-link" href="${WA_URL}" target="_blank" rel="noopener">message us</a>.`;
@@ -1849,12 +1875,14 @@ function snapshot(){
   const c = calc(), v = k => $(k).value.trim();
   return {
     id: orderId(), at: (signedAt || stampNow()).toISOString(),
-    name: v("name"), email: v("email"), phone: v("phone"), addr: v("addr"), notes: v("notes"), sig: v("sig"),
+    name: v("name"), email: v("email"), phone: v("phone"), addr: c.pickup ? "Local pickup" : v("addr"), pickup: c.pickup, notes: v("notes"), sig: v("sig"),
     pay: c.pay, payPct: c.payPct, volPct: c.volPct, subtotal: c.subtotal, volAmt: c.volAmt, payAmt: c.payAmt,
-    shipping: SHIPPING, total: c.total,
+    shipping: c.ship, total: c.total,
     items: c.items.map(x => ({ name: x.name, spec: x.spec, q: x.q, price: x.price }))
   };
 }
+const nextLine = d => (d.pay === "Cash" ? `We'll confirm your total, the address and a pickup time by email or phone. Bring ${money(d.total)} in cash.`
+  : `We'll confirm your final total and send ${d.pay} payment details${d.pickup ? ", the pickup address and a time" : ""} by email or phone.`) + ` Please keep order ${d.id} handy.`;
 function buildOrderPdf(d){
   const c = d, id = d.id;
   const { jsPDF } = window.jspdf;
@@ -1895,7 +1923,7 @@ function buildOrderPdf(d){
   y += 34;
 
   const colW = (R-M-24)/2, cx = M+colW+24;
-  k("SHIP TO",M,y); k("CONTACT",cx,y); y += 15;
+  k(d.pickup ? "PICKUP" : "SHIP TO",M,y); k("CONTACT",cx,y); y += 15;
   doc.setFont("helvetica","bold"); doc.setFontSize(11); doc.setTextColor(...INK); doc.text(clean(d.name),M,y);
   doc.setFont("helvetica","normal"); doc.setFontSize(10.5);
   const addr = doc.splitTextToSize(clean(d.addr),colW); doc.text(addr,M,y+14);
@@ -1921,7 +1949,7 @@ function buildOrderPdf(d){
   const tl = R-210, tot = [["Subtotal", m2(c.subtotal), INK]];
   if (c.volAmt) tot.push([`Volume discount (${c.volPct*100}%)`, "-"+m2(c.volAmt), GREEN]);
   if (c.payAmt) tot.push([`${c.pay} discount (${c.payPct*100}%)`, "-"+m2(c.payAmt), GREEN]);
-  tot.push(["Shipping (UPS Standard)", m2(d.shipping), INK]);
+  tot.push([shipLabel(d.pickup), m2(d.shipping), INK]);
   need(tot.length*15 + 40); y += 4; doc.setFontSize(10.5);
   tot.forEach(([a,b,col]) => { doc.setFont("helvetica","normal"); doc.setTextColor(...col); doc.text(a,tl,y); doc.text(b,R,y,{align:"right"}); y += 15; });
   y += 2; doc.setDrawColor(...INK); doc.setLineWidth(1.3); doc.line(tl,y-6,R,y-6); y += 10;
@@ -1946,7 +1974,7 @@ function buildOrderPdf(d){
   }
   const lines = [
     "This is a copy of the order you sent us. It is not an invoice.",
-    `We'll confirm your final total and send ${c.pay} payment details by email or phone. Please keep order ${id} handy.`
+    nextLine(d)
   ];
   doc.setFont("helvetica","normal"); doc.setFontSize(10.5);
   const wrapped = []; lines.forEach(t => doc.splitTextToSize(t, R-M-28).forEach(w => wrapped.push(w)));
@@ -1977,14 +2005,14 @@ function previewHtml(d){
     <div class="pv-body">
       <span class="pv-tag">Not an invoice · Awaiting confirmation</span>
       <div class="pv-cols">
-        <div><div class="pv-k">Ship to</div><div class="pv-v"><b>${esc(d.name)}</b>\n${esc(d.addr)}</div></div>
+        <div><div class="pv-k">${d.pickup ? "Pickup" : "Ship to"}</div><div class="pv-v"><b>${esc(d.name)}</b>\n${esc(d.addr)}</div></div>
         <div><div class="pv-k">Contact</div><div class="pv-v">${esc(d.email || "-")}\n${esc(d.phone || "-")}\nPayment: ${esc(c.pay)}</div>${notes ? `<div class="pv-k" style="margin-top:8px">Notes</div><div class="pv-v">${esc(notes)}</div>` : ""}</div>
       </div>
       <div class="pv-scroll"><table class="pv-t"><thead><tr><th>Item</th><th class="r">Qty</th><th class="r">Unit</th><th class="r">Amount</th></tr></thead><tbody>${rows}</tbody></table></div>
       <div class="pv-tot">
         <div><span>Subtotal</span><span>${m2(c.subtotal)}</span></div>
         ${disc.join("")}
-        <div><span>Shipping (UPS Standard)</span><span>${m2(d.shipping)}</span></div>
+        <div><span>${shipLabel(d.pickup)}</span><span>${m2(d.shipping)}</span></div>
         <div class="grand"><span>Estimated total</span><span>${m2(c.total)}</span></div>
       </div>
       <div class="pv-ack">
@@ -1995,7 +2023,7 @@ function previewHtml(d){
       </div>
       <div class="pv-next">
         <div class="pv-k">What happens next</div>
-        <p>This is a copy of your order. It is not an invoice. We'll confirm your final total and send ${esc(c.pay)} payment details by email or phone. Please keep order ${esc(id)} handy.</p>
+        <p>This is a copy of your order. It is not an invoice. ${esc(nextLine(d))}</p>
       </div>
     </div>
     <div class="pv-foot">
@@ -2385,6 +2413,7 @@ function applyStore(data){
   if (st.whatsapp) WHATSAPP = String(st.whatsapp).replace(/\D/g, "");
   ALERTS_URL = String(st.alertsUrl || "");
   if (st.shipping !== undefined && Number.isFinite(+st.shipping)) SHIPPING = +st.shipping;
+  PICKUP = st.pickup === true; PICKUP_AREA = String(st.pickupArea || "").trim();
   if (Array.isArray(st.categories) && st.categories.length) CATEGORIES = st.categories.slice();
   if (st.defaultForm) DEFAULT_FORM = st.defaultForm;
   if (st.defaultTested) DEFAULT_TESTED = st.defaultTested;
@@ -2404,6 +2433,7 @@ window.storeLoaded = data => {
   if (!applyStore(data)) { try { localStorage.removeItem(STORE_KEY); } catch (e) {} return; }
   try { localStorage.setItem(STORE_KEY, sig); } catch (e) {}
   indexCatalog(); applyContact();
+  drawDelivery();
   refreshAll();
   if (view === "product") renderProduct(curPid());
   if (view === "coa") loadCoas().then(renderCoaResults);
@@ -2444,7 +2474,9 @@ try { const c = JSON.parse(localStorage.getItem(STORE_KEY) || "null"); if (c && 
 indexCatalog(); applyContact();
 
 if (savedPay) { const r = document.querySelector(`input[name=pay][value="${savedPay}"]`); if (r) r.checked = true; }
-document.querySelectorAll('input[name=pay]').forEach(r => r.onchange = () => { renderSummary(); saveCart(); });
+if (savedGet === "pickup") document.querySelector('input[name=get][value=pickup]').checked = true;
+document.querySelectorAll('input[name=pay], input[name=get]').forEach(r => r.onchange = () => { drawDelivery(); renderSummary(); saveCart(); });
+drawDelivery(); renderSummary();
 loadCustomer();
 
 // ----- Customer ratings (home page) -----
