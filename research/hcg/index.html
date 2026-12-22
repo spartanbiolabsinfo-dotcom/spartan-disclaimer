@@ -1197,6 +1197,7 @@
     <div class="sent" id="sent" hidden role="status">
       <b>Order <span id="sentId"></span> received ✓</b>
       <p>Thank you! There's nothing else to do right now. We'll contact you at <strong id="sentTo"></strong> with your final total and payment details.</p>
+      <p id="sentSpam" hidden>Watch for our email. Don't see it in a few minutes? Check your <b>spam or junk folder</b> and mark it "Not spam" so the next one reaches your inbox.</p>
       <div class="sent-actions">
         <button type="button" class="linkbtn" id="sentPdf">Save my copy (PDF)</button>
       </div>
@@ -1789,7 +1790,7 @@ async function placeOrder(){
     pingAlerts(id);
     Stats.hit("c-sent"); rememberOrder(copy);
     Object.keys(qty).forEach(k => qty[k] = 0); restoredQ = {}; refreshAll();      // sent: empty the cart so it can't be ordered twice
-    $("sentId").textContent = id; $("sentTo").textContent = rec.email || rec.phone; $("sent").hidden = false;
+    $("sentId").textContent = id; $("sentTo").textContent = rec.email || rec.phone; $("sent").hidden = false; $("sentSpam").hidden = !rec.email;
     $("sent").scrollIntoView({ block:"center", behavior:"smooth" });
   } catch (e) {
     $("err").innerHTML = `Your order didn't go through. Check your connection and tap <b>Place Order</b> again. If it keeps happening, <a class="wa-link" href="${WA_URL}" target="_blank" rel="noopener">message us</a>.`;
