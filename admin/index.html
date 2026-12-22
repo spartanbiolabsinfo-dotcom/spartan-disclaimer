@@ -371,6 +371,28 @@
         </form>
         <p class="muted" id="alMsg" role="status" style="margin-top:8px"></p>
       </div>
+
+      <div class="acard" id="cardCard" style="margin-top:22px">
+        <h3>Card payments (Square) <span class="chip" id="cpStatus"></span></h3>
+        <p class="muted" style="margin-bottom:10px">Customers who pick Card go straight to a Square page with their exact total. A second Google script on this account makes the page and checks with Square that it was paid. It starts in <b>practice mode</b>: no real money moves, and customers don't see it.</p>
+        <ol class="alsteps">
+          <li>Open the <a href="https://developer.squareup.com/apps" target="_blank" rel="noopener">Square Developer Console</a>, sign in with your Square account and create an application. Open it, keep the switch on <b>Sandbox</b>, and copy the <b>Sandbox access token</b>. Keep it private.</li>
+          <li>Signed in as <b>spartanbiolabs.info@gmail.com</b>, open <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">script.google.com → New project</a> and rename it <b>Spartan Card Payments</b>. On a phone, turn on <b>Desktop site</b> in Chrome's ⋮ menu first. Don't use the alerts project.</li>
+          <li>In <b>Code.gs</b>, select everything and delete it, paste <b>Copy the script</b>, and 💾 <b>Save</b>.</li>
+          <li>⚙ <b>Project Settings</b>: tick <b>Show "appsscript.json" manifest file in editor</b>. Lower down, under <b>Script properties</b>, add one named <b>SQUARE_TOKEN</b>, paste the token as its value and save.</li>
+          <li>Back in the editor, open <b>appsscript.json</b>, delete everything, paste <b>Copy the settings file</b>, and 💾 <b>Save</b>.</li>
+          <li>Open <b>Code.gs</b>, pick <b>setup</b> next to ▷ Run and run it. Allow the permissions, the same way as for alerts. Done when the log says <b>Ready</b>.</li>
+          <li>To try Square by itself, run <b>tryPayment</b>, open the link in the log and pay on the test page, then run <b>tryResult</b>. It should say <b>PAID</b>.</li>
+          <li><b>Deploy → New deployment</b> → ⚙ → <b>Web app</b>. Execute as <b>Me</b>, Who has access <b>Anyone</b> → <b>Deploy</b>. Paste the <b>Web app URL</b> below and tap <b>Save link</b>.</li>
+          <li>Then <a href="/?practice=1#order" target="_blank" rel="noopener">open the store in practice mode</a> and place a Card order.</li>
+        </ol>
+        <div class="albtns"><button class="btn sm" type="button" id="cpCopy">Copy the script</button><button class="btn sm" type="button" id="cpCopyMan">Copy the settings file</button><a class="btn sm ghost" href="payments/SpartanCard.gs" target="_blank" rel="noopener">View script</a></div>
+        <form class="f" id="cpForm" autocomplete="off" style="margin-top:12px">
+          <label>Card payments link (Web app URL)<input type="url" id="sCard" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
+          <div class="albtns"><button class="btn gold" type="submit">Save link</button></div>
+        </form>
+        <p class="muted" id="cpMsg" role="status" style="margin-top:8px"></p>
+      </div>
     </section>
   </main>
 </div>
@@ -590,7 +612,7 @@ function render(){
   if (tab === "products") renderProducts();
   if (tab === "coas") renderCoas();
   if (tab === "settings" && !settingsDirty) fillSettings();
-  if (tab === "settings") fillAlerts();
+  if (tab === "settings") { fillAlerts(); fillCard(); }
 }
 
 // ---------- Reviews: customers' star ratings (reviews/<order number>), shown on the store only once approved ----------
@@ -876,6 +898,35 @@ $("alCheck").onclick = async () => {
     const j = await r.json();
     $("alMsg").textContent = j.ok ? `The script answered (version ${j.version}). Now turn alerts on in Ops → Orders and tap Send a test.` : (j.error || "The script said no.");
   } catch (err) { $("alMsg").textContent = "The script didn't answer. Check it's deployed as a Web app with access: Anyone."; }
+};
+
+// ---------- Card payments: the link to the card script (admin/payments/SpartanCard.gs), kept in store/settings ----------
+// The script says whether it's in practice mode. Customers only get card payment when it says it isn't.
+function fillCard(){
+  const u = (settings && settings.cardUrl) || "", live = u && settings.cardLive === true;
+  if (document.activeElement !== $("sCard")) $("sCard").value = u;
+  $("cpStatus").textContent = !u ? "Not set up" : live ? "Live" : "Practice mode";
+  $("cpStatus").className = "chip " + (live ? "good" : "warn");
+}
+$("cpCopy").onclick = () => copyFile("payments/SpartanCard.gs", "Script");
+$("cpCopyMan").onclick = () => copyFile("payments/appsscript.json", "Settings file");
+$("cpForm").onsubmit = async e => {
+  e.preventDefault();
+  const u = $("sCard").value.trim(), say = t => { $("cpMsg").textContent = t; };
+  if (u && !okAlertsUrl(u)) { say("That doesn't look like a Web app URL. It starts with https://script.google.com/macros/s/ and ends with /exec."); return; }
+  if (u && u === ((settings && settings.alertsUrl) || "")) { say("That's the phone alerts link. The card script has its own."); return; }
+  let live = false;
+  if (u) {
+    say("Checking the script…");
+    let j;
+    try { j = await (await fetch(u, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ ping: true }) })).json(); }
+    catch (err) { say("Not saved: the script didn't answer. Check it's deployed as a Web app with access: Anyone."); return; }
+    if (!j.ok || typeof j.practice !== "boolean") { say("Not saved: the script answered, but Square didn't. Run setup in the script editor and read the log."); return; }
+    live = !j.practice;
+    if (live && !confirm("This script takes REAL card payments. Turn it on for every customer?")) { say("Not saved."); return; }
+  }
+  try { await commitAll([["set", doc(db, "store", "settings"), { ...settings, cardUrl: u, cardLive: live }]]); say(!u ? "Link removed: Card orders work the old way again." : live ? "Saved. Card payments are live." : "Saved in practice mode. Customers don't see it."); }
+  catch (err) { say(failMsg(err)); }
 };
 
 // ---------- one-time import of the built-in store ----------

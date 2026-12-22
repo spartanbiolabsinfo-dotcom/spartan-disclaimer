@@ -405,6 +405,7 @@
   .od-card{display:grid;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
   .od-card h3{margin:0;font:600 15px/1.3 var(--body)} .od-card .hint{margin:0} .od-card .hint:empty{display:none}
   #odMsg{field-sizing:content;min-height:130px}
+  .od-note.od-ok{background:#e9f6ee;border-color:#b5dcc3} .od-note.od-ok b{color:var(--paid)}
   .od-warn{color:var(--due)}
   .od-item{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--text);letter-spacing:0;text-transform:none} label.od-item{min-height:44px;cursor:pointer}
   .od-item input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--gold)}
@@ -1492,6 +1493,17 @@ function labelText(o){
   return [String(o.name || "").toUpperCase(), ...lines].filter(Boolean).join("\n");
 }
 
+// ----- Card payment, written on the order by the card script once Square confirms it (admin/payments/SpartanCard.gs) -----
+function cardNote(o){
+  const c = o.card; if (!c || !c.at) return "";
+  const amt = money2((c.cents || 0) / 100);
+  if (c.practice) return `<div class="od-note"><b>Practice payment came through</b>Square's test page took ${amt} on ${esc(when(c.at))}. No real money moved, so this order is still unpaid. A real payment would mark it Paid by itself.</div>`;
+  const off = Math.abs((c.cents || 0) / 100 - (o.total || 0)) > 0.01;
+  if (o.status === "cancelled") return `<div class="od-note"><b>This cancelled order was paid by card</b>Square took ${amt} on ${esc(when(c.at))}. Refund it in Square if you haven't yet.</div>`;
+  if (off) return `<div class="od-note"><b>Check the amount</b>The customer paid ${amt} by card, but this order's total is ${orderTotals(o)}.</div>`;
+  return `<div class="od-note od-ok"><b>Paid by card</b>Square confirmed ${amt} on ${esc(when(c.at))}.</div>`;
+}
+
 // ----- The order page -----
 let ordOpen = "", ordWanted = "";
 const NEXT = {
@@ -1543,6 +1555,7 @@ function renderOrder(){
       <b class="mono">${orderTotals(o)}</b></header>
     <div class="od-body">
       ${steps}
+      ${cardNote(o)}
       <div class="od-next"><b>${nx.title}</b><span>${esc({ awaiting: `${orderTotals(o)} by ${o.pay || "Zelle"}. Send the details, then mark it paid when the money lands.`,
         paid: "Tick each item as it goes in the box.", packed: "Buy the label, add the tracking number, then mark it shipped.",
         shipped: `Send ${first} the tracking.`, delivered: `All done. You can ask ${first} for a review.`, cancelled: "Nothing left to do on this order." }[o.status] || "")}</span></div>

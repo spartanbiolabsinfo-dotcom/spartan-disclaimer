@@ -1095,6 +1095,7 @@
     <div id="products"></div>
 
     <h2 class="step"><span class="n">2</span>Payment Method</h2>
+    <p class="note" id="practiceNote" hidden><b>Practice mode.</b> Card payments go to Square's test page and no money moves. Orders you place here still show up in Ops.</p>
     <div class="pay">
       <label><input type="radio" name="pay" value="Zelle" checked>Zelle</label>
       <label><input type="radio" name="pay" value="Card">Card</label>
@@ -1132,7 +1133,9 @@
     <div class="err" id="err"></div>
     <div class="sent" id="sent" hidden role="status">
       <b>Order <span id="sentId"></span> received ✓</b>
-      <p>Thank you! There's nothing else to do right now. We'll contact you at <strong id="sentTo"></strong> with your final total and payment details.</p>
+      <p id="sentQuote">Thank you! There's nothing else to do right now. We'll contact you at <strong id="sentTo"></strong> with your final total and payment details.</p>
+      <p id="sentCard" hidden></p>
+      <a class="cta gold" id="sentPay" hidden>Pay by card</a>
       <div class="sent-actions">
         <button type="button" class="linkbtn" id="sentPdf">Save my copy (PDF)</button>
       </div>
@@ -1709,6 +1712,58 @@ function pingAlerts(id){
   if (!/^https:\/\/script\.google\.com\//.test(ALERTS_URL)) return;
   try { fetch(ALERTS_URL, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ order: id }) }).catch(() => {}); } catch (e) {}
 }
+// ----- Card orders: a Square payment page for this exact order -----
+// The card script (admin/payments/SpartanCard.gs) works out the amount from the store's prices and makes the link.
+// While it's in practice mode only someone who opens the site with ?practice=1 gets it; everyone else checks out as before.
+let CARD_URL = "", CARD_LIVE = false;
+const PRACTICE_KEY = "spartan_practice";
+const urlQ = new URLSearchParams(location.search);
+if (urlQ.has("practice")) try { urlQ.get("practice") === "1" ? sessionStorage.setItem(PRACTICE_KEY, "1") : sessionStorage.removeItem(PRACTICE_KEY); } catch (e) {}
+const practicing = () => { try { return !CARD_LIVE && sessionStorage.getItem(PRACTICE_KEY) === "1"; } catch (e) { return false; } };
+const cardOn = () => /^https:\/\/script\.google\.com\//.test(CARD_URL) && (CARD_LIVE || practicing());
+const askCard = body => within(30000, fetch(CARD_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) }).then(r => r.json()));
+const squarePage = u => { try { const x = new URL(u); return x.protocol === "https:" && /(^|\.)(square\.link|square\.site|squareup\.com|squareupsandbox\.com)$/.test(x.hostname); } catch (e) { return false; } };
+// what the "order received" box says about the card payment
+function cardBox(id, text, button, contact){
+  $("sentId").textContent = id; $("sent").hidden = false;
+  $("sentQuote").hidden = true; $("sentCard").hidden = false; $("sentCard").textContent = text + (contact && contactOf(id) ? ` We'll contact you at ${contactOf(id)}.` : "");
+  $("sentPay").hidden = !button; if (button) { $("sentPay").textContent = button; $("sentPay").dataset.order = id; }
+}
+const contactOf = id => { const o = myOrders().find(x => x.id === id); return o ? o.email || o.phone || "" : ""; };
+let openingCard = false;
+async function openCardPage(id){
+  if (openingCard) return; openingCard = true;
+  cardBox(id, "Opening Square's secure payment page…");
+  try {
+    const r = await askCard({ pay: id });
+    if (r.ok && r.paid) cardBox(id, "Your card payment is in. Thank you! We'll send tracking when it ships.");
+    else if (r.ok && squarePage(r.url)) { cardBox(id, "Your order is in. Finish by paying on Square's secure page.", "Pay by card"); location.href = r.url; }
+    else cardBox(id, "Your order is in, but it can't be paid by card online right now. There's nothing else to do.", "", true);
+  } catch (e) { cardBox(id, "Your order is in, but the payment page didn't open. Try again, or leave it with us.", "Try the payment page again", true); }
+  finally { openingCard = false; }
+}
+// back from Square: ask the script, which asks Square. Coming back here is not proof of payment by itself.
+async function cardReturn(id){
+  cardBox(id, "Checking your payment with Square…");
+  $("sent").scrollIntoView({ block:"center" });
+  for (const wait of [0, 3000, 6000]) {
+    await new Promise(ok => setTimeout(ok, wait));
+    try {
+      const r = await askCard({ check: id });
+      if (r.ok && r.paid) { cardBox(id, practicing() ? "Practice payment received ✓ Square confirmed it. No real money moved." : "Payment received ✓ Thank you! We'll send tracking when it ships."); return; }
+    } catch (e) {}
+  }
+  cardBox(id, "We haven't seen your payment yet. If you just paid, you're all set: it can take a few minutes to show. If you didn't finish, you can pay now.", "Pay by card");
+}
+$("sentPay").onclick = e => { e.preventDefault(); openCardPage($("sentPay").dataset.order); };
+$("sentPay").href = "#order";
+let cardBack = /^SB-[0-9]{6}-[A-Z0-9]{4}$/.test(urlQ.get("card") || "") ? urlQ.get("card") : "";
+if (cardBack) { try { history.replaceState(null, "", "/#order"); } catch (e) {} }
+function cardSettings(st){
+  CARD_URL = String(st.cardUrl || ""); CARD_LIVE = st.cardLive === true;
+  $("practiceNote").hidden = !(practicing() && cardOn());
+  if (cardBack && cardOn()) { const id = cardBack; cardBack = ""; setTimeout(() => cardReturn(id), 0); }
+}
 let sending = false, unsure = "";      // unsure: an order number whose last try got no answer, so Ops may already have it
 const within = (ms, p) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("timeout")), ms))]);
 async function placeOrder(){
@@ -1726,6 +1781,8 @@ async function placeOrder(){
     Stats.hit("c-sent"); rememberOrder(copy);
     Object.keys(qty).forEach(k => qty[k] = 0); restoredQ = {}; refreshAll();      // sent: empty the cart so it can't be ordered twice
     $("sentId").textContent = id; $("sentTo").textContent = rec.email || rec.phone; $("sent").hidden = false;
+    $("sentQuote").hidden = false; $("sentCard").hidden = $("sentPay").hidden = true;
+    if (copy.cardNow) openCardPage(id);
     $("sent").scrollIntoView({ block:"center", behavior:"smooth" });
   } catch (e) {
     $("err").innerHTML = `Your order didn't go through. Check your connection and tap <b>Place Order</b> again. If it keeps happening, <a class="wa-link" href="${WA_URL}" target="_blank" rel="noopener">message us</a>.`;
@@ -1741,7 +1798,7 @@ function snapshot(){
   return {
     id: orderId(), at: (signedAt || stampNow()).toISOString(),
     name: v("name"), email: v("email"), phone: v("phone"), addr: v("addr"), notes: v("notes"), sig: v("sig"),
-    pay: c.pay, payPct: c.payPct, volPct: c.volPct, subtotal: c.subtotal, volAmt: c.volAmt, payAmt: c.payAmt,
+    pay: c.pay, cardNow: c.pay === "Card" && cardOn(), payPct: c.payPct, volPct: c.volPct, subtotal: c.subtotal, volAmt: c.volAmt, payAmt: c.payAmt,
     shipping: SHIPPING, total: c.total,
     items: c.items.map(x => ({ name: x.name, spec: x.spec, q: x.q, price: x.price }))
   };
@@ -1837,7 +1894,8 @@ function buildOrderPdf(d){
   }
   const lines = [
     "This is a copy of the order you sent us. It is not an invoice.",
-    `We'll confirm your final total and send ${c.pay} payment details by email or phone. Please keep order ${id} handy.`
+    d.cardNow ? `You pay ${m2(d.total)} by card on Square's secure page. Please keep order ${id} handy.`
+      : `We'll confirm your final total and send ${c.pay} payment details by email or phone. Please keep order ${id} handy.`
   ];
   doc.setFont("helvetica","normal"); doc.setFontSize(10.5);
   const wrapped = []; lines.forEach(t => doc.splitTextToSize(t, R-M-28).forEach(w => wrapped.push(w)));
@@ -1886,7 +1944,7 @@ function previewHtml(d){
       </div>
       <div class="pv-next">
         <div class="pv-k">What happens next</div>
-        <p>This is a copy of your order. It is not an invoice. We'll confirm your final total and send ${esc(c.pay)} payment details by email or phone. Please keep order ${esc(id)} handy.</p>
+        <p>This is a copy of your order. It is not an invoice. ${d.cardNow ? `Next, you'll pay ${m2(d.total)} by card on Square's secure page.` : `We'll confirm your final total and send ${esc(c.pay)} payment details by email or phone.`} Please keep order ${esc(id)} handy.</p>
       </div>
     </div>
     <div class="pv-foot">
@@ -2275,6 +2333,7 @@ function applyStore(data){
   if (!st || !st.imported) return false;
   if (st.whatsapp) WHATSAPP = String(st.whatsapp).replace(/\D/g, "");
   ALERTS_URL = String(st.alertsUrl || "");
+  cardSettings(st);
   if (st.shipping !== undefined && Number.isFinite(+st.shipping)) SHIPPING = +st.shipping;
   if (Array.isArray(st.categories) && st.categories.length) CATEGORIES = st.categories.slice();
   if (st.defaultForm) DEFAULT_FORM = st.defaultForm;
