@@ -13,9 +13,11 @@ service cloud.firestore {
     function str(v, min, max) { return v is string && v.size() >= min && v.size() <= max; }
     function validWebOrder(id, d) {
       return id.matches('^SB-[0-9]{6}-[A-Z0-9]{4}$') && d.id == id
-        && d.keys().hasOnly(['id','source','status','date','name','email','phone','addr','notes','pay','items','disc','shipping','subtotal','total','paidDate','tracking','deducted','created','updated'])
+        && d.keys().hasOnly(['id','source','status','date','name','email','phone','addr','notes','pay','items','disc','shipping','subtotal','total','paidDate','tracking','deducted','created','updated','method'])
         && d.keys().hasAll(['id','source','status','date','name','addr','pay','items','shipping','subtotal','total','created'])
-        && d.source == 'web' && d.status == 'awaiting' && d.pay in ['Zelle', 'Crypto', 'Card']
+        && d.source == 'web' && d.status == 'awaiting' && d.pay in ['Zelle', 'Crypto', 'Card', 'Cash']
+        // Local pickup orders say method 'pickup'. Cash is for pickup only.
+        && (!('method' in d) || d.method in ['ship', 'pickup']) && (d.pay != 'Cash' || d.get('method', 'ship') == 'pickup')
         && (!('email' in d) || str(d.email, 0, 200)) && (!('phone' in d) || str(d.phone, 0, 40))
         && str(d.date, 10, 10) && str(d.name, 1, 100) && str(d.addr, 1, 400) && (!('notes' in d) || str(d.notes, 0, 1000))
         && d.items is list && d.items.size() >= 1 && d.items.size() <= 40

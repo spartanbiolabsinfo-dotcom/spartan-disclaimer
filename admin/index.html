@@ -343,6 +343,9 @@
           <input type="tel" id="sWa" inputmode="tel" placeholder="1 208 957 1737"></label>
         <label>Shipping charged per order
           <span class="money"><input type="number" id="sShip" inputmode="decimal" min="0" step="0.01"></span></label>
+        <label class="tog"><input type="checkbox" id="sPickup"><span>Offer local pickup at checkout<small>Adds "Local pickup" (free) and "Cash at pickup". Publish the new Firebase rules first, or those orders are refused. Your pickup address goes in Ops → Invoice → step 5, not here.</small></span></label>
+        <label>Pickup area shown at checkout <span class="hint">Just the city or area, so customers know roughly where. Leave it empty to not say.</span>
+          <input type="text" id="sPickArea" maxlength="60" placeholder="e.g. the Boise area"></label>
         <label>Default "Form" line <span class="hint">Shown on every product page unless the product has its own.</span>
           <input type="text" id="sForm"></label>
         <label>Default "Verification" line
@@ -357,7 +360,7 @@
       <div class="acard" id="alertsCard" style="margin-top:22px">
         <h3>Phone alerts and order emails <span class="chip" id="alStatus"></span></h3>
         <p class="muted" style="margin-bottom:10px">A notification on the team's phones the moment a website order comes in. Each person turns alerts on in <b>Ops → Orders</b>. A small Google script on this account sends them. It also emails customers from your Gmail: a short "we got your order" on its own, and the confirmation you check and send in Ops. Set it up once:</p>
-        <p class="muted" style="margin-bottom:10px"><b>Already set up?</b> To add the emails, open your <b>Spartan Ops Alerts</b> project and replace the script and the settings file (steps 2 and 3), then run <b>setup</b> again and allow Gmail (step 4). Then <b>Deploy → Manage deployments → ✏ → Version: New version → Deploy</b>. The link stays the same. <b>Check</b> should say version 5.</p>
+        <p class="muted" style="margin-bottom:10px"><b>Already set up?</b> To add the emails, open your <b>Spartan Ops Alerts</b> project and replace the script and the settings file (steps 2 and 3), then run <b>setup</b> again and allow Gmail (step 4). Then <b>Deploy → Manage deployments → ✏ → Version: New version → Deploy</b>. The link stays the same. <b>Check</b> should say version 6.</p>
         <ol class="alsteps">
           <li><b>Easiest on a computer.</b> Signed in as <b>spartanbiolabs.info@gmail.com</b>, open <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">script.google.com → New project</a>. Tap the name <b>Untitled project</b> at the top and rename it <b>Spartan Ops Alerts</b>.</li>
           <li>In <b>Code.gs</b>, select everything and delete it. Tap <b>Copy the script</b> below, paste it in, then tap 💾 <b>Save</b> and wait until "Unsaved changes" at the top goes away.</li>
@@ -1271,7 +1274,7 @@ let settingsDirty = false, catWork = [];
 $("setForm").addEventListener("input", () => settingsDirty = true);
 function fillSettings(){
   const s = settings;
-  $("sWa").value = s.whatsapp || ""; $("sShip").value = s.shipping ?? "";
+  $("sWa").value = s.whatsapp || ""; $("sShip").value = s.shipping ?? ""; $("sPickup").checked = s.pickup === true; $("sPickArea").value = s.pickupArea || "";
   $("sForm").value = s.defaultForm || ""; $("sTested").value = s.defaultTested || "";
   catWork = catsList().map(c => ({ from: c, name: c }));
   drawCats();
@@ -1304,7 +1307,7 @@ $("setForm").onsubmit = async e => {
   const cats = catWork.map(c => ({ ...c, name: c.name.trim() })).filter(c => c.name);
   if (!cats.length) return toast("Keep at least one category.", true);
   if (new Set(cats.map(c => c.name.toLowerCase())).size !== cats.length) return toast("Two categories have the same name.", true);
-  const ops = [["set", doc(db, "store", "settings"), { ...settings, imported: true, whatsapp: wa, shipping: ship, payDiscount: {}, categories: cats.map(c => c.name),
+  const ops = [["set", doc(db, "store", "settings"), { ...settings, imported: true, whatsapp: wa, shipping: ship, pickup: $("sPickup").checked, pickupArea: $("sPickArea").value.trim(), payDiscount: {}, categories: cats.map(c => c.name),
     defaultForm: $("sForm").value.trim(), defaultTested: $("sTested").value.trim(), updated: Date.now() }]];
   for (const c of cats) if (c.from && c.from !== c.name)                                 // renamed: move its products along
     products.filter(p => p.cat === c.from).forEach(p => ops.push(["set", doc(db, "storeProducts", p.id), { ...strip(p), cat: c.name, updated: Date.now() }]));

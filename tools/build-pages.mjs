@@ -85,6 +85,8 @@ function same(rel, content){ try { return readFileSync(join(ROOT, rel), "utf8") 
 const settings = obj((await get("store/settings")).fields || {});
 const WA = String(settings.whatsapp || "12089571737").replace(/\D/g, "");
 const SHIPPING = Number.isFinite(+settings.shipping) ? +settings.shipping : 25;
+const PICKUP = settings.pickup === true, AREA = String(settings.pickupArea || "").trim(), PICK_IN = AREA ? ` in ${AREA}` : "";
+const METHODS = PICKUP ? "Zelle and card, or cash if you pick up in person" : "Zelle and card";
 const DEFAULT_FORM = settings.defaultForm || "Lyophilized powder, single vial";
 const DEFAULT_TESTED = settings.defaultTested || "Third-party tested by lot · COA included";
 const CATS = Array.isArray(settings.categories) ? settings.categories : [];
@@ -190,12 +192,13 @@ const FAQ = [
   ["Ordering & payment", [
     ["How do I place an order?", `<p>Add products on the <a href="/#catalog">Shop</a> tab, tap <b>Review Order</b>, fill in your shipping details and tap <b>Place Order</b>. Your order is sent to us right on the site. We contact you by email or phone with a confirmed quote and payment details.</p>`],
     ["Do I need an account?", `<p>No. There are no accounts and no passwords. Your order goes straight to us from the site, and a PDF copy stays on your device under <b>My orders</b>.</p>`],
-    ["Which payment methods do you take?", `<p>Zelle and card. Payment details come with your quote, by email or phone.</p>`],
+    ["Which payment methods do you take?", `<p>${METHODS}. Payment details come with your quote, by email or phone.</p>`],
     ["Do you offer bulk pricing?", `<p>Yes. Message us on WhatsApp with the products and amounts you need and we will quote you.</p>`],
     ["Can I change or cancel my order?", `<p>${esc(POLICY.cancel)} Just message us on WhatsApp.</p>`],
   ]],
   ["Shipping", [
     ["How much is shipping?", `<p>A flat ${money(SHIPPING)} per order, sent UPS Standard.</p>`],
+    ...(PICKUP ? [["Can I pick up my order?", `<p>Yes. Choose <b>Local pickup</b> at checkout${esc(PICK_IN ? ` to collect${PICK_IN}` : "")}. It's free, and you can pay by Zelle, card or cash. We send the address and a time after we check your order.</p>`]] : []),
     ["When will my order ship?", `<p>${esc(POLICY.processing)} ${esc(POLICY.delivery)}</p>`],
     ["How do I track my order?", `<p>${esc(POLICY.tracking)}</p>`],
     ["Do you ship internationally?", `<p>${esc(POLICY.where)}</p>`],
@@ -231,14 +234,14 @@ const shipHtml = `
       <h3 class="info-sub">Shipping</h3>
       <div class="pol"><ul>
         <li><b>Cost:</b> a flat ${money(SHIPPING)} per order, UPS Standard.</li>
-        <li><b>When it ships:</b> ${esc(POLICY.processing)}</li>
+${PICKUP ? `        <li><b>Local pickup:</b> free${esc(PICK_IN)}. We send the address and a time after we check your order.</li>\n` : ""}        <li><b>When it ships:</b> ${esc(POLICY.processing)}</li>
         <li><b>Delivery time:</b> ${esc(POLICY.delivery)}</li>
         <li><b>Where we ship:</b> ${esc(POLICY.where)}</li>
         <li><b>Tracking:</b> ${esc(POLICY.tracking)}</li>
       </ul></div>
       <h3 class="info-sub">Payment</h3>
       <div class="pol"><ul>
-        <li><b>Methods:</b> Zelle and card.</li>
+        <li><b>Methods:</b> ${METHODS}.</li>
         <li><b>How it works:</b> after you place your order, we contact you by email or phone with a confirmed quote and payment details. Your order ships once payment is received.</li>
       </ul></div>
       <h3 class="info-sub">Damaged or lost orders</h3>
