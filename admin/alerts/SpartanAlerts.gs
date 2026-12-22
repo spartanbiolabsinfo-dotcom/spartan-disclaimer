@@ -1,16 +1,18 @@
-// Spartan Ops phone alerts (version 2)
-// Sends a notification to every team phone that turned alerts on in Spartan Ops when a website order comes in.
+// Spartan Ops phone alerts (version 3)
+// Emails each website order to the owner (with the customer's email and phone, which Ops never keeps), and
+// sends a notification to every team phone that turned alerts on in Spartan Ops when one comes in.
 // It runs on the owner's Google account (spartanbiolabs.info@gmail.com), so it can read the orders and send them
-// through Firebase Cloud Messaging for the spartan-ops project. Nothing is stored here.
+// through Firebase Cloud Messaging for the spartan-ops project. Contact details are only put in the email: they are
+// never written to the database.
 // Setup steps: Admin > Settings > Phone alerts. After changing this file later: Deploy > Manage deployments >
 // pencil > Version: New version > Deploy.
 // Safe to leave open to "Anyone": a caller can only say "order SB-... just came in". The script checks that order
-// really exists, came from the website in the last few hours and hasn't been announced yet. A test can only go
+// really exists, came from the website in the last few hours and hasn't been announced yet. Emails only ever go to the owner, once per order. A test can only go
 // to a phone that is already registered for alerts.
 // (Only // comments in this file, so it pastes cleanly into the editor on a phone too.)
 const PROJECT = "spartan-ops";
 const OWNER = "spartanbiolabs.info@gmail.com";
-const VERSION = 2;
+const VERSION = 3;
 const FS = "https://firestore.googleapis.com/v1/projects/" + PROJECT + "/databases/(default)/documents";
 const MAX_AGE_H = 6;                                   // only announce orders newer than this
 
@@ -20,6 +22,11 @@ function doPost(e) {
   try { body = JSON.parse((e && e.postData && e.postData.contents) || "{}"); } catch (err) { return out({ ok: false, error: "Bad request" }); }
   try {
     if (body.ping) return out({ ok: true, version: VERSION });
+    if (body.order && body.message) {                  // checkout: email first (the store waits for it), then the phones
+      const r = emailOrder(String(body.order), body);
+      if (r.emailed) { try { r.push = announceOrder(String(body.order)); } catch (err) { Logger.log(err); } }
+      return out(r);
+    }
     if (body.order) return out(announceOrder(String(body.order)));
     if (body.test) return out(sendTest(String(body.test)));
     return out({ ok: false, error: "Nothing to do" });
@@ -31,6 +38,7 @@ function out(o) { return ContentService.createTextOutput(JSON.stringify(o)).setM
 function setup() {
   ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === "checkRecent").forEach(t => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger("checkRecent").timeBased().everyMinutes(5).create();
+  MailApp.sendEmail({ to: OWNER, name: "Spartan Biolabs store", subject: "Spartan order emails are on", body: "New website orders will arrive here, with the customer's email and phone." });
   const n = devices().length;
   Logger.log("Ready. Phones with alerts on: " + n + ". Now deploy it as a Web app (see the top of this file).");
 }
@@ -52,6 +60,24 @@ function announceOrder(id) {
   const money = "$" + Number(o.total || 0).toFixed(2).replace(/\.00$/, "");
   const sent = sendAll({ title: "New website order", body: [id, money, o.pay].filter(Boolean).join(" · "), url: "./ops/#orders", tag: "order-" + id });
   return { ok: true, sent: sent };
+}
+// ---- the full order, emailed to the owner. mailLog/<order> only notes that it was sent (no customer details).
+function emailOrder(id, b) {
+  if (!/^SB-[0-9]{6}-[A-Z0-9]{4}$/.test(id)) return { ok: false, error: "Not an order number" };
+  const o = getDoc("orders/" + id);
+  if (!o || o.source !== "web") return { ok: false, error: "No such order" };
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);          // a double tap can't send it twice
+  try {
+    if (getDoc("mailLog/" + id)) return { ok: true, emailed: true, already: true };
+    const email = String(b.email || "").trim().slice(0, 200), money = "$" + Number(o.total || 0).toFixed(2).replace(/\.00$/, "");
+    const mail = { to: OWNER, name: "Spartan Biolabs store",
+      subject: "New order " + id + " · " + money + " · " + String(o.name || "").replace(/\s+/g, " ").slice(0, 60),
+      body: String(b.message).slice(0, 8000) };
+    if (/^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/.test(email)) mail.replyTo = email;     // Reply goes to the customer
+    MailApp.sendEmail(mail);
+    try { claim("mailLog/" + id, { order: id, at: new Date().toISOString() }); } catch (e) { Logger.log(e); }
+    return { ok: true, emailed: true };
+  } finally { lock.releaseLock(); }
 }
 function sendTest(token) {
   const d = devices().find(x => x.token === token);

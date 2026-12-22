@@ -355,8 +355,8 @@
       </form>
 
       <div class="acard" id="alertsCard" style="margin-top:22px">
-        <h3>Phone alerts <span class="chip" id="alStatus"></span></h3>
-        <p class="muted" style="margin-bottom:10px">A notification on the team's phones the moment a website order comes in. Each person turns alerts on in <b>Ops → Orders</b>. A small Google script on this account sends them. Set it up once:</p>
+        <h3>Order emails &amp; phone alerts <span class="chip" id="alStatus"></span></h3>
+        <p class="muted" style="margin-bottom:10px"><b>Checkout needs this.</b> Every website order is emailed to spartanbiolabs.info@gmail.com with the customer's email and phone (Ops never keeps those), and the team's phones get a notification. Each person turns alerts on in <b>Ops → Orders</b>. A small Google script on this account sends them. Set it up once:</p>
         <ol class="alsteps">
           <li><b>Easiest on a computer.</b> Signed in as <b>spartanbiolabs.info@gmail.com</b>, open <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">script.google.com → New project</a>. Tap the name <b>Untitled project</b> at the top and rename it <b>Spartan Ops Alerts</b>.</li>
           <li>In <b>Code.gs</b>, select everything and delete it. Tap <b>Copy the script</b> below, paste it in, then tap 💾 <b>Save</b> and wait until "Unsaved changes" at the top goes away.</li>
@@ -864,7 +864,7 @@ $("alForm").onsubmit = async e => {
   e.preventDefault();
   const u = $("sAlerts").value.trim();
   if (u && !okAlertsUrl(u)) { $("alMsg").textContent = "That doesn't look like a Web app URL. It starts with https://script.google.com/macros/s/ and ends with /exec."; return; }
-  try { await commitAll([["set", doc(db, "store", "settings"), { ...settings, alertsUrl: u }]]); $("alMsg").textContent = u ? "Saved. Tap Check to make sure the script answers." : "Link removed: alerts are off."; }
+  try { await commitAll([["set", doc(db, "store", "settings"), { ...settings, alertsUrl: u }]]); $("alMsg").textContent = u ? "Saved. Tap Check to make sure the script answers." : "Link removed: website checkout and alerts are off until you add one."; }
   catch (err) { $("alMsg").textContent = failMsg(err); }
 };
 $("alCheck").onclick = async () => {
@@ -874,7 +874,7 @@ $("alCheck").onclick = async () => {
   try {
     const r = await fetch(u, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ ping: true }) });
     const j = await r.json();
-    $("alMsg").textContent = j.ok ? `The script answered (version ${j.version}). Now turn alerts on in Ops → Orders and tap Send a test.` : (j.error || "The script said no.");
+    $("alMsg").textContent = j.ok && !(j.version >= 3) ? `The script answered, but it's an old version (${j.version}) that can't email orders. Paste in the new script and settings file, run setup, then deploy a new version.` : j.ok ? `The script answered (version ${j.version}). Now turn alerts on in Ops → Orders and tap Send a test.` : (j.error || "The script said no.");
   } catch (err) { $("alMsg").textContent = "The script didn't answer. Check it's deployed as a Web app with access: Anyone."; }
 };
 

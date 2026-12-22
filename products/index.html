@@ -994,7 +994,7 @@
           <div class="g-mine" id="revMine" hidden></div>
           <label for="revOrder" id="revOrderL">Order number</label>
           <input id="revOrder" spellcheck="false" autocapitalize="characters" autocomplete="off" maxlength="20" placeholder="SB-261123-AB12">
-          <p class="g-hint" id="revHint">It's on your PDF copy and at the top of your WhatsApp order message.</p>
+          <p class="g-hint" id="revHint">It's on your PDF copy and under My orders on the Order tab.</p>
           <div class="g-prods" id="revProds" hidden></div>
           <div id="revPick"><label for="revProduct">Product</label><select id="revProduct"></select>
           <label for="revLot">Lot number (optional)</label><input id="revLot" spellcheck="false" autocapitalize="characters" maxlength="24" placeholder="From your vial label"></div>
@@ -1087,15 +1087,15 @@
       <h2 class="sect">FAQ</h2>
       <p class="info-lead">Can't find your answer? <a class="wa-link" href="https://wa.me/12089571737" target="_blank" rel="noopener">Message us on WhatsApp</a>.</p>
       <h3 class="info-sub">Ordering &amp; payment</h3>
-      <details class="qa"><summary>How do I place an order?</summary><div class="a"><p>Add products on the <a href="/#catalog">Shop</a> tab, tap <b>Review Order</b>, fill in your shipping details and tap <b>Place Order</b>. Your order opens in WhatsApp, ready to send. We reply with a confirmed quote and payment details.</p></div></details>
-      <details class="qa"><summary>Do I need an account?</summary><div class="a"><p>No. There are no accounts and no passwords. Your order goes to us on WhatsApp, and a PDF copy stays on your device under <b>My orders</b>.</p></div></details>
-      <details class="qa"><summary>Which payment methods do you take?</summary><div class="a"><p>Zelle and card. Payment details come with your quote on WhatsApp.</p></div></details>
+      <details class="qa"><summary>How do I place an order?</summary><div class="a"><p>Add products on the <a href="/#catalog">Shop</a> tab, tap <b>Review Order</b>, fill in your shipping details and tap <b>Place Order</b>. Your order is sent to us right on the site. We contact you by email or phone with a confirmed quote and payment details.</p></div></details>
+      <details class="qa"><summary>Do I need an account?</summary><div class="a"><p>No. There are no accounts and no passwords. Your order goes straight to us from the site, and a PDF copy stays on your device under <b>My orders</b>.</p></div></details>
+      <details class="qa"><summary>Which payment methods do you take?</summary><div class="a"><p>Zelle and card. Payment details come with your quote, by email or phone.</p></div></details>
       <details class="qa"><summary>Do you offer bulk pricing?</summary><div class="a"><p>Yes. Message us on WhatsApp with the products and amounts you need and we will quote you.</p></div></details>
       <details class="qa"><summary>Can I change or cancel my order?</summary><div class="a"><p>You can change or cancel your order any time before you pay. Just message us on WhatsApp.</p></div></details>
       <h3 class="info-sub">Shipping</h3>
       <details class="qa"><summary>How much is shipping?</summary><div class="a"><p>A flat $25 per order, sent UPS Standard.</p></div></details>
       <details class="qa"><summary>When will my order ship?</summary><div class="a"><p>Orders ship within 1–2 business days after payment is confirmed. UPS Standard usually takes 1–5 business days within the continental US.</p></div></details>
-      <details class="qa"><summary>How do I track my order?</summary><div class="a"><p>Once your order ships, we send the UPS tracking number to you on WhatsApp.</p></div></details>
+      <details class="qa"><summary>How do I track my order?</summary><div class="a"><p>Once your order ships, we send you the UPS tracking number by email or phone.</p></div></details>
       <details class="qa"><summary>Do you ship internationally?</summary><div class="a"><p>We ship within the United States only.</p></div></details>
       <details class="qa"><summary>What if my package arrives damaged?</summary><div class="a"><p>If a package arrives damaged, or an item is wrong or missing, message us on WhatsApp within 7 days of delivery with a photo of the package and vials. We will send a replacement for that item. We do not give refunds. See <a href="/shipping/">Shipping &amp; payment</a> for the full policy.</p></div></details>
       <h3 class="info-sub">Testing &amp; COAs</h3>
@@ -1125,12 +1125,12 @@
         <li><b>When it ships:</b> Orders ship within 1–2 business days after payment is confirmed.</li>
         <li><b>Delivery time:</b> UPS Standard usually takes 1–5 business days within the continental US.</li>
         <li><b>Where we ship:</b> We ship within the United States only.</li>
-        <li><b>Tracking:</b> Once your order ships, we send the UPS tracking number to you on WhatsApp.</li>
+        <li><b>Tracking:</b> Once your order ships, we send you the UPS tracking number by email or phone.</li>
       </ul></div>
       <h3 class="info-sub">Payment</h3>
       <div class="pol"><ul>
         <li><b>Methods:</b> Zelle and card.</li>
-        <li><b>How it works:</b> after you send your order on WhatsApp, we reply with a confirmed quote and payment details. Your order ships once payment is received.</li>
+        <li><b>How it works:</b> after you place your order, we contact you by email or phone with a confirmed quote and payment details. Your order ships once payment is received.</li>
       </ul></div>
       <h3 class="info-sub">Damaged or lost orders</h3>
       <div class="pol">
@@ -1221,14 +1221,13 @@
     <div class="sum" id="summary"></div>
     <div class="err" id="err"></div>
     <div class="sent" id="sent" hidden role="status">
-      <b>Order <span id="sentId"></span> is ready ✓</b>
-      <p>WhatsApp opened with your order. <strong>Tap send in WhatsApp</strong> to finish. We'll reply with your final total and payment details.</p>
+      <b>Order <span id="sentId"></span> received ✓</b>
+      <p>Thank you! There's nothing else to do right now. We'll contact you at <strong id="sentTo"></strong> with your final total and payment details.</p>
       <div class="sent-actions">
         <button type="button" class="linkbtn" id="sentPdf">Save my copy (PDF)</button>
-        <button type="button" class="linkbtn" id="sentAgain">WhatsApp didn't open? Try again</button>
       </div>
     </div>
-    <p class="note" style="margin-top:6px">Tap <b>Place Order</b> to review your order, then send it to us on WhatsApp. You'll receive a quote confirmation and payment details by reply. See <a href="/shipping/">shipping &amp; payment</a>. Questions? <a class="wa-link" href="https://wa.me/12089571737" target="_blank" rel="noopener">Message us on WhatsApp</a>.</p>
+    <p class="note" style="margin-top:6px">Tap <b>Place Order</b> to review your order, then send it to us right here. We'll contact you by email or phone with a confirmed quote and payment details. See <a href="/shipping/">shipping &amp; payment</a>. Questions? <a class="wa-link" href="https://wa.me/12089571737" target="_blank" rel="noopener">Message us on WhatsApp</a>.</p>
   </section>
 
   <footer class="site">
@@ -1712,7 +1711,7 @@ window.addEventListener("hashchange", route);
 window.addEventListener("popstate", route);
 
 // ----- Send / copy -----
-// One order number per order, so the PDF copy and the WhatsApp message match.
+// One order number per order, so the PDF copy, Ops and the order email match.
 // A new number is made whenever the cart changes.
 let currentOrderId = null;
 function orderId(){
@@ -1744,7 +1743,6 @@ function validate(){
   if (!checkSig()) return "Type your full name as your signature in step 4. It must match the name in step 3.";
   return "";
 }
-function openWhatsApp(){ window.open(`${WA_URL}?text=${encodeURIComponent(buildMessage())}`, "_blank"); }
 // ----- My orders: copies of sent orders, kept on this device only -----
 const MY_KEY = "spartan_my_orders", MY_MAX = 20, MY_DAYS = 365;
 function myOrders(){
@@ -1780,17 +1778,14 @@ $("send").onclick = () => {
   stampNow(); saveCustomer(); Stats.hit("c-review");
   openViewer(snapshot(), "review");
 };
-// Step 2: PLACE ORDER inside the review sends it on WhatsApp
-// Every placed order also lands in Spartan Ops (Orders tab) so it can be processed there.
-// Only what Ops keeps is sent: name, shipping address, notes, items, payment choice and totals (no email or phone).
-const OPS_SENT = "spartan_ops_sent";
-function sendToOps(){
-  const c = calc(), id = orderId();
-  let sent = []; try { sent = JSON.parse(localStorage.getItem(OPS_SENT) || "[]"); } catch (e) {}
-  if (sent.includes(id) || !c.items.length) return;
-  Stats.hit("c-sent");
-  const now = new Date(), p = n => String(n).padStart(2, "0");
-  const rec = {
+// Step 2: PLACE ORDER inside the review sends it, and the customer stays on the site.
+//  - Spartan Ops (Orders tab) gets what Ops keeps: name, shipping address, notes, items, payment choice and totals.
+//    Never email or phone.
+//  - The alerts script (admin/alerts/SpartanAlerts.gs) emails the full order, with email and phone, to the owner.
+// The customer only sees "received" once the script says that email went out: it's the only place their contact details go.
+function opsRecord(id){
+  const c = calc(), now = new Date(), p = n => String(n).padStart(2, "0");
+  return {
     id, source: "web", status: "awaiting",
     date: `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}`,
     name: $("name").value.trim().slice(0, 100), addr: $("addr").value.trim().slice(0, 400), notes: $("notes").value.trim().slice(0, 1000),
@@ -1799,19 +1794,34 @@ function sendToOps(){
     shipping: SHIPPING, subtotal: Math.round(c.subtotal * 100) / 100, total: Math.round(c.total * 100) / 100,
     paidDate: "", tracking: "", deducted: false, created: now.toISOString(), updated: now.toISOString()
   };
-  const ok = () => { try { localStorage.setItem(OPS_SENT, JSON.stringify([id, ...sent].slice(0, 50))); } catch (e) {} };
-  whenCloud(api => api.submitOrder(rec).then(() => { ok(); pingAlerts(id); }, err => { if (err && err.code === "permission-denied") ok(); }));   // already received = fine
 }
-// tell the team's phones (the alerts script checks the order is real before it sends anything)
-let ALERTS_URL = "";
-function pingAlerts(id){
-  if (!/^https:\/\/script\.google\.com\//.test(ALERTS_URL)) return;
-  try { fetch(ALERTS_URL, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ order: id }) }).catch(() => {}); } catch (e) {}
+let ALERTS_URL = "", sending = false;
+async function emailOrder(body){
+  if (!/^https:\/\/script\.google\.com\//.test(ALERTS_URL)) throw new Error("no order link");
+  const r = await fetch(ALERTS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
+  const j = await r.json();
+  if (!j.emailed) throw new Error(j.error || "not emailed");
 }
-function placeOrder(){
-  openWhatsApp(); sendToOps(); saveCart(true); rememberOrder(viewing || snapshot());
-  $("sentId").textContent = orderId(); $("sent").hidden = false;
-  $("sent").scrollIntoView({ block:"center", behavior:"smooth" });
+const within = (ms, p) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("timeout")), ms))]);
+async function placeOrder(){
+  if (sending || !calc().items.length) return;
+  const id = orderId(), rec = opsRecord(id), copy = viewing || snapshot();
+  const email = $("email").value.trim(), phone = $("phone").value.trim();
+  const body = { order: id, email, phone, message: buildMessage() };
+  const btn = $("send");
+  sending = true; btn.disabled = true; btn.textContent = "SENDING…"; $("err").textContent = ""; $("sent").hidden = true;
+  try {
+    // permission-denied = Ops already has this order number (a retry). The script checks the order is really there.
+    await within(20000, new Promise((ok, no) => whenCloud(api => api.submitOrder(rec).then(ok, e => e && e.code === "permission-denied" ? ok() : no(e)))));
+    await within(45000, emailOrder(body));
+    Stats.hit("c-sent"); rememberOrder(copy);
+    Object.keys(qty).forEach(k => qty[k] = 0); restoredQ = {}; refreshAll();      // sent: empty the cart so it can't be ordered twice
+    $("sentId").textContent = id; $("sentTo").textContent = email || phone; $("sent").hidden = false;
+    $("sent").scrollIntoView({ block:"center", behavior:"smooth" });
+  } catch (e) {
+    $("err").innerHTML = `Your order didn't go through. Check your connection and tap <b>Place Order</b> again. If it keeps happening, <a class="wa-link" href="${WA_URL}" target="_blank" rel="noopener">message us</a>.`;
+    $("err").scrollIntoView({ block:"center", behavior:"smooth" });
+  } finally { sending = false; btn.disabled = false; btn.textContent = "PLACE ORDER"; }
 }
 
 // ----- Customer PDF copy (an order request, not an invoice) -----
@@ -1917,8 +1927,8 @@ function buildOrderPdf(d){
     y += ah + 14;
   }
   const lines = [
-    "This is a copy of the order you sent us on WhatsApp. It is not an invoice.",
-    `We'll confirm your final total and send ${c.pay} payment details by reply. Please keep order ${id} handy.`
+    "This is a copy of the order you sent us. It is not an invoice.",
+    `We'll confirm your final total and send ${c.pay} payment details by email or phone. Please keep order ${id} handy.`
   ];
   doc.setFont("helvetica","normal"); doc.setFontSize(10.5);
   const wrapped = []; lines.forEach(t => doc.splitTextToSize(t, R-M-28).forEach(w => wrapped.push(w)));
@@ -1967,7 +1977,7 @@ function previewHtml(d){
       </div>
       <div class="pv-next">
         <div class="pv-k">What happens next</div>
-        <p>This is a copy of the order you send us on WhatsApp. It is not an invoice. We'll confirm your final total and send ${esc(c.pay)} payment details by reply. Please keep order ${esc(id)} handy.</p>
+        <p>This is a copy of your order. It is not an invoice. We'll confirm your final total and send ${esc(c.pay)} payment details by email or phone. Please keep order ${esc(id)} handy.</p>
       </div>
     </div>
     <div class="pv-foot">
@@ -1998,7 +2008,6 @@ function hideViewer(){
 function closeViewer(){ hideViewer(); if (history.state && history.state.pv) history.back(); }
 window.addEventListener("popstate", () => { if (!$("viewer").hidden && !(history.state && history.state.pv)) hideViewer(); });
 $("sentPdf").onclick = () => { const o = myOrders()[0]; if (o) openViewer(o, "copy"); };
-$("sentAgain").onclick = () => openWhatsApp();
 $("pvDownload").onclick = () => {
   if (!window.jspdf) { $("pvMsg").textContent = "The PDF tool is still loading. Try again in a moment."; return; }
   try {
@@ -2531,7 +2540,7 @@ var Reviews = (() => {
     if (!on){ linkProds = []; $("revPick").hidden = false; $("revProds").hidden = true; }
     $("revH1").textContent = on ? "Rate your order" : "Which order are you reviewing?";
     $("revOrderL").textContent = on ? "Your review link" : "Order number";
-    $("revHint").textContent = on ? "This link is just for you and works once." : "It's on your PDF copy and at the top of your WhatsApp order message.";
+    $("revHint").textContent = on ? "This link is just for you and works once." : "It's on your PDF copy and under My orders on the Order tab.";
     $("revLead1").textContent = on ? "Thanks for ordering with us. It takes about 30 seconds. No email or account needed." : "Only real orders can be reviewed, once each, after they ship. No email or account needed.";
   }
   function open(prefill, prod){
