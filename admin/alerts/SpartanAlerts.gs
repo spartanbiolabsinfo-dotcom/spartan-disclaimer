@@ -1,4 +1,4 @@
-// Spartan Ops phone alerts and customer order emails (version 3)
+// Spartan Ops phone alerts and customer order emails (version 4)
 // Sends a notification to every team phone that turned alerts on in Spartan Ops when a website order comes in.
 // It runs on the owner's Google account (spartanbiolabs.info@gmail.com), so it can read the orders and send them
 // through Firebase Cloud Messaging for the spartan-ops project. Nothing is stored here.
@@ -13,7 +13,7 @@
 // (Only // comments in this file, so it pastes cleanly into the editor on a phone too.)
 const PROJECT = "spartan-ops";
 const OWNER = "spartanbiolabs.info@gmail.com";
-const VERSION = 3;
+const VERSION = 4;
 const FS = "https://firestore.googleapis.com/v1/projects/" + PROJECT + "/databases/(default)/documents";
 const MAX_AGE_H = 6;                                   // only announce orders newer than this
 const API_KEY = "AIzaSyB0p79ljDiBWzE9Pv0xJxQYg4nYOMMLFig";   // the site's public Firebase key, used to check who is signed in
@@ -84,28 +84,36 @@ function welcome(o) {
   const day = new Date().toISOString().slice(0, 10);
   if (!claim("emailLog/" + o._id, { order: o._id, at: new Date().toISOString() })) return false;
   if (![1, 2, 3].some(n => claim("emailLog/" + encodeURIComponent(day + "~" + n + "~" + to).replace(/%/g, "_"), { at: day }))) return false;
-  const m = welcomeText(o._id);
-  try { mail(to, m.subject, m.body); } catch (e) { del("emailLog/" + o._id); throw e; }   // the 5-minute check tries again
+  const m = welcomeEmail(o._id, o.items);
+  try { mail(to, m.subject, emailText(m), emailHtml(m)); } catch (e) { del("emailLog/" + o._id); throw e; }   // the 5-minute check tries again
   return true;
 }
-function welcomeText(id) {
-  return { subject: "We got your Spartan Biolabs order " + id,
-    body: "Thank you for your order. Your order number is " + id + ".\n\nWe're looking it over now. Next, we'll email you a confirmation with your final total and how to pay. Please wait for that email before you send any payment.\n\nQuestions? Just reply to this email.\n\nSpartan Biolabs\nResearch use only. Not for human or veterinary use." };
+function welcomeEmail(id, items) {
+  let show = [];
+  try {                                                // names and photos come from the store. If that fails the email just goes without them
+    const all = {}; list("storeProducts").forEach(p => { all[p._id] = p; });
+    const pics = JSON.parse(UrlFetchApp.fetch("https://spartanbio-labs.com/products/photos.json").getContentText());
+    show = (items || []).filter(i => all[i.pid] && Number(i.qty) > 0 && Number(i.qty) < 1000).map(i => ({ name: all[i.pid].name, spec: all[i.pid].spec, qty: Math.floor(i.qty), img: pics[i.pid] || "" }));
+  } catch (e) { Logger.log(e); }
+  return { subject: "We got your order " + id, peek: "Nothing to pay yet. Your confirmation comes next.", title: "Thank you for your order", order: id, items: show,
+    intro: "We have your order and we're checking it over now.\n\nThere's nothing to pay yet. Your next email from us will confirm your final total and show you how to pay.",
+    steps: ["We check your order and email your confirmation.", "You pay using the details in that email.", "We ship within 1 to 2 business days of your payment and send your UPS tracking number. The COA for your lot is in the box."],
+    closing: "Questions? Just reply to this email." };
 }
 // the confirmation, checked and sent by someone on the team in Ops
 function sendFromOps(m, token) {
   const who = teamMember(token);
   if (!who) return { ok: false, error: "Sign out of Ops and back in, then try again." };
-  const id = String(m.order || ""), subject = String(m.subject || "").replace(/\s+/g, " ").trim(), body = String(m.body || "").trim();
+  const id = String(m.order || ""), subject = String(m.subject || "").replace(/\s+/g, " ").trim(), body = String(m.body || "").trim(), html = String(m.html || "");
   if (!/^SB-[0-9]{6}-[A-Z0-9]{4}$/.test(id) || !/^[a-z0-9]{8,40}$/.test(String(m.key))) return { ok: false, error: "Bad request" };
-  if (!subject || subject.length > 200 || !body || body.length > 5000) return { ok: false, error: "The email needs a subject and a message." };
+  if (!subject || subject.length > 200 || !body || body.length > 20000 || !html || html.length > 90000) return { ok: false, error: "The email needs a subject and a message." };
   const o = getDoc("orders/" + id), to = String((o && o.email) || "").trim();
   if (!okEmail(to)) return { ok: false, error: "This order has no working email address." };
   if (to.toLowerCase() !== String(m.to || "").trim().toLowerCase()) return { ok: false, error: "The email on this order just changed. Close this and check it." };
   if (MailApp.getRemainingDailyQuota() < 1) return { ok: false, error: "Gmail's daily limit is used up. Try tomorrow, or use your own mail app." };
   const log = "emailLog/" + id + "~" + m.key;            // the same tap sent twice (weak signal) goes out once
   if (!claim(log, { order: id, by: who, at: new Date().toISOString() })) return { ok: true, sent: to, again: true };
-  try { mail(to, subject, body); } catch (e) { del(log); throw e; }
+  try { mail(to, subject, body, html); } catch (e) { del(log); throw e; }
   return { ok: true, sent: to };
 }
 // Google checks the sign-in itself; then the person has to be the owner or on the team
@@ -120,15 +128,54 @@ function teamMember(token) {
   const t = getDoc("team/" + encodeURIComponent(email));
   return t && (t.role === "admin" || t.role === "rep") ? email : "";
 }
-function mail(to, subject, body) {
-  const safe = body.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  MailApp.sendEmail({ to: to, subject: subject, body: body, name: "Spartan Biolabs", replyTo: OWNER,
-    htmlBody: '<div style="max-width:560px;margin:0 auto;font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#1b1812"><div style="background:#0b0a08;border-bottom:3px solid #cfa543;color:#e8c874;font-family:Georgia,serif;font-size:20px;letter-spacing:2px;padding:18px 20px">SPARTAN BIOLABS</div><div style="padding:20px;white-space:pre-wrap">' + safe + "</div></div>" });
+function mail(to, subject, body, html) {
+  MailApp.sendEmail({ to: to, subject: subject, body: body, htmlBody: html, name: "Spartan Biolabs", replyTo: OWNER });
+}
+// The look of every customer email. The same function is in admin/ops/index.html and admin/alerts/SpartanAlerts.gs: change both.
+function emailHtml(m) {
+  const e = t => String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"), br = t => e(t).replace(/\n/g, "<br>");
+  const S = "https://spartanbio-labs.com/", F = "font-family:Arial,Helvetica,sans-serif;", G = "color:#6f6754;";
+  const row = (html, pad) => '<tr><td style="' + F + "padding:" + (pad || "0 24px 20px") + ';font-size:16px;line-height:1.5;color:#1b1812">' + html + "</td></tr>";
+  const table = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"';
+  const head = t => '<div style="' + G + 'font-size:12px;font-weight:bold;letter-spacing:1px;margin:0 0 6px">' + e(t).toUpperCase() + "</div>";
+  const items = (m.items || []).map(i => '<tr><td width="96" style="padding:10px 14px 10px 0;border-top:1px solid #e2dbc9">'
+    + (i.img ? '<img src="' + e(S + i.img) + '" width="96" alt="" style="display:block;width:96px;height:auto;border:0;border-radius:8px">' : "")
+    + '</td><td style="' + F + 'padding:10px 0;border-top:1px solid #e2dbc9;font-size:16px;line-height:1.4;color:#1b1812"><b>' + e(i.name) + '</b><br><span style="' + G + 'font-size:14px">' + e(i.spec ? i.spec + ", " : "") + "Qty " + e(i.qty) + "</span></td>"
+    + '<td align="right" style="' + F + 'padding:10px 0;border-top:1px solid #e2dbc9;font-size:16px;color:#1b1812;white-space:nowrap">' + e(i.amt || "") + "</td></tr>").join("");
+  const line = (l, v, big) => '<tr><td style="' + F + (big ? "font-size:19px;font-weight:bold;color:#1b1812" : G + "font-size:15px") + ";padding:" + (big ? "10px 0 0" : "4px 0") + '">' + e(l) + '</td><td align="right" style="' + F + (big ? "font-size:19px;font-weight:bold" : "font-size:15px") + ";color:#1b1812;padding:" + (big ? "10px 0 0" : "4px 0") + '">' + e(v) + "</td></tr>";
+  const sums = (m.rows || []).map(r => line(r[0], r[1])).join("") + (m.total ? line("Total", m.total, true) : "");
+  const p = m.pay, cell = (l, v) => '<div style="margin:0 0 10px"><span style="' + G + 'font-size:13px">' + e(l) + '</span><br><b style="font-size:17px">' + br(v) + "</b></div>";
+  return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:0;background:#f4efe2">'
+    + '<div style="display:none;max-height:0;overflow:hidden">' + e(m.peek || "") + "</div>"
+    + table + ' style="background:#f4efe2"><tr><td align="center" style="padding:16px 8px">' + table + ' style="max-width:560px;background:#ffffff;border-radius:12px;overflow:hidden">'
+    + '<tr><td align="center" bgcolor="#0b0a08" style="background:#0b0a08;border-bottom:3px solid #cfa543;padding:20px 16px 16px"><a href="' + S + '" style="text-decoration:none"><img src="' + S + 'images/helmet-192.png" width="72" alt="" style="display:block;margin:0 auto 8px;width:72px;height:auto;border:0"><span style="font-family:Georgia,serif;font-size:20px;letter-spacing:3px;color:#e8c874">SPARTAN BIOLABS</span></a></td></tr>'
+    + row('<div style="font-family:Georgia,serif;font-size:25px;line-height:1.25;font-weight:bold;margin:0 0 4px">' + e(m.title) + '</div><div style="' + G + 'font-size:14px">Order ' + e(m.order) + "</div>", "26px 24px 14px")
+    + row(br(m.intro))
+    + (items ? row(table + ">" + items + "</table>" + (sums ? table + ' style="border-top:1px solid #e2dbc9;margin-top:4px;padding-top:8px">' + sums + "</table>" : "")) : "")
+    + (p ? row('<div style="background:#f9f5ea;border:1px solid #cfa543;border-radius:10px;padding:16px 16px 6px">' + head("How to pay") + cell("Amount", m.total) + (p.how ? cell(p.method + " to", p.how) : "") + cell("Put this in the payment note", m.order) + "</div>") : "")
+    + (m.steps ? row(head("What happens next") + table + ">" + m.steps.map((s, i) => '<tr><td width="26" valign="top" style="' + F + 'font-size:16px;line-height:1.5;padding:3px 0;color:#9a7420;font-weight:bold">' + (i + 1) + '.</td><td style="' + F + 'font-size:16px;line-height:1.5;padding:3px 0;color:#1b1812">' + e(s) + "</td></tr>").join("") + "</table>") : "")
+    + (m.ship ? row(head("Shipping to") + br(m.ship)) : "")
+    + (m.closing ? row(br(m.closing)) : "")
+    + row('<a href="' + S + '" style="color:#7a5a14">spartanbio-labs.com</a><br>Research use only. Not for human or veterinary use.', "16px 24px 22px;border-top:1px solid #e2dbc9;text-align:center").replace("font-size:16px;line-height:1.5;color:#1b1812", "font-size:13px;line-height:1.6;color:#6f6754")
+    + "</table></td></tr></table></body></html>";
+}
+// the same email as plain text, for mail apps that don't show pictures
+function emailText(m) {
+  const L = [m.title, "Order " + m.order, "", m.intro, ""];
+  (m.items || []).forEach(i => L.push(i.qty + " x " + [i.name, i.spec].filter(Boolean).join(" ") + (i.amt ? ": " + i.amt : "")));
+  (m.rows || []).forEach(r => L.push(r[0] + ": " + r[1]));
+  if (m.total) L.push("Total: " + m.total);
+  if (m.pay) L.push("", "HOW TO PAY", "Amount: " + m.total, ...(m.pay.how ? [m.pay.method + " to: " + m.pay.how] : []), "Put this in the payment note: " + m.order);
+  if (m.steps) L.push("", "WHAT HAPPENS NEXT", ...m.steps.map((s, i) => i + 1 + ". " + s));
+  if (m.ship) L.push("", "SHIPPING TO", m.ship);
+  if (m.closing) L.push("", m.closing);
+  L.push("", "Spartan Biolabs, https://spartanbio-labs.com", "Research use only. Not for human or veterinary use.");
+  return L.join("\n");
 }
 // run from the editor to see the automatic email in your own inbox
 function tryEmail() {
-  const m = welcomeText("SB-000000-TEST");
-  mail(OWNER, m.subject, m.body);
+  const m = welcomeEmail("SB-000000-TEST", list("storeProducts").filter(p => !p.hidden).slice(0, 2).map(p => ({ pid: p._id, qty: 1 })));
+  mail(OWNER, m.subject, emailText(m), emailHtml(m));
   Logger.log("Sent to " + OWNER + ". Emails left today: " + MailApp.getRemainingDailyQuota());
 }
 
