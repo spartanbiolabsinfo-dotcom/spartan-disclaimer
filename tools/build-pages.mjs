@@ -289,8 +289,11 @@ for (const [k, html] of [["faq", faqHtml], ["shipping", shipHtml]]){
   if (!re.test(TEMPLATE)) throw new Error(`index.html is missing the <!--gen:${k}--> marker`);
   TEMPLATE = TEMPLATE.replace(re, () => `<!--gen:${k}-->${html}<!--/gen:${k}-->`);
 }
+// cut-out vials for the product pages, by the photo they came from (made with tools/cutout.py)
+const CUTS = existsSync(join(ROOT, "images/cut/cuts.json")) ? JSON.parse(readFileSync(join(ROOT, "images/cut/cuts.json"), "utf8")) : {};
+const cutOf = p => { const e = p.photos[0]; return e && CUTS[e.repo || `${e.k}@${e.v || 0}`]; };
 // products/slugs.js is loaded with ?v=<hash of its content>, so browsers fetch the new copy as soon as it changes
-const SLUGS_JS = `// Made by tools/build-pages.mjs: product id -> its page address /products/<slug>/, and COA lot -> preview picture\nwindow.SLUGS = ${JSON.stringify(slugs)};\nwindow.COA_THUMBS = ${JSON.stringify(coaThumbs)};\nwindow.RESEARCH = ${JSON.stringify({ byPid: researchByPid, brief: briefByPid })};\nwindow.PRODUCT_PAGE = ${JSON.stringify(Object.fromEntries(products.filter(p => extras[p.id]).map(p => [p.id, { title: extras[p.id].seoTitle || "", html: extraHtml(p) }])))};\n`;
+const SLUGS_JS = `// Made by tools/build-pages.mjs: product id -> its page address /products/<slug>/, and COA lot -> preview picture\nwindow.SLUGS = ${JSON.stringify(slugs)};\nwindow.COA_THUMBS = ${JSON.stringify(coaThumbs)};\nwindow.CUTS = ${JSON.stringify(CUTS)};\nwindow.RESEARCH = ${JSON.stringify({ byPid: researchByPid, brief: briefByPid })};\nwindow.PRODUCT_PAGE = ${JSON.stringify(Object.fromEntries(products.filter(p => extras[p.id]).map(p => [p.id, { title: extras[p.id].seoTitle || "", html: extraHtml(p) }])))};\n`;
 {
   const v = createHash("sha1").update(SLUGS_JS).digest("hex").slice(0, 10);
   const re = /<script src="\/products\/slugs\.js(\?v=[0-9a-f]*)?"><\/script>/;
@@ -340,7 +343,7 @@ const lotsHtml = p => p.lots.length
   ? `<div class="pd-lots-k">Verified lots</div>` + p.lots.map(c => `<a class="pd-lot" href="#coa/${encodeURIComponent(c.lot)}"><span class="pd-lot-l">${coaThumbs[c.lot] ? `<img class="pd-lot-th" src="${esc(coaThumbs[c.lot])}" alt="" loading="lazy" width="360" height="466">` : ""}${esc(c.lot)}</span><span>${c.purity ? esc(c.purity) + "% · " : ""}View COA →</span></a>`).join("")
   : `<div class="pd-lots-k">Verified lots</div><div class="pd-lot-none">The COA for this product's current lot will be posted here.</div>`;
 // "At a glance" box on product pages, with a link to the full article (same markup as researchLink in index.html)
-const researchLink = p => briefByPid[p.id] && researchByPid[p.id] ? `<div class="pd-brief"><div class="pd-lots-k">At a glance</div><p>${esc(briefByPid[p.id])}</p><a href="/research/${researchByPid[p.id]}/">Read the full research profile →</a></div>` : researchByPid[p.id] ? `<a class="pd-research" href="/research/${researchByPid[p.id]}/"><b>Read the ${esc(p.name)} research article</b><span>→</span></a>` : "";
+const researchLink = p => briefByPid[p.id] && researchByPid[p.id] ? `<div class="pd-brief"><p>${esc(briefByPid[p.id])}</p><a href="/research/${researchByPid[p.id]}/">Read the full research profile →</a></div>` : researchByPid[p.id] ? `<a class="pd-research" href="/research/${researchByPid[p.id]}/"><b>Read the ${esc(p.name)} research article</b><span>→</span></a>` : "";
 
 // product pages
 for (const p of products){
@@ -352,23 +355,20 @@ for (const p of products){
       offers: { "@type": "Offer", url: p.url, priceCurrency: "USD", price: p.price.toFixed(2), availability: avail(p.status), itemCondition: "https://schema.org/NewCondition", seller: { "@id": `${SITE}/#org` },
         shippingDetails: SHIP_LD, hasMerchantReturnPolicy: RETURN_LD } },
     crumbs([["Home", `${SITE}/`], ["Shop", `${SITE}/products/`], [name, p.url]]), ORG ] };
-  const view = `<div class="ps band">
-      <div class="ps-photo">${p.img ? `<div class="gal-one"><div class="ph"><img src="/${p.img}" alt="${esc(name)} research peptide vial"></div></div>` : ""}</div>
-      <div class="ps-buy">
-        <div class="ps-crumb"><a href="/products/">Shop</a> / ${esc(p.cat)}</div>
-        <h1 class="pd-name">${esc(p.name)}</h1>
-        <div class="spec">${esc(p.spec)}</div>
-        <div class="bigprice">${money(p.price)}</div>
-        <div class="ruo-note">Research use only. Not for human or veterinary use.</div>
+  const cut = cutOf(p);
+  const view = `<div class="sp${cut ? "" : " nocut"}">
+      <div class="sp-stage"><div class="sp-panel"></div>
+        <h1 class="pd-name sp-name" style="--n:${Math.max(p.name.length, 5)};--cap:.86">${esc(p.name)}</h1>
+        ${cut ? `<div class="sp-vial"><img src="/${cut[0]}" width="${cut[1]}" height="${cut[2]}" alt="${esc(name)} research peptide vial"></div>` : p.img ? `<div class="sp-vial full"><div class="ph"><img src="/${p.img}" alt="${esc(name)} research peptide vial"></div></div>` : ""}
       </div>
+      <div class="sp-lot none"></div>
+      <div class="sp-bar"><div><p class="n">${esc(p.name)}<small>${esc(p.spec)}</small></p></div><div class="p">${money(p.price)}</div><div class="v"></div>
+        <div class="b"><div class="ruo-note">Research use only. Not for human or veterinary use.</div></div></div>
     </div>
-    <dl class="pd-spec">${Object.entries(facts).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
-    <div class="pd-body"><div>
-      <p class="pd-lead">${esc(p.desc)}</p>
-      ${researchLink(p)}
-      ${extraHtml(p)}
-    </div>
-    ${p.lots.length ? `<aside class="pd-cert"><b>Certificates of analysis</b> ${p.lots.map(c => `<a href="/#coa/${encodeURIComponent(c.lot)}">${esc(c.lot)}${c.purity ? ` (${esc(c.purity)}% purity)` : ""}</a>`).join(" · ")}</aside>` : ""}</div>`;
+    <div class="sp" style="display:block"><section class="sp-glance sp-in"><h2 class="sp-h">At a glance</h2>
+      <dl class="sp-items">${Object.entries(facts).map(([k, v]) => `<div><dt>${esc(v)}</dt><dd>${esc(k)}</dd></div>`).join("")}</dl></section>
+      <div class="sp-in"><div class="sp-about"><p class="pd-lead">${esc(p.desc)}</p>${researchLink(p)}</div>
+      <div class="sp-more-t">${extraHtml(p)}${p.lots.length ? `<aside class="pd-cert"><b>Certificates of analysis</b> ${p.lots.map(c => `<a href="/#coa/${encodeURIComponent(c.lot)}">${esc(c.lot)}${c.purity ? ` (${esc(c.purity)}% purity)` : ""}</a>`).join(" · ")}</aside>` : ""}</div></div></div>`;
   copyPage(`products/${p.slug}/index.html`, { path: `/products/${p.slug}/`, title: pageTitle(p),
     description: pageDesc(p), image: p.img, jsonld },
     "product", h => h.replace('<div id="productView"></div>', () => `<div id="productView">${view}</div>`));
