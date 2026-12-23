@@ -336,8 +336,12 @@ function copyPage(rel, opts, panel, fill){
   html = html.replace("<!DOCTYPE html>\n", "<!DOCTYPE html>\n" + GEN_NOTE);
   write(rel, html);
 }
+// same as nameEm and vialPic in index.html
+const nameEm = n => Math.max(3.4, [...n].reduce((s, c) => s + (/[MW]/.test(c) ? .95 : /[A-Z]/.test(c) ? .7 : /[0-9]/.test(c) ? .52 : /[mw]/.test(c) ? .78 : /[a-z]/.test(c) ? .47 : .33), 0)).toFixed(2);
+const vialPic = p => { const c = cutOf(p); return c ? `<span class="vp"><span><img src="/${c[0]}" width="${c[1]}" height="${c[2]}" alt="${esc(fullName(p))} research peptide vial"></span></span>`
+  : p.img ? `<span class="vp raw"><div class="ph"><img src="/${p.img}" alt="${esc(fullName(p))} research peptide vial"></div></span>` : ""; };
 // same markup as prodCard in index.html
-const card = p => `<article class="pc"><a class="pc-ph" href="/products/${p.slug}/"><div class="ph">${p.img ? `<img src="/${p.img}" alt="${esc(fullName(p))}" loading="lazy">` : ""}</div>${p.status === "soldout" ? '<span class="pc-tag">Sold out</span>' : p.status === "soon" ? '<span class="pc-tag">Coming soon</span>' : ""}</a><a class="pc-n" href="/products/${p.slug}/">${esc(p.name)}<span>${esc(p.spec)}</span></a><div class="pc-b"><span class="pc-pr">${money(p.price)}</span></div></article>`;
+const card = p => `<article class="pc"><a class="pc-ph" href="/products/${p.slug}/">${vialPic(p)}${p.status === "soldout" ? '<span class="pc-tag">Sold out</span>' : p.status === "soon" ? '<span class="pc-tag">Coming soon</span>' : ""}</a><a class="pc-n" href="/products/${p.slug}/">${esc(p.name)}<span>${esc(p.spec)}</span></a><div class="pc-b"><span class="pc-pr">${money(p.price)}</span></div></article>`;
 
 const lotsHtml = p => p.lots.length
   ? `<div class="pd-lots-k">Verified lots</div>` + p.lots.map(c => `<a class="pd-lot" href="#coa/${encodeURIComponent(c.lot)}"><span class="pd-lot-l">${coaThumbs[c.lot] ? `<img class="pd-lot-th" src="${esc(coaThumbs[c.lot])}" alt="" loading="lazy" width="360" height="466">` : ""}${esc(c.lot)}</span><span>${c.purity ? esc(c.purity) + "% · " : ""}View COA →</span></a>`).join("")
@@ -355,18 +359,14 @@ for (const p of products){
       offers: { "@type": "Offer", url: p.url, priceCurrency: "USD", price: p.price.toFixed(2), availability: avail(p.status), itemCondition: "https://schema.org/NewCondition", seller: { "@id": `${SITE}/#org` },
         shippingDetails: SHIP_LD, hasMerchantReturnPolicy: RETURN_LD } },
     crumbs([["Home", `${SITE}/`], ["Shop", `${SITE}/products/`], [name, p.url]]), ORG ] };
-  const cut = cutOf(p);
-  const view = `<div class="sp${cut ? "" : " nocut"}">
-      <div class="sp-stage"><div class="sp-panel"></div>
-        <h1 class="pd-name sp-name" style="--n:${Math.max(p.name.length, 5)};--cap:.86">${esc(p.name)}</h1>
-        ${cut ? `<div class="sp-vial"><img src="/${cut[0]}" width="${cut[1]}" height="${cut[2]}" alt="${esc(name)} research peptide vial"></div>` : p.img ? `<div class="sp-vial full"><div class="ph"><img src="/${p.img}" alt="${esc(name)} research peptide vial"></div></div>` : ""}
-      </div>
-      <div class="sp-lot none"></div>
-      <div class="sp-bar"><div><p class="n">${esc(p.name)}<small>${esc(p.spec)}</small></p></div><div class="p">${money(p.price)}</div><div class="v"></div>
-        <div class="b"><div class="ruo-note">Research use only. Not for human or veterinary use.</div></div></div>
+  const view = `<div class="sp">
+      <div class="sp-band"><h1 class="pd-name sp-name" style="--w:${nameEm(p.name)}">${esc(p.name)}</h1><p class="sp-spec">${esc(p.spec)}</p></div>
+      <div class="sp-three"><div class="sp-photo">${vialPic(p)}</div>
+        <div class="sp-buy"><div class="v"></div><div class="p">${money(p.price)}</div><div class="b"><div class="ruo-note">Research use only. Not for human or veterinary use.</div></div></div>
+        <div class="sp-lot none"></div></div>
     </div>
-    <div class="sp" style="display:block"><section class="sp-glance sp-in"><h2 class="sp-h">At a glance</h2>
-      <dl class="sp-items">${Object.entries(facts).map(([k, v]) => `<div><dt>${esc(v)}</dt><dd>${esc(k)}</dd></div>`).join("")}</dl></section>
+    <div class="sp"><section class="sp-glance sp-in"><h2 class="sp-h">At a glance</h2><p class="nm">${esc(p.name)}</p>
+      <dl class="sp-items">${Object.entries(facts).map(([k, v]) => `<div><dt>${esc(k)}</dt> <dd>${esc(v)}</dd></div>`).join("")}</dl></section>
       <div class="sp-in"><div class="sp-about"><p class="pd-lead">${esc(p.desc)}</p>${researchLink(p)}</div>
       <div class="sp-more-t">${extraHtml(p)}${p.lots.length ? `<aside class="pd-cert"><b>Certificates of analysis</b> ${p.lots.map(c => `<a href="/#coa/${encodeURIComponent(c.lot)}">${esc(c.lot)}${c.purity ? ` (${esc(c.purity)}% purity)` : ""}</a>`).join(" · ")}</aside>` : ""}</div></div></div>`;
   copyPage(`products/${p.slug}/index.html`, { path: `/products/${p.slug}/`, title: pageTitle(p),
