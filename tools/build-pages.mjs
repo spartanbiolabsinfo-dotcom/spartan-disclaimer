@@ -140,7 +140,7 @@ for (const p of products){
   if (!p.img && existsSync(join(ROOT, repoImg))) p.img = repoImg;
 }
 
-// ---------- COA previews: a small picture of page 1 of each certificate -> images/coa/<lot>-v<version>.jpg ----------
+// ---------- COA previews: a small picture of page 1 of each certificate -> images/coa/<COA id>-v<version>.jpg (the id stays the same when a lot number is changed) ----------
 // Needs pdftoppm (poppler-utils). Without it, previews are skipped and the site shows none.
 const coaThumbs = {};
 {
@@ -152,7 +152,7 @@ const coaThumbs = {};
     for (const c of coas){
       if (!c.file) continue;
       const ver = typeof c.file === "object" ? (c.file.v || 0) + "-" + (c.file.parts || 0) : "r";
-      const name = `${slugify(c.lot)}-v${slugify(String(ver))}.jpg`, rel = `images/coa/${name}`;
+      const name = `${slugify(c._id)}-v${slugify(String(ver))}.jpg`, rel = `images/coa/${name}`;
       keep.add(name);
       if (!existsSync(join(ROOT, rel))){
         try {
@@ -168,7 +168,7 @@ const coaThumbs = {};
           writeFileSync(join(ROOT, rel), readFileSync(join(tmp, "out.jpg")));
         } catch (e) { console.warn("COA preview", c.lot, e.message); keep.delete(name); continue; }
       }
-      coaThumbs[c.lot] = rel;
+      coaThumbs[c._id] = rel;
     }
     rmSync(tmp, { recursive: true, force: true });
     for (const f of readdirSync(dir)) if (!keep.has(f)) rmSync(join(dir, f));   // old versions
@@ -293,7 +293,7 @@ for (const [k, html] of [["faq", faqHtml], ["shipping", shipHtml]]){
 const CUTS = existsSync(join(ROOT, "images/cut/cuts.json")) ? JSON.parse(readFileSync(join(ROOT, "images/cut/cuts.json"), "utf8")) : {};
 const cutOf = p => { const e = p.photos[0]; return e && CUTS[e.repo || `${e.k}@${e.v || 0}`]; };
 // products/slugs.js is loaded with ?v=<hash of its content>, so browsers fetch the new copy as soon as it changes
-const SLUGS_JS = `// Made by tools/build-pages.mjs: product id -> its page address /products/<slug>/, and COA lot -> preview picture\nwindow.SLUGS = ${JSON.stringify(slugs)};\nwindow.COA_THUMBS = ${JSON.stringify(coaThumbs)};\nwindow.CUTS = ${JSON.stringify(CUTS)};\nwindow.RESEARCH = ${JSON.stringify({ byPid: researchByPid, brief: briefByPid })};\nwindow.PRODUCT_PAGE = ${JSON.stringify(Object.fromEntries(products.filter(p => extras[p.id]).map(p => [p.id, { title: extras[p.id].seoTitle || "", html: extraHtml(p) }])))};\n`;
+const SLUGS_JS = `// Made by tools/build-pages.mjs: product id -> its page address /products/<slug>/, and COA id -> preview picture\nwindow.SLUGS = ${JSON.stringify(slugs)};\nwindow.COA_THUMBS = ${JSON.stringify(coaThumbs)};\nwindow.CUTS = ${JSON.stringify(CUTS)};\nwindow.RESEARCH = ${JSON.stringify({ byPid: researchByPid, brief: briefByPid })};\nwindow.PRODUCT_PAGE = ${JSON.stringify(Object.fromEntries(products.filter(p => extras[p.id]).map(p => [p.id, { title: extras[p.id].seoTitle || "", html: extraHtml(p) }])))};\n`;
 {
   const v = createHash("sha1").update(SLUGS_JS).digest("hex").slice(0, 10);
   const re = /<script src="\/products\/slugs\.js(\?v=[0-9a-f]*)?"><\/script>/;
@@ -344,7 +344,7 @@ const vialPic = p => { const c = cutOf(p); return c ? `<span class="vp"><span><i
 const card = p => `<article class="pc"><a class="pc-ph" href="/products/${p.slug}/">${vialPic(p)}${p.status === "soldout" ? '<span class="pc-tag">Sold out</span>' : p.status === "soon" ? '<span class="pc-tag">Coming soon</span>' : ""}</a><a class="pc-n" href="/products/${p.slug}/">${esc(p.name)}<span>${esc(p.spec)}</span></a><div class="pc-b"><span class="pc-pr">${money(p.price)}</span></div></article>`;
 
 const lotsHtml = p => p.lots.length
-  ? `<div class="pd-lots-k">Verified lots</div>` + p.lots.map(c => `<a class="pd-lot" href="#coa/${encodeURIComponent(c.lot)}"><span class="pd-lot-l">${coaThumbs[c.lot] ? `<img class="pd-lot-th" src="${esc(coaThumbs[c.lot])}" alt="" loading="lazy" width="360" height="466">` : ""}${esc(c.lot)}</span><span>${c.purity ? esc(c.purity) + "% · " : ""}View COA →</span></a>`).join("")
+  ? `<div class="pd-lots-k">Verified lots</div>` + p.lots.map(c => `<a class="pd-lot" href="#coa/${encodeURIComponent(c.lot)}"><span class="pd-lot-l">${coaThumbs[c._id] ? `<img class="pd-lot-th" src="${esc(coaThumbs[c._id])}" alt="" loading="lazy" width="360" height="466">` : ""}${esc(c.lot)}</span><span>${c.purity ? esc(c.purity) + "% · " : ""}View COA →</span></a>`).join("")
   : `<div class="pd-lots-k">Verified lots</div><div class="pd-lot-none">The COA for this product's current lot will be posted here.</div>`;
 // "At a glance" box on product pages, with a link to the full article (same markup as researchLink in index.html)
 const researchLink = p => briefByPid[p.id] && researchByPid[p.id] ? `<div class="pd-brief"><p>${esc(briefByPid[p.id])}</p><a href="/research/${researchByPid[p.id]}/">Read the full research profile →</a></div>` : researchByPid[p.id] ? `<a class="pd-research" href="/research/${researchByPid[p.id]}/"><b>Read the ${esc(p.name)} research article</b><span>→</span></a>` : "";

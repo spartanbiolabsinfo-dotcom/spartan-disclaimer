@@ -1906,8 +1906,8 @@ $("homeCoa").addEventListener("submit", async e => {
   const q = $("homeLot").value.trim();
   if (!q) { location.hash = "#coa"; return; }
   await loadCoas();
-  const hit = (coaList || []).find(c => coaNorm(c.lot) === coaNorm(q));
-  if (hit) { location.hash = "#coa/" + encodeURIComponent(hit.lot); return; }
+  const hit = findCoa(q);
+  if (hit) { location.hash = "#coa/" + encodeURIComponent(q); return; }
   $("coaQ").value = q; location.hash = "#coa";
 });
 
@@ -2116,6 +2116,7 @@ function route(){
   const pv = pathView();
   const h = pv ? "" : location.hash.replace(/^#/, "");
   const prevView = view;
+  coaMissed = "";
   if (!h.startsWith("coa/") && !$("coaViewer").hidden) hideCoa();   // back button closes an open certificate
   if (pv) { view = pv.view; if (view === "product") renderProduct(pv.pid); if (view === "research") renderResearch(pv.slug); }
   else if (h.startsWith("p/")) { view = "product"; renderProduct(decodeURIComponent(h.slice(2))); }
@@ -2554,15 +2555,19 @@ document.addEventListener("click", async e => {
 });
 const coaDate = iso => { if (!iso) return ""; const [y,m,d] = iso.split("-").map(Number); return new Date(y, m-1, d).toLocaleDateString("en-US",{ month:"short", day:"numeric", year:"numeric" }); };
 const coaNorm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+// A lot number can be changed in Admin; the numbers it had before (oldLots) are on vials already labeled, so they still find it
+const oldLotOf = (c, q) => (c.oldLots || []).find(l => coaNorm(l) === coaNorm(q));
+const findCoa = lot => coaNorm(lot) ? (coaList || []).find(c => coaNorm(c.lot) === coaNorm(lot)) || (coaList || []).find(c => oldLotOf(c, lot)) : undefined;
+const coaThumb = c => (window.COA_THUMBS || {})[c._id || c.lot];   // filed by document id, which stays the same when a lot number changes
 function coaMatches(q){
   const toks = q.toLowerCase().split(/\s+/).filter(Boolean);
   const rows = coaList.map(c => {
-    const hay = [c.lot, c.product, c.purity && c.purity + "%", c.content, (c.tests || []).join(" ")].join(" ").toLowerCase();
+    const hay = [c.lot, ...(c.oldLots || []), c.product, c.purity && c.purity + "%", c.content, (c.tests || []).join(" ")].join(" ").toLowerCase();
     const lotN = coaNorm(c.lot);
     let s = toks.length ? 0 : 1;
     for (const t of toks) {
       const tn = coaNorm(t);
-      if (tn && lotN === tn) s += 100;
+      if (tn && (lotN === tn || oldLotOf(c, t))) s += 100;
       else if (tn && lotN.includes(tn)) s += 40;
       else if (hay.includes(t)) s += 5;
       else return { c, s: 0 };
@@ -2574,7 +2579,7 @@ function coaMatches(q){
 }
 function coaCard(c){
   const st = c.result === "fail" ? "fail" : c.result === "pending" ? "pending" : "pass";
-  const th = c.file && (window.COA_THUMBS || {})[c.lot];
+  const th = c.file && coaThumb(c);
   return `<article class="coa ${st}${th ? " has-th" : ""}">
     ${th ? `<a class="coa-th" href="#coa/${encodeURIComponent(c.lot)}" aria-label="View COA for lot ${esc(c.lot)}"><img src="${esc(th)}" alt="Certificate of analysis for lot ${esc(c.lot)}, page 1" loading="lazy" width="360" height="466"></a>` : ""}
     <div class="coa-main">
@@ -2592,13 +2597,14 @@ function coaCard(c){
     </div>
   </article>`;
 }
+let coaMissed = "";                                       // a scanned lot number that isn't in the library
 function renderCoaResults(){
   const q = $("coaQ").value.trim();
   if (coaLoadFailed) { $("coaResults").innerHTML = `<div class="coa-empty"><b>The COA list couldn't load</b>Refresh the page, or message us on WhatsApp for your lot's certificate.</div>`; $("coaCount").textContent = ""; return; }
   if (!coaList) { $("coaResults").innerHTML = `<div class="coa-empty">Loading certificates…</div>`; return; }
   const rows = coaMatches(q);
   $("coaCount").textContent = q ? `${rows.length} match${rows.length === 1 ? "" : "es"}` : `${coaList.length} verified lot${coaList.length === 1 ? "" : "s"}`;
-  $("coaResults").innerHTML = rows.length ? rows.map(coaCard).join("")
+  $("coaResults").innerHTML = rows.length ? (coaMissed && !q ? `<div class="coa-empty" role="status"><b>Lot ${esc(coaMissed)} isn't listed under that number</b>Find your product below and open its certificate, or message us on WhatsApp for help.</div>` : "") + rows.map(coaCard).join("")
     : `<div class="coa-empty"><b>No lot found for "${esc(q)}"</b>Check the lot number printed on your vial label (for example RT30-08-26). Still stuck? Message us on WhatsApp.</div>`;
 }
 let coaQT; $("coaQ").addEventListener("input", () => { clearTimeout(coaQT); coaQT = setTimeout(renderCoaResults, 80); });
@@ -2607,17 +2613,19 @@ let coaQT; $("coaQ").addEventListener("input", () => { clearTimeout(coaQT); coaQ
 let coaTok = 0;
 async function openCoa(lot){
   await loadCoas();
-  const c = coaList.find(x => coaNorm(x.lot) === coaNorm(lot));
+  const c = findCoa(lot), was = c && coaNorm(c.lot) !== coaNorm(lot) && oldLotOf(c, lot);
+  if (!c || !c.file) {                                   // no certificate under that number: show the COA Library so they can find theirs
+    if (!location.hash.startsWith("#coa/")) return;       // they moved on while the list was loading
+    hideCoa(); coaFromScan = false;
+    coaMissed = c ? "" : lot; $("coaQ").value = c ? c.lot : "";
+    try { history.replaceState(null, "", "#coa"); lastRouted = location.href; } catch (e) {}
+    renderCoaResults(); return;
+  }
   $("coaViewer").hidden = false; document.body.classList.add("locked");
   const my = ++coaTok;
-  if (!c || !c.file) {
-    $("cvLot").textContent = lot; $("cvSub").textContent = "";
-    $("cvPages").innerHTML = `<p class="cv-msg">We couldn't find a certificate for lot ${esc(lot)}. Check the lot number on your label, or message us on WhatsApp.</p>`;
-    $("cvDl").hidden = true; $("cvShop").hidden = true; return;
-  }
   Stats.hit("c-coa");
   $("cvLot").textContent = c.lot;
-  $("cvSub").textContent = [c.product, c.date && "Tested " + coaDate(c.date), c.purity && c.purity + "% purity"].filter(Boolean).join(" · ");
+  $("cvSub").textContent = [was && "Previously labeled " + was, c.product, c.date && "Tested " + coaDate(c.date), c.purity && c.purity + "% purity"].filter(Boolean).join(" · ");
   $("cvDl").hidden = true;
   const prod = byId[c.productId];
   $("cvShop").hidden = !prod;
@@ -2684,7 +2692,7 @@ async function fillProductLots(p){
   box.innerHTML = lots.length > 1 || (lots.length && PRODUCT_PAGE[p.id]) ? `<div class="pd-lots-k">Certificates of analysis</div>` + lots.map(lotRow).join("") : "";
 }
 const lotsOf = p => (coaList || []).filter(c => c.productId === p.id).sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
-const lotRow = c => `<a class="pd-lot" href="#coa/${encodeURIComponent(c.lot)}"><span class="pd-lot-l">${(window.COA_THUMBS || {})[c.lot] ? `<img class="pd-lot-th" src="${esc(window.COA_THUMBS[c.lot])}" alt="" loading="lazy" width="360" height="466">` : ""}${esc(c.lot)}</span><span>${c.purity ? esc(c.purity) + "% · " : ""}View COA →</span></a>`;
+const lotRow = c => `<a class="pd-lot" href="#coa/${encodeURIComponent(c.lot)}"><span class="pd-lot-l">${coaThumb(c) ? `<img class="pd-lot-th" src="${esc(coaThumb(c))}" alt="" loading="lazy" width="360" height="466">` : ""}${esc(c.lot)}</span><span>${c.purity ? esc(c.purity) + "% · " : ""}View COA →</span></a>`;
 function lotsHtml(p){
   const lots = lotsOf(p);
   return `<div class="pd-lots-k">Verified lots</div>` + (lots.length ? lots.map(lotRow).join("") : `<div class="pd-lot-none">The COA for this product's current lot will be posted here.</div>`);

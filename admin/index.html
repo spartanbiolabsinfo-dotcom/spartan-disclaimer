@@ -483,6 +483,8 @@
     <div class="top"><h3 id="cTitle">Edit COA</h3><button class="icon" type="button" data-close aria-label="Close">✕</button></div>
     <form class="body f" id="cForm" autocomplete="off" novalidate>
       <label>Lot number <span class="hint" id="cLotHint">Exactly as printed on the vial label.</span><input type="text" id="cLot" placeholder="e.g. RT30-08-26" maxlength="40" autocapitalize="characters" spellcheck="false"></label>
+      <label>Old lot numbers <span class="hint">Vials labeled with these still open this certificate. Separate with commas.</span><input type="text" id="cOld" placeholder="None" maxlength="400" autocapitalize="characters" spellcheck="false"></label>
+      <p class="muted" id="cOldNote" role="status" hidden></p>
       <label>Product <select id="cProd"></select></label>
       <div class="two">
         <label>Test date <input type="date" id="cDate"></label>
@@ -1460,6 +1462,7 @@ function renderCoas(){
       <div class="info" data-coa="${esc(c._id)}">
         <div class="nm">${esc(c.lot)} ${st(c.result)}</div>
         <div class="sub">${esc(c.product || "No product")}${c.date ? " · " + esc(coaDate(c.date)) : ""}${c.purity ? " · " + esc(c.purity) + "%" : ""}</div>
+        ${(c.oldLots || []).length ? `<div class="sub">Also opens for old number${c.oldLots.length === 1 ? "" : "s"} ${esc(c.oldLots.join(", "))}</div>` : ""}
         <div class="sub" style="margin-top:3px">${fileText(c)}</div>
       </div>
       <button class="btn sm ghost" type="button" data-coa="${esc(c._id)}">Edit</button>
@@ -1480,8 +1483,7 @@ function editCoa(id){
   const c = id ? coas.find(x => x._id === id) : null;
   ce = { isNew: !c, c: c ? JSON.parse(JSON.stringify(c)) : { result: "pass", tests: ["Identity / purity", "Content"], file: "" }, newPdf: null, dropFile: false };
   $("cTitle").textContent = c ? "Edit COA" : "New COA";
-  $("cLot").value = ce.c.lot || ""; $("cLot").disabled = !!c;
-  $("cLotHint").textContent = c ? "To change a lot number, delete this COA and add it again." : "Exactly as printed on the vial label.";
+  $("cLot").value = ce.c.lot || ""; $("cOld").value = (ce.c.oldLots || []).join(", "); $("cOldNote").hidden = true;
   const opts = sortedProducts();
   $("cProd").innerHTML = `<option value="">(not linked to a product)</option>` + opts.map(p => `<option value="${esc(p.id)}">${esc(prodLabel(p))}${p.hidden ? " (hidden)" : ""}</option>`).join("")
     + (c && c.productId && !products.some(p => p.id === c.productId) ? `<option value="${esc(c.productId)}">${esc(c.product || c.productId)} (deleted product)</option>` : "");
@@ -1494,6 +1496,20 @@ function editCoa(id){
   drawCoaFile(); openSheet("cSheet");
 }
 $("addCoa").onclick = () => editCoa(null);
+// Lot numbers: the COA keeps its document id for good, so a lot number can change. The numbers it had before stay in oldLots,
+// and the store opens the certificate for those too (QR codes on vials already labeled).
+const cleanLot = s => String(s || "").trim().toUpperCase().replace(/\s+/g, "");      // lot numbers are printed in capitals
+const lotNorm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");        // how the store compares them (coaNorm)
+const readOldLots = () => { const seen = new Set(); return $("cOld").value.split(",").map(cleanLot).filter(l => { const n = lotNorm(l); return n && !seen.has(n) && seen.add(n); }); };
+$("cLot").addEventListener("input", () => {              // typing a new number moves the saved one to Old lot numbers
+  $("cErr").textContent = "";
+  if (ce.isNew) return;
+  const was = lotNorm(ce.c.lot), changed = lotNorm($("cLot").value) !== was;
+  if (changed && !ce.keptOld) { ce.keptOld = true; if (!readOldLots().some(l => lotNorm(l) === was)) $("cOld").value = [...readOldLots(), ce.c.lot].join(", "); }
+  else if (!changed && ce.keptOld) { ce.keptOld = false; $("cOld").value = readOldLots().filter(l => lotNorm(l) !== was).join(", "); }
+  $("cOldNote").hidden = !changed;
+  $("cOldNote").textContent = changed ? `${ce.c.lot} was added to Old lot numbers, so vials with that number keep working.` : "";
+});
 $("cFile").onchange = () => {
   const f = $("cFile").files[0]; $("cFile").value = ""; if (!f) return;
   if (!/pdf$/i.test(f.type) && !/\.pdf$/i.test(f.name)) return toast("Pick a PDF file.", true);
@@ -1521,15 +1537,21 @@ const readB64 = file => new Promise((ok, no) => { const r = new FileReader(); r.
 const oldParts = c => c && c.file && typeof c.file === "object" ? Array.from({ length: c.file.parts }, (_, i) => doc(db, "storeCoaFiles", (c.file.key || c._id) + "_" + i)) : [];
 $("cSave").onclick = async () => {
   const err = m => { $("cErr").textContent = m; };
-  const lot = $("cLot").value.trim().toUpperCase().replace(/\s+/g, "");      // lot numbers are printed in capitals
-  const id = ce.isNew ? lotId(lot) : ce.c._id;
-  if (!lot || !id) return err("Enter the lot number.");
-  if (ce.isNew && coas.some(c => c._id === id)) return err("That lot is already in the library. Edit it instead.");
+  const lot = cleanLot($("cLot").value), oldLots = readOldLots().filter(l => lotNorm(l) !== lotNorm(lot));
+  let id = ce.isNew ? lotId(lot) : ce.c._id;
+  if (!lotNorm(lot) || !id) return err("Enter the lot number.");
+  const others = coas.filter(c => ce.isNew || c._id !== id);
+  for (const l of [lot, ...oldLots]) {                   // one number can only open one certificate
+    const n = lotNorm(l), cur = others.find(c => lotNorm(c.lot) === n), old = others.find(c => (c.oldLots || []).some(o => lotNorm(o) === n));
+    if (cur) return err(l === lot ? `${l} is already in the library. Edit that COA instead.` : `${l} is the lot number of another COA, so it can't be an old number here.`);
+    if (old) return err(`${l} is listed as an old number of ${old.lot}. Remove it there first.`);
+  }
+  if (ce.isNew) for (let i = 2, base = id; coas.some(c => c._id === id); i++) id = base + "-" + i;   // id still held by a COA that was renamed
   const pr = $("cPurity").value.trim();
   if (pr && (!(+pr >= 0) || +pr > 100)) return err("Purity should be a number between 0 and 100.");
   const prod = products.find(p => p.id === $("cProd").value);
   const before = coas.find(c => c._id === id);
-  const d = { lot: ce.isNew ? lot : ce.c.lot, productId: $("cProd").value, product: prod ? prodLabel(prod) : ($("cProd").value ? ce.c.product || "" : ""),
+  const d = { lot, oldLots, productId: $("cProd").value, product: prod ? prodLabel(prod) : ($("cProd").value ? ce.c.product || "" : ""),
               date: $("cDate").value, result: $("cResult").value, purity: pr, content: $("cContent").value.trim(),
               tests: $("cTests").value.split(",").map(s => s.trim()).filter(Boolean), file: ce.c.file || "", updated: Date.now() };
   busy(true, ce.newPdf ? "Uploading PDF…" : "Saving…");
@@ -1550,7 +1572,7 @@ $("cSave").onclick = async () => {
   busy(false);
 };
 $("cDelete").onclick = async () => {
-  if (!confirm(`Delete lot ${ce.c.lot} from the COA Library?\n\nVial QR codes for this lot will show "certificate not found".`)) return;
+  if (!confirm(`Delete lot ${ce.c.lot} from the COA Library?\n\nVial QR codes for this lot${(ce.c.oldLots || []).length ? ` and its old numbers (${ce.c.oldLots.join(", ")})` : ""} will open the COA Library instead of a certificate.`)) return;
   busy(true, "Deleting…");
   try { await commitAll([["del", doc(db, "storeCoas", ce.c._id)], ...oldParts(coas.find(c => c._id === ce.c._id)).map(r => ["del", r])]); closeSheet("cSheet"); toast("Deleted."); }
   catch (e) { toast(failMsg(e), true); }
