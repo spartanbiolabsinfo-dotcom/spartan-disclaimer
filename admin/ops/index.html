@@ -1566,7 +1566,7 @@ function mailKey(o){
 function confirmEmail(o){
   const c = orderSums(o), moved = pricesMoved(o), off = c.volAmt + c.payAmt + c.giftAmt, pick = isPick(o), id = o.id, st = o.status, short = ["shipped","delivered","cancelled"].includes(st);
   const w = filledWords(mailKey(o), savedWords, { name: (o.name || "").trim().split(/\s+/)[0] || "there", order: id, total: orderTotals(o), payment: o.pay || "" });
-  const m = { ...w, order: id, how: "", subject: "Your Spartan Biolabs order " + id,      // the same on every email, or mail apps split the conversation
+  const m = { ...w, order: id, how: "", subject: filledWords("all", savedWords, { order: id }).subject,      // the same on every email, or mail apps split the conversation
     items: (o.items || []).map(it => { const p = byId[it.pid]; return { name: p ? p.name : it.pid, spec: p ? p.spec : "", qty: it.qty, amt: moved || short || !p ? "" : money2(unitPrice(it) * it.qty), img: emPics[it.pid] || "" }; }),
     rows: moved || short ? [] : [...(off ? [["Discount", "-" + money2(off)]] : []), [pick ? "Local pickup" : "Shipping (UPS)", pick && !c.shipping ? "Free" : money2(c.shipping)]],
     total: short ? "" : orderTotals(o), place: st === "delivered" || st === "cancelled" ? null : pick ? ["Pick up at", pickupText(o)] : ["Shipping to", labelText(o)] };
