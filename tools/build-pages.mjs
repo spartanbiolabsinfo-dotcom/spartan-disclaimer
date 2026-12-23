@@ -345,7 +345,7 @@ const card = p => `<article class="pc"><a class="pc-ph" href="/products/${p.slug
 
 const lotsHtml = p => p.lots.length
   ? `<div class="pd-lots-k">Verified lots</div>` + p.lots.map(c => `<a class="pd-lot" href="#coa/${encodeURIComponent(c.lot)}"><span class="pd-lot-l">${coaThumbs[c._id] ? `<img class="pd-lot-th" src="${esc(coaThumbs[c._id])}" alt="" loading="lazy" width="360" height="466">` : ""}${esc(c.lot)}</span><span>${c.purity ? esc(c.purity) + "% · " : ""}View COA →</span></a>`).join("")
-  : `<div class="pd-lots-k">Verified lots</div><div class="pd-lot-none">The COA for this product's current lot will be posted here.</div>`;
+  : `<div class="pd-lots-k">Verified lots</div><div class="pd-lot-none">The certificate for this product's current lot isn't posted yet.</div>`;
 // "At a glance" box on product pages, with a link to the full article (same markup as researchLink in index.html)
 const researchLink = p => briefByPid[p.id] && researchByPid[p.id] ? `<div class="pd-brief"><p>${esc(briefByPid[p.id])}</p><a href="/research/${researchByPid[p.id]}/">Read the full research profile →</a></div>` : researchByPid[p.id] ? `<a class="pd-research" href="/research/${researchByPid[p.id]}/"><b>Read the ${esc(p.name)} research article</b><span>→</span></a>` : "";
 

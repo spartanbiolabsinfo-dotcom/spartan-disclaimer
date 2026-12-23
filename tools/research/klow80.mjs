@@ -30,7 +30,7 @@ export default {
 <h3>Published research</h3>
 <p>The summary below describes what has been published. It is not a claim about any use of the product.</p>
 <ul>
-  <li><b>KPV.</b> A 2008 study showed that KPV is taken up by intestinal cells through the PepT1 peptide transporter and reduced inflammation markers in mouse models of intestinal inflammation. Reviews (2008, 2010, 2023) cover α-MSH and its fragments in inflammation research.</li>
+  <li><b>KPV.</b> A 2008 study showed that KPV is taken up by intestinal cells through the PepT1 peptide transporter and reduced inflammation markers in mouse models of intestinal inflammation. Reviews (2008, 2023) cover α-MSH and its fragments in inflammation research.</li>
   <li><b>The other components</b> are covered in their own profiles, linked above, with references.</li>
   <li><b>The blend itself</b> has not been studied as a combination in published research. Each component's literature applies to that peptide on its own.</li>
 </ul>

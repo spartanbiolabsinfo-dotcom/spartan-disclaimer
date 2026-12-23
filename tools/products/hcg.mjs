@@ -10,7 +10,7 @@ export default {
     ["Why IU and not mg", `
 <p>Large glycoproteins like hCG vary slightly in their sugar chains from batch to batch, so labs compare them by activity, not weight. That is why you will see hCG sold as 5,000 IU or 10,000 IU instead of a milligram amount.</p>`],
     ["Lot certificates", `
-<p>Each lot is tested by an independent lab before release. Look up the lot number on your vial in the <a href="/#coa">COA Library</a>.</p>`],
+<p>Each lot is tested by an independent lab before release. Look up the lot number on your vial in the <a href="/#coa">COA Library</a>. If yours isn't there yet, message us on WhatsApp.</p>`],
     ["Storage", `
 <p>Store the unopened vial at 2–8 °C or colder, protected from light. Avoid repeated warming and cooling.</p>`],
   ],

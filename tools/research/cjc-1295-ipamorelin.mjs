@@ -14,7 +14,7 @@ export default {
     ["Ipamorelin", "Aib-His-D-2-Nal-D-Phe-Lys-NH₂ · CAS 170851-70-4 · C₃₈H₄₉N₉O₅ · ≈ 711.9 g/mol"],
     ["Appearance", "White lyophilized powder"],
   ],
-  brief: "This blend holds two synthetic peptides in one vial: CJC-1295 without DAC (also called Mod GRF 1-29) and ipamorelin, 5 mg each. Every lot is independently tested, with its certificate posted by lot number.",
+  brief: "This blend holds two synthetic peptides in one vial: CJC-1295 without DAC (also called Mod GRF 1-29) and ipamorelin, 5 mg each. Every lot is independently tested.",
   body: `
 <h3>What's in the blend</h3>
 <p>The two peptides act on two different receptors that both lead to growth hormone (GH) release from the pituitary.</p>
@@ -44,7 +44,7 @@ export default {
 </ul>
 
 <h3>Our CJC-1295 / Ipamorelin vial</h3>
-<p>Our <a href="/products/cjc-1295-ipamorelin-10mg-blend/">CJC-1295 / Ipamorelin 10mg blend</a> is the no-DAC form: 5 mg of each peptide in one vial, with a certificate of analysis for every lot.</p>
+<p>Our <a href="/products/cjc-1295-ipamorelin-10mg-blend/">CJC-1295 / Ipamorelin 10mg blend</a> is the no-DAC form: 5 mg of each peptide in one vial.</p>
 
 <h3>Storage and handling</h3>
 <ul>

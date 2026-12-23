@@ -10,7 +10,7 @@ export default {
     ["A blue powder", `
 <p>Unlike most peptides, GHK-Cu is blue to violet because of its copper. A blue cake in the vial is what you should expect.</p>`],
     ["Testing and COAs", `
-<p>We post a certificate of analysis for each GHK-Cu lot after independent testing. Lots appear below as they are released, and in the <a href="/#coa">COA Library</a>.</p>`],
+<p>Posted certificates of analysis for GHK-Cu lots are in the <a href="/#coa">COA Library</a>, by the lot number on the label. If yours isn't there yet, message us on WhatsApp.</p>`],
     ["Storage", `
 <p>Keep the sealed vial cold (−20 °C long term, 2–8 °C short term) and away from light. GHK-Cu is also part of our <a href="/products/klow80-80mg-blend/">KLOW80 blend</a>.</p>`],
   ],

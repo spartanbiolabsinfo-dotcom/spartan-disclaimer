@@ -10,7 +10,7 @@ export default {
     ["Handling the powder", `
 <p>NAD+ powder pulls moisture from the air, so keep the vial tightly sealed until use and let it reach room temperature before opening to avoid condensation.</p>`],
     ["Testing", `
-<p>Each lot is tested by an independent lab. Find the certificate for your lot in the <a href="/#coa">COA Library</a>.</p>`],
+<p>Each lot is tested by an independent lab. Posted certificates are in the <a href="/#coa">COA Library</a>, by the lot number on the label. If yours isn't there yet, message us on WhatsApp.</p>`],
     ["Storage", `
 <p>Store sealed at −20 °C for long periods, or at 2–8 °C short term, protected from light.</p>`],
   ],

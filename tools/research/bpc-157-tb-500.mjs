@@ -15,7 +15,7 @@ export default {
     ["TB-500", "Synthetic peptide based on the actin-binding region of thymosin β4 (43-amino-acid parent protein, ≈ 4921 g/mol)"],
     ["Appearance", "White lyophilized powder"],
   ],
-  brief: "WOLVERINE10 holds two synthetic peptides in one vial: BPC-157 (a 15-amino-acid peptide) and TB-500 (based on a region of thymosin beta-4), 5 mg each. Every lot is independently tested, with its certificate posted by lot number.",
+  brief: "WOLVERINE10 holds two synthetic peptides in one vial: BPC-157 (a 15-amino-acid peptide) and TB-500 (based on a region of thymosin beta-4), 5 mg each. Every lot is independently tested.",
   body: `
 <h3>BPC-157</h3>
 <p>BPC-157 ("body protection compound 157") is a synthetic 15-amino-acid peptide. Its sequence is taken from a protein found in human gastric juice. It was first described in 1993 by a research group in Zagreb, Croatia, which has published most of the work on it since.</p>

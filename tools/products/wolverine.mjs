@@ -14,14 +14,14 @@ export default {
     ["Why it's called WOLVERINE10", `
 <p>"Wolverine" is a nickname often used for the BPC-157 and TB-500 pairing. The 10 is the total milligrams per vial. If you want the same two peptides with GHK-Cu and KPV added, see <a href="/products/klow80-80mg-blend/">KLOW80</a>.</p>`],
     ["Lot testing", `
-<p>Each blend lot is tested by an independent lab before it ships. Look for this product's lots below, or search your label's lot number in the <a href="/#coa">COA Library</a>.</p>`],
+<p>Each blend lot is tested by an independent lab before it ships. Search your label's lot number in the <a href="/#coa">COA Library</a>. If yours isn't there yet, message us on WhatsApp.</p>`],
     ["Storage", `
 <p>Store unopened at −20 °C, or at 2–8 °C for a few weeks. Keep it dry and in the dark.</p>`],
   ],
   faq: [
     ["What's in WOLVERINE10?", "BPC-157 5 mg and TB-500 5 mg, blended in one vial."],
     ["Is this the same as a \"BPC-157 TB-500 stack\"?", "Yes, it is the same two peptides, supplied together in one vial instead of two."],
-    ["How do I find the COA for my vial?", "Every vial label has a lot number. Search it in the <a href=\"/#coa\">COA Library</a>."],
+    ["How do I find the COA for my vial?", "Every vial label has a lot number. Search it in the <a href=\"/#coa\">COA Library</a>. If yours isn't there yet, message us on WhatsApp."],
     ["Is it for human use?", "No. It is for laboratory research use only. It is not for human or veterinary use."],
   ],
 };
