@@ -2,34 +2,41 @@
 // The wording below is the original. What an admin changes is saved in Firestore (meta/emails) and wins over it.
 // The thank-you email is sent by the alerts script, which carries its own copy of emailHtml, emailText and the auto_… wording.
 "use strict";
-// The look of every customer email. The same function is in admin/emails.js and admin/alerts/SpartanAlerts.gs: change both.
-function emailHtml(m) {
-  const e = t => String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"), br = t => e(t).replace(/\n/g, "<br>");
-  const S = "https://spartanbio-labs.com/", F = "font-family:Helvetica,Arial,sans-serif;", SER = "font-family:Georgia,'Times New Roman',serif;", G = "color:#857b68;", K = "color:#24211b;", HR = "border-top:1px solid #ece6d8;";
-  const row = (html, css) => '<tr><td style="' + F + K + "font-size:15px;line-height:1.6;padding:0 32px 24px;" + (css || "") + '">' + html + "</td></tr>";
-  const table = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"';
-  const head = t => '<div style="' + G + 'font-size:11px;letter-spacing:2px;margin:0 0 6px">' + e(t).toUpperCase() + "</div>";
-  const items = (m.items || []).map(i => '<tr><td width="64" style="padding:12px 16px 12px 0;' + HR + '">'
-    + (i.img ? '<img src="' + e(S + i.img) + '" width="64" alt="" style="display:block;width:64px;height:auto;border:0;border-radius:4px">' : "")
-    + '</td><td style="' + F + K + HR + 'padding:12px 0;font-size:15px;line-height:1.5">' + e(i.name) + '<br><span style="' + G + 'font-size:13px">' + e(i.spec ? i.spec + ", " : "") + "Qty " + e(i.qty) + "</span></td>"
-    + '<td align="right" style="' + F + K + HR + 'padding:12px 0;font-size:15px;white-space:nowrap">' + e(i.amt || "") + "</td></tr>").join("");
-  const line = (l, v, big) => '<tr><td style="' + (big ? SER + K + "font-size:18px;padding:8px 0 0" : F + G + "font-size:14px;padding:3px 0") + '">' + e(l) + '</td><td align="right" style="' + K + (big ? SER + "font-size:18px;padding:8px 0 0" : F + "font-size:14px;padding:3px 0") + '">' + e(v) + "</td></tr>";
-  const sums = (m.rows || []).map(r => line(r[0], r[1])).join("") + (m.total ? line("Total", m.total, true) : "");
-  // the one thing to do or know: plain lines, or a line with a small button at the end
-  const p = m.box, cell = (l, v) => '<tr><td valign="top" style="' + F + G + 'font-size:14px;line-height:1.5;padding:4px 16px 4px 0;white-space:nowrap">' + e(l) + '</td><td align="right" style="' + F + K + 'font-size:15px;line-height:1.5;padding:4px 0">' + br(v) + "</td></tr>";
-  const act = b => '<tr><td style="' + SER + K + 'font-size:17px;line-height:1.4;padding:4px 12px 4px 0">' + e(b[0]) + '</td><td align="right" style="padding:4px 0"><a href="' + e(b[2]) + '" style="' + F + 'display:inline-block;background:#14120e;color:#e8c874;text-decoration:none;font-size:14px;letter-spacing:.5px;line-height:20px;white-space:nowrap;border-radius:4px;padding:9px 20px">' + e(b[1]) + "</a></td></tr>";
-  return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:0;background:#f7f4ec">'
-    + table + ' style="background:#f7f4ec"><tr><td align="center" style="padding:20px 10px">' + table + ' style="max-width:540px;background:#ffffff;border-radius:6px;overflow:hidden">'
-    + '<tr><td align="center" bgcolor="#0b0a08" style="background:#0b0a08;border-bottom:1px solid #cfa543;padding:22px 16px 18px"><a href="' + S + '" style="text-decoration:none"><img src="' + S + 'images/helmet-192.png" width="44" alt="" style="display:block;margin:0 auto 10px;width:44px;height:auto;border:0"><span style="' + SER + 'font-size:14px;letter-spacing:4px;color:#e8c874">SPARTAN BIOLABS</span></a></td></tr>'
-    + row('<div style="' + SER + 'font-size:24px;line-height:1.3;margin:0 0 4px">' + e(m.title) + '</div><div style="' + G + 'font-size:13px">Order ' + e(m.order) + "</div>", "padding:32px 32px 18px")
-    + row(br(m.intro))
-    + (items ? row(table + ">" + items + "</table>" + (sums ? table + ' style="' + HR + 'padding-top:10px">' + sums + "</table>" : "")) : "")
-    + (p ? row(table + ' style="border-top:1px solid #cfa543;border-bottom:1px solid #cfa543;padding:14px 0"><tr><td>' + (p.head ? head(p.head) : "") + table + ">" + p.cells.map(c => cell(c[0], c[1])).join("") + (p.btn ? act(p.btn) : "") + "</table></td></tr></table>") : "")
-    + (m.steps ? row(head("What happens next") + table + ">" + m.steps.map((s, i) => '<tr><td width="24" valign="top" style="' + SER + 'font-size:15px;line-height:1.6;padding:3px 0;color:#a67c22">' + (i + 1) + '</td><td style="' + F + K + 'font-size:15px;line-height:1.6;padding:3px 0">' + e(s) + "</td></tr>").join("") + "</table>") : "")
-    + (m.place ? row(head(m.place[0]) + br(m.place[1])) : "")
-    + (m.closing ? row(br(m.closing)) : "")
-    + row('<a href="' + S + '" style="color:#7a5a14;text-decoration:none">spartanbio-labs.com</a><br>Research use only. Not for human or veterinary use.', "font-size:12px;" + G + HR + "padding:18px 32px 22px;text-align:center")
-    + "</table></td></tr></table></body></html>";
+// The look of every customer email, in parts. Only text, so the alerts script can read the newest one from the website
+// (it reads what's between the two marks below) and falls back on its own copy.
+// "light only" keeps the Gmail app from repainting it dark at night. Apps that repaint anyway are why the button has a gold edge.
+const EMAIL_LOOK = /*look*/{
+  "page": "<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><meta name='color-scheme' content='light only'></head><body style='margin:0;padding:0;background:#f5f4f1'><table role='presentation' width='100%' cellpadding='0' cellspacing='0' border='0' style='background:#f5f4f1'><tr><td align='center' style='padding:16px 6px'><table role='presentation' width='100%' cellpadding='0' cellspacing='0' border='0' style='max-width:540px;background:#ffffff;border:1px solid #e6e0d2;border-radius:6px;overflow:hidden'><tr><td align='center' bgcolor='#0b0a08' style='background:#0b0a08;border-bottom:1px solid #cfa543;padding:22px 16px 18px'><a href='https://spartanbio-labs.com/' style='text-decoration:none'><img src='https://spartanbio-labs.com/images/helmet-192.png' width='44' alt='' style='display:block;margin:0 auto 10px;width:44px;height:auto;border:0'><span style='font-family:Georgia,serif;font-size:14px;letter-spacing:4px;color:#e8c874'>SPARTAN BIOLABS</span></a></td></tr><tr><td style='font-family:Helvetica,Arial,sans-serif;color:#24211b;font-size:15px;line-height:1.6;padding:0 24px 24px;padding:30px 24px 18px'><div style='font-family:Georgia,serif;font-size:24px;line-height:1.3;margin:0 0 4px'>{{title}}</div><div style='color:#6f6656;font-size:13px'>Order {{order}}</div></td></tr>{{intro}}{{items}}{{box}}{{steps}}{{place}}{{closing}}<tr><td style='font-family:Helvetica,Arial,sans-serif;color:#24211b;font-size:15px;line-height:1.6;padding:0 24px 24px;font-size:12px;color:#6f6656;border-top:1px solid #e6e0d2;padding:18px 24px 22px;text-align:center'><a href='https://spartanbio-labs.com/' style='color:#7a5a14;text-decoration:none'>spartanbio-labs.com</a><br>Research use only.<br>Not for human or veterinary use.</td></tr></table></td></tr></table></body></html>",
+  "text": "<tr><td style='font-family:Helvetica,Arial,sans-serif;color:#24211b;font-size:15px;line-height:1.6;padding:0 24px 24px;'>{{text}}</td></tr>",
+  "head": "<div style='color:#6f6656;font-size:11px;letter-spacing:2px;margin:0 0 6px'>{{text}}</div>",
+  "items": "<tr><td style='font-family:Helvetica,Arial,sans-serif;color:#24211b;font-size:15px;line-height:1.6;padding:0 24px 24px;'><table role='presentation' width='100%' cellpadding='0' cellspacing='0' border='0'>{{items}}</table>{{sums}}</td></tr>",
+  "item": "<tr><td width='64' style='padding:12px 16px 12px 0;border-top:1px solid #e6e0d2;'>{{photo}}</td><td style='font-family:Helvetica,Arial,sans-serif;color:#24211b;border-top:1px solid #e6e0d2;padding:12px 0;font-size:15px;line-height:1.5'>{{name}}<br><span style='color:#6f6656;font-size:13px'>{{spec}}Qty {{qty}}</span></td><td align='right' style='font-family:Helvetica,Arial,sans-serif;color:#24211b;border-top:1px solid #e6e0d2;padding:12px 0;font-size:15px;white-space:nowrap'>{{amt}}</td></tr>",
+  "photo": "<img src='https://spartanbio-labs.com/{{src}}' width='64' alt='' style='display:block;width:64px;height:auto;border:0;border-radius:4px'>",
+  "sums": "<table role='presentation' width='100%' cellpadding='0' cellspacing='0' border='0' style='border-top:1px solid #e6e0d2;padding-top:10px'>{{rows}}</table>",
+  "sum": "<tr><td style='font-family:Helvetica,Arial,sans-serif;color:#6f6656;font-size:14px;padding:3px 0'>{{label}}</td><td align='right' style='font-family:Helvetica,Arial,sans-serif;color:#24211b;font-size:14px;padding:3px 0'>{{value}}</td></tr>",
+  "total": "<tr><td style='font-family:Georgia,serif;color:#24211b;font-size:18px;padding:8px 0 0'>Total</td><td align='right' style='font-family:Georgia,serif;color:#24211b;font-size:18px;padding:8px 0 0'>{{value}}</td></tr>",
+  "box": "<tr><td style='font-family:Helvetica,Arial,sans-serif;color:#24211b;font-size:15px;line-height:1.6;padding:0 24px 24px;'><table role='presentation' width='100%' cellpadding='0' cellspacing='0' border='0' style='border-top:1px solid #cfa543;border-bottom:1px solid #cfa543;padding:14px 0'><tr><td>{{head}}<table role='presentation' width='100%' cellpadding='0' cellspacing='0' border='0'>{{rows}}</table></td></tr></table></td></tr>",
+  "cell": "<tr><td valign='top' style='font-family:Helvetica,Arial,sans-serif;color:#6f6656;font-size:14px;line-height:1.5;padding:4px 16px 4px 0;white-space:nowrap'>{{label}}</td><td align='right' style='font-family:Helvetica,Arial,sans-serif;color:#24211b;font-size:15px;line-height:1.5;padding:4px 0'>{{value}}</td></tr>",
+  "button": "<tr><td style='font-family:Georgia,serif;color:#24211b;font-size:17px;line-height:1.4;padding:4px 12px 4px 0'>{{label}}</td><td align='right' style='padding:4px 0'><a href='{{url}}' style='font-family:Helvetica,Arial,sans-serif;display:inline-block;background:#14120e;border:1px solid #cfa543;color:#e8c874;text-decoration:none;font-size:15px;letter-spacing:.5px;line-height:20px;white-space:nowrap;border-radius:4px;padding:10px 22px'>{{text}}</a></td></tr>",
+  "buttonBelow": "<tr><td align='center' style='font-family:Georgia,serif;color:#24211b;font-size:18px;line-height:1.4;padding:4px 0 14px'>{{label}}</td></tr><tr><td align='center' style='padding:0 0 4px'><a href='{{url}}' style='font-family:Helvetica,Arial,sans-serif;display:inline-block;background:#14120e;border:1px solid #cfa543;color:#e8c874;text-decoration:none;font-size:15px;letter-spacing:.5px;line-height:20px;white-space:nowrap;border-radius:4px;padding:10px 22px'>{{text}}</a></td></tr>",
+  "steps": "<tr><td style='font-family:Helvetica,Arial,sans-serif;color:#24211b;font-size:15px;line-height:1.6;padding:0 24px 24px;'>{{head}}<table role='presentation' width='100%' cellpadding='0' cellspacing='0' border='0'>{{steps}}</table></td></tr>",
+  "step": "<tr><td width='24' valign='top' style='font-family:Georgia,serif;font-size:15px;line-height:1.6;padding:3px 0;color:#8f6a1a'>{{n}}</td><td style='font-family:Helvetica,Arial,sans-serif;color:#24211b;font-size:15px;line-height:1.6;padding:3px 0'>{{text}}</td></tr>",
+  "place": "<tr><td style='font-family:Helvetica,Arial,sans-serif;color:#24211b;font-size:15px;line-height:1.6;padding:0 24px 24px;'>{{head}}{{text}}</td></tr>"
+}/*end*/;
+// The same function is in admin/emails.js and admin/alerts/SpartanAlerts.gs: change both.
+function emailHtml(m, look) {
+  const L = look || EMAIL_LOOK, e = t => String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"), br = t => e(t).replace(/\n/g, "<br>");
+  const put = (part, v) => L[part].replace(/\{\{(\w+)\}\}/g, (all, k) => v[k] == null ? "" : v[k]);      // values are escaped before they get here
+  const head = t => t ? put("head", { text: e(t).toUpperCase() }) : "", text = t => t ? put("text", { text: br(t) }) : "", p = m.box;
+  const items = (m.items || []).map(i => put("item", { photo: i.img ? put("photo", { src: e(i.img) }) : "", name: e(i.name), spec: e(i.spec ? i.spec + ", " : ""), qty: e(i.qty), amt: e(i.amt || "") })).join("");
+  const sums = (m.rows || []).map(r => put("sum", { label: e(r[0]), value: e(r[1]) })).join("") + (m.total ? put("total", { value: e(m.total) }) : "");
+  // a short label sits beside its button; a longer one goes above it, or phones squeeze it into a thin column
+  const btn = b => put(String(b[0]).length + String(b[1]).length > 20 ? "buttonBelow" : "button", { label: e(b[0]), text: e(b[1]), url: e(b[2]) });
+  return put("page", { title: e(m.title), order: e(m.order), intro: text(m.intro), closing: text(m.closing),
+    items: items ? put("items", { items: items, sums: sums ? put("sums", { rows: sums }) : "" }) : "",
+    box: p ? put("box", { head: head(p.head), rows: p.cells.map(c => put("cell", { label: e(c[0]), value: br(c[1]) })).join("") + (p.btn ? btn(p.btn) : "") }) : "",
+    steps: m.steps ? put("steps", { head: head("What happens next"), steps: m.steps.map((s, i) => put("step", { n: i + 1, text: e(s) })).join("") }) : "",
+    place: m.place ? put("place", { head: head(m.place[0]), text: br(m.place[1]) }) : "" });
 }
 // the same email as plain text, for mail apps that don't show pictures
 function emailText(m) {
