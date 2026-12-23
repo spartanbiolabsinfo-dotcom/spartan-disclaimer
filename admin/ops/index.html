@@ -1545,7 +1545,7 @@ function confirmEmail(o){
   if (owesCash(o) && !short) m.how = pick ? "Cash, when you pick up" : "Cash, in person";
   else if (st === "awaiting" && o.pay === "Card") m.link = cardLink(o);
   else if (st === "awaiting") m.how = zelleNumber(o.pay, savedPay(o));
-  if (st === "shipped") m.box = o.tracking ? { head: "UPS tracking", cells: [], btn: [o.tracking, w.button || "Track", upsLink(o.tracking)] } : null;
+  if (st === "shipped") m.box = o.tracking ? { head: "", cells: [], btn: ["UPS " + o.tracking, w.button || "Track", upsLink(o.tracking)] } : null;
   if (st === "delivered") m.box = { head: "", cells: [], btn: [w.label, w.button || "Leave a review", reviewUrl(o)] };
   if (st === "cancelled") m.box = null;
   return m;
