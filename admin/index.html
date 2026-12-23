@@ -518,7 +518,8 @@
 <div class="busy" id="busy" hidden><span id="busyTxt">Saving…</span></div>
 <div class="toast" id="toast" hidden></div>
 
-<script src="emails.js"></script>
+<!-- change the number whenever emails.js changes (here, in ops/index.html and in sw.js), or browsers mix the new page with their saved old copy -->
+<script src="emails.js?v=11"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
 import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, connectAuthEmulator }
@@ -708,7 +709,7 @@ const mVarsOf = k => k === "all" || k.startsWith("auto_") ? ["order"] : Object.k
 const mChanged = k => { const a = emailWords(k, mailWords), b = EMAIL_WORDS[k]; return Object.keys(b).some(f => a[f] !== b[f]); };
 function renderMails(){
   if (!mailWords) { $("mailList").innerHTML = `<div class="empty">${mailErr ? "Can't read the emails right now. Check your connection and reload." : "Loading…"}</div>`; return; }
-  $("mailList").innerHTML = MAILS.map(([h, l]) => `<div class="cat-h">${h}</div>` + Object.entries(l).map(([k, [n, d]]) =>
+  $("mailList").innerHTML = MAILS.map(([h, l]) => `<div class="cat-h">${h}</div>` + Object.entries(l).filter(([k]) => EMAIL_WORDS[k]).map(([k, [n, d]]) =>
     `<button type="button" class="row mrow" data-mail="${k}"><span class="info"><span class="nm" style="display:block">${n}${mChanged(k) ? '<span class="chip gold">Changed</span>' : ""}</span><span class="sub" style="display:block">${d}</span></span><span class="go" aria-hidden="true">›</span></button>`).join("")).join("");
 }
 $("mailList").addEventListener("click", e => { const b = e.target.closest("[data-mail]"); if (b) openMail(b.dataset.mail); });
