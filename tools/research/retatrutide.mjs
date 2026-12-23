@@ -18,7 +18,7 @@ export default {
     ["Vial sizes", "10 mg and 30 mg"],
     ["Appearance", "White lyophilized powder"],
   ],
-  brief: "Retatrutide (GLP-3 RT) is a lab-made peptide that switches on three of the body's appetite and blood-sugar hormone receptors at once. In published studies, researchers have looked at it mainly for weight loss and for blood sugar and insulin control.",
+  brief: "GLP-3 (RT) is our name for retatrutide (LY3437943), a synthetic peptide supplied as a white freeze-dried powder. Every lot is tested by an independent lab, and its certificate of analysis is posted by lot number.",
   body: `
 <h3>What it is</h3>
 <p>Retatrutide (development code LY3437943, sold here as GLP-3 (RT)) is a synthetic peptide designed to bind and activate three related hormone receptors with a single molecule:</p>
