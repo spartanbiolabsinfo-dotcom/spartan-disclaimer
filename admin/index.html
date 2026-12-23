@@ -128,6 +128,8 @@
   .tabs button{position:relative}
   .rv-badge{position:absolute;top:-7px;right:-5px;min-width:18px;height:18px;line-height:18px;padding:0 5px;border-radius:999px;background:#b42318;color:#fff;font-size:11px;font-weight:700}
   @media (max-width:520px){ .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px} .tabs button{font-size:13px;padding:0 2px;min-height:38px} }
+  #spotRows fieldset{border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:10px;min-width:0}
+  .spot-top{display:flex;gap:10px;align-items:end} .spot-top label{flex:1;min-width:0}
   .mrow{width:100%;text-align:left} .mrow .go{color:var(--muted);font-size:18px}
   .rv{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:12px 14px;margin-bottom:10px}
   .rv-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
@@ -340,6 +342,16 @@
 
     <section id="tab-emails" hidden>
       <div class="bar"><h2>Customer emails <span class="muted">Tap one to change what it says. Changes apply to the next email that goes out.</span></h2></div>
+      <div class="acard" id="spotCard">
+        <h3>Pickup spots</h3>
+        <p class="muted" style="margin-bottom:10px">Save the places where you hand over pickup orders. In Ops you choose one on each order, and it goes in that customer's pickup emails. They never show on the store.</p>
+        <form class="f" id="spotForm" autocomplete="off" novalidate>
+          <div id="spotRows" class="f"></div>
+          <button class="btn sm" id="spotAdd" type="button" style="justify-self:start">+ Add a spot</button>
+          <p class="muted" id="spotMsg" role="status"></p>
+          <button class="btn gold" type="submit" id="spotSave">Save pickup spots</button>
+        </form>
+      </div>
       <div id="mailList"></div>
     </section>
 
@@ -350,7 +362,7 @@
           <input type="tel" id="sWa" inputmode="tel" placeholder="1 208 957 1737"></label>
         <label>Shipping charged per order
           <span class="money"><input type="number" id="sShip" inputmode="decimal" min="0" step="0.01"></span></label>
-        <label class="tog"><input type="checkbox" id="sPickup"><span>Offer local pickup at checkout<small>Adds "Local pickup" (free) and "Cash at pickup". Publish the new Firebase rules first, or those orders are refused. Your pickup address goes in Ops → Invoice → step 5, not here.</small></span></label>
+        <label class="tog"><input type="checkbox" id="sPickup"><span>Offer local pickup at checkout<small>Adds "Local pickup" (free) and "Cash at pickup". Publish the new Firebase rules first, or those orders are refused. Your pickup addresses go under Emails, not here.</small></span></label>
         <label>Pickup area shown at checkout <span class="hint">Just the city or area, so customers know roughly where. Leave it empty to not say.</span>
           <input type="text" id="sPickArea" maxlength="60" placeholder="e.g. the Boise area"></label>
         <label>Default "Form" line <span class="hint">Shown on every product page unless the product has its own.</span>
@@ -620,7 +632,16 @@ onAuthStateChanged(auth, async user => {
     e => { reviewsErr = true; if (tab === "reviews") renderReviews(); }));
   unsubs.push(onSnapshot(collection(db, "reviewLinks"), s => { rlinks = s.docs.map(d => ({ ...d.data(), _id: d.id })); gotLinks = true; if (tab === "reviews") renderReviews(); },
     e => { rlinksErr = true; if (tab === "reviews") renderReviews(); }));
-  mailWords = null; mailErr = false;
+  mailWords = null; mailErr = false; spots = null; spotsDirty = false;
+  unsubs.push(onSnapshot(doc(db, "meta", "pickup"), async s => {
+    let l = s.exists() ? s.data().spots || [] : null;
+    if (!l) {                                          // first time: start from the address typed into Ops before spots existed
+      let old = ""; try { const x = await getDoc(doc(db, "meta", "settings")); old = x.exists() ? String(x.data().pickup || "") : ""; } catch (e) {}
+      if (spots) return;
+      l = [{ id: "first", name: "Pickup spot", text: old }];
+    }
+    spots = l; if (!spotsDirty) drawSpots(spots);
+  }, () => { $("spotMsg").textContent = "Can't read the pickup spots right now. Check your connection and reload."; }));
   unsubs.push(onSnapshot(doc(db, "meta", "emails"), s => { mailWords = s.exists() ? s.data() : {}; mailErr = false; if (tab === "emails") renderMails(); },
     () => { mailErr = true; if (tab === "emails") renderMails(); }));
   unsubs.push(onSnapshot(collection(db, "storeCoas"), s => { coas = s.docs.map(d => ({ ...d.data(), _id: d.id })); gotCoas = true; render(); }, fail));
@@ -651,6 +672,28 @@ function render(){
 }
 
 // ---------- Emails: what each customer email says (meta/emails). The original wording and the look are in emails.js ----------
+// Pickup spots (meta/pickup): only the team can read them, and Ops puts the chosen one in the emails
+let spots = null, spotsDirty = false;
+const SPOT_MAX = 6, newSpot = () => ({ id: Math.random().toString(36).slice(2, 10), name: "", text: "" });
+const readSpots = () => [...$("spotRows").children].map(r => ({ id: r.dataset.id, name: r.querySelector("input").value.trim(), text: r.querySelector("textarea").value.replace(/\r/g, "").trim() }));
+function drawSpots(l){
+  $("spotRows").innerHTML = l.map((s, i) => `<fieldset data-id="${esc(s.id)}" aria-label="Spot ${i + 1}"><div class="spot-top"><label>Name, only you see it<input type="text" maxlength="40" placeholder="e.g. Downtown" value="${esc(s.name)}"></label><button class="icon" type="button" data-spotdel aria-label="Remove this spot">✕</button></div>
+    <label>Address, days and times<textarea rows="3" maxlength="500" placeholder="100 Main St, Boise, ID&#10;Mon to Fri, 4 to 7 PM. Text us when you arrive.">${esc(s.text)}</textarea></label></fieldset>`).join("");
+  $("spotAdd").hidden = l.length >= SPOT_MAX;
+}
+const spotTouched = () => { spotsDirty = true; $("spotMsg").textContent = "Not saved yet."; };
+$("spotRows").addEventListener("input", spotTouched);
+$("spotRows").addEventListener("click", e => { const b = e.target.closest("[data-spotdel]"); if (!b) return; b.closest("fieldset").remove(); $("spotAdd").hidden = false; spotTouched(); });
+$("spotAdd").onclick = () => { if (!spots) return; drawSpots([...readSpots(), newSpot()]); spotTouched(); $("spotRows").lastElementChild.querySelector("input").focus(); };
+$("spotForm").onsubmit = async e => {
+  e.preventDefault(); if (!spots) return;
+  const l = readSpots().filter(s => s.name || s.text), half = l.find(s => !s.name || !s.text);
+  if (half) { $("spotMsg").textContent = half.name ? `Add an address for "${half.name}".` : "Give every spot a name, so you can tell them apart in Ops."; return; }
+  $("spotSave").disabled = true;
+  try { await setDoc(doc(db, "meta", "pickup"), { spots: l, updated: new Date().toISOString(), by: me }); spots = l; spotsDirty = false; drawSpots(l); $("spotMsg").textContent = ""; toast("Pickup spots saved."); }
+  catch (err) { $("spotMsg").textContent = failMsg(err); }
+  $("spotSave").disabled = false;
+};
 let mailWords = null, mailErr = false, mKey = "", mField = null;
 const MAILS = [
   ["Sent by itself, right after an order comes in", { auto_ship: ["Thank you, shipped order", "Zelle or card"], auto_pickup: ["Thank you, local pickup", "Zelle or card"], auto_cash: ["Thank you, cash pickup", "Pays when they collect"] }],
@@ -698,7 +741,7 @@ function mDraw(){
   const steps = (w.steps || "").split("\n").map(t => t.trim()).filter(Boolean);
   $("mPrev").srcdoc = emailHtml({ title: w.title, order: id, intro: w.intro, closing: w.closing, steps: steps.length ? steps : null, box, items: [{ name: p.name, spec: p.spec, qty: 2, amt: short ? "" : "$120.00", img: mPics[p.id] || "" }],
     rows: short ? [] : [pick ? ["Local pickup", "Free"] : ["Shipping (UPS)", "$25.00"]], total: short ? "" : total,
-    place: auto || /delivered|collected|cancelled/.test(k) ? null : pick ? ["Pick up at", "Your pickup address and times"] : ["Shipping to", "ALEX MORGAN\n1 Test St\nBoise, ID 83702"] });
+    place: auto || /delivered|collected|cancelled/.test(k) ? null : pick ? ["Pick up at", ((spots || [])[0] || {}).text || "Your pickup address and times"] : ["Shipping to", "ALEX MORGAN\n1 Test St\nBoise, ID 83702"] });
 }
 let mPics = {}; fetch("../products/photos.json").then(r => r.json()).then(j => { mPics = j; }).catch(() => {});
 $("mPrev").onload = () => { try { const d = $("mPrev").contentDocument, fit = () => { $("mPrev").style.height = d.documentElement.scrollHeight + 2 + "px"; }; fit(); d.querySelectorAll("img").forEach(i => { i.onload = fit; }); d.addEventListener("click", e => e.preventDefault()); } catch (e) {} };
