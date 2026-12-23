@@ -190,7 +190,7 @@ const clip = (s, n = 160) => s.length > n ? s.slice(0, n - 3).replace(/\s+\S*$/,
 // ---------- FAQ ----------
 const FAQ = [
   ["Ordering & payment", [
-    ["How do I place an order?", `<p>Add products on the <a href="/#catalog">Shop</a> tab, tap <b>Review Order</b>, fill in your shipping details and tap <b>Place Order</b>. Your order is sent to us right on the site. We contact you by email or phone with a confirmed quote and payment details.</p>`],
+    ["How do I place an order?", `<p>Add products on the <a href="/#catalog">Shop</a> tab, tap <b>Cart</b>, fill in your shipping details and tap <b>Place Order</b>. Your order is sent to us right on the site. We contact you by email or phone with a confirmed quote and payment details.</p>`],
     ["Do I need an account?", `<p>No. There are no accounts and no passwords. Your order goes straight to us from the site, and a PDF copy stays on your device under <b>My orders</b>.</p>`],
     ["Which payment methods do you take?", `<p>${METHODS}. Payment details come with your quote, by email or phone.</p>`],
     ["Do you offer bulk pricing?", `<p>Yes. Message us on WhatsApp with the products and amounts you need and we will quote you.</p>`],

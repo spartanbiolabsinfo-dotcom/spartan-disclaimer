@@ -466,7 +466,7 @@
         <label class="tog"><input type="checkbox" id="pShow"><span>Show on the store<small>Turn off to hide it without deleting it.</small></span></label>
         <label class="tog"><input type="checkbox" id="pFeat"><span>Feature on the home page<small>Up to 4. The first 3 are also the big pictures at the top of the home page.</small></span></label>
         <label>Availability <select id="pStatus"><option value="available">Available</option><option value="soldout">Sold out</option><option value="soon">Coming soon</option></select>
-          <span class="hint">Sold out and Coming soon stay listed on the store but can't be added to an order.</span></label>
+          <span class="hint">Sold out and Coming soon stay listed on the store but can't be added to the cart.</span></label>
       </div>
       <p class="muted" id="pErr" style="color:var(--bad)"></p>
     </form>
@@ -1098,7 +1098,7 @@ const pct = (a, b) => b ? Math.round(a / b * 100) + "%" : "–";
 const money0 = n => "$" + Math.round(n).toLocaleString("en-US");
 const SRC = { qr: "Vial QR code", shop: "In-shop ad QR", barber: "Barber shop QR", nails: "Nail salon QR", vape: "Vape store QR", ig: "Instagram", tt: "TikTok", lt: "Linktree", wa: "WhatsApp", fb: "Facebook", search: "Google / search", direct: "Typed in / bookmark", other: "Other websites" };
 const CLICKS = [["c-wa", "WhatsApp taps"], ["c-coa", "COAs opened"], ["c-qr", "Vial QR scans"], ["c-ig", "Instagram link"], ["c-tt", "TikTok link"], ["c-lt", "Linktree link"], ["c-gate", "Passed age check"], ["c-decline", "Left at age check"]];
-const PAGES = [["pv-home", "Home"], ["pv-shop", "Shop"], ["pv-product", "Product pages"], ["pv-coa", "COA Library"], ["pv-order", "Order page"]];
+const PAGES = [["pv-home", "Home"], ["pv-shop", "Shop"], ["pv-product", "Product pages"], ["pv-coa", "COA Library"], ["pv-order", "Cart page"]];
 function hbars(rows, total){
   const max = Math.max(1, ...rows.map(r => r[1]));
   return `<div class="hb">${rows.map(([lab, n, extra]) => `<span class="lab" title="${esc(lab)}">${esc(lab)}</span><span class="trk"><i style="width:${n ? Math.max(1.5, n / max * 100) : 0}%"></i></span><span class="val">${nf(n)}${extra !== undefined ? `<small>${extra}</small>` : total ? `<small>${pct(n, total)}</small>` : ""}</span>`).join("")}</div>`;
@@ -1147,9 +1147,9 @@ function renderAnalytics(){
     </div>
     ${chart}
     <div class="acard"><h3>From visit to order</h3>
-      ${hbars([["Visitors", visitors, ""], ["Product views", pviews, ""], ["Added to order", adds, pct(adds, visitors)], ["Reviewed order", reviews, pct(reviews, visitors)], ["Sent order", sent, pct(sent, visitors)]])}
+      ${hbars([["Visitors", visitors, ""], ["Product views", pviews, ""], ["Added to cart", adds, pct(adds, visitors)], ["Opened cart", reviews, pct(reviews, visitors)], ["Sent order", sent, pct(sent, visitors)]])}
       <p class="anote" style="margin:8px 0 0">Percentages are out of visitors.</p></div>
-    <div class="acard"><h3>Products <span class="muted">views · added to order · add rate</span></h3>
+    <div class="acard"><h3>Products <span class="muted">views · added to cart · add rate</span></h3>
       ${pids.length ? `<table class="ptab"><thead><tr><th>Product</th><th>Views</th><th>Added</th><th>Rate</th></tr></thead><tbody>
         ${pids.map(([id, v, a]) => `<tr><td title="${esc(pname(id))}">${esc(pname(id))}</td><td>${nf(v)}</td><td>${nf(a)}</td><td>${pct(a, v)}</td></tr>`).join("")}</tbody></table>`
         : `<p class="muted">No product views ${label}.</p>`}</div>

@@ -843,7 +843,7 @@
   @media (prefers-reduced-motion:reduce){ .hero-pics .ph img,.vp > span{transition:none !important} }
 
   /* ===== Product page (owner's second concept, "Ivory Edition", 2026-12-23) =====
-     Name band, then three panels: price and Add to order, the vial, the lot. */
+     Name band, then three panels: price and Add to cart, the vial, the lot. */
   @media (min-width:980px){ #panel-product{max-width:none} }
   html:has(#panel-product.active),body:has(#panel-product.active),body:has(#panel-product.active) .bgart{background:var(--sand)}
   .sp{margin:0 calc(50% - 50vw)}
@@ -1126,7 +1126,7 @@
         <a href="/shipping/" data-tab="shipping">Shipping &amp; Payment</a>
         <a class="wa-link m-only" href="https://wa.me/12089571737" target="_blank" rel="noopener">WhatsApp us</a>
       </div>
-      <a href="#order" data-tab="order" id="orderTab" class="tab-order">Order</a>
+      <a href="#order" data-tab="order" id="orderTab" class="tab-order">Cart</a>
     </nav>
   </header>
 
@@ -1186,7 +1186,7 @@
     <section class="h-sec" data-sec="steps">
       <h2 class="sect" data-h="stepsT">How ordering works</h2>
       <ol class="h-steps">
-        <li><b data-h="step1t">Pick your products</b><span data-h="step1x">Add vials to your order. There is no account to make.</span></li>
+        <li><b data-h="step1t">Pick your products</b><span data-h="step1x">Add vials to your cart. There is no account to make.</span></li>
         <li><b data-h="step2t">Send your order</b><span data-h="step2x">Place it here on the site. You don't pay yet.</span></li>
         <li><b data-h="step3t">We confirm it</b><span data-h="step3x">You get your final total and payment details by email or phone.</span></li>
         <li><b data-h="step4t">It ships with its COA</b><span data-h="step4x">Orders ship within 1–2 business days after payment is confirmed.</span></li>
@@ -1237,7 +1237,7 @@
           <div class="g-mine" id="revMine" hidden></div>
           <label for="revOrder" id="revOrderL">Order number</label>
           <input id="revOrder" spellcheck="false" autocapitalize="characters" autocomplete="off" maxlength="20" placeholder="SB-261123-AB12">
-          <p class="g-hint" id="revHint">It's on your PDF copy and under My orders on the Order tab.</p>
+          <p class="g-hint" id="revHint">It's on your PDF copy and under My orders in the Cart.</p>
           <div class="g-prods" id="revProds" hidden></div>
           <div id="revPick"><label for="revProduct">Product</label><select id="revProduct"></select>
           <label for="revLot">Lot number (optional)</label><input id="revLot" spellcheck="false" autocapitalize="characters" maxlength="24" placeholder="From your vial label"></div>
@@ -1330,7 +1330,7 @@
       <h2 class="sect">FAQ</h2>
       <p class="info-lead">Can't find your answer? <a class="wa-link" href="https://wa.me/12089571737" target="_blank" rel="noopener">Message us on WhatsApp</a>.</p>
       <h3 class="info-sub">Ordering &amp; payment</h3>
-      <details class="qa"><summary>How do I place an order?</summary><div class="a"><p>Add products on the <a href="/#catalog">Shop</a> tab, tap <b>Review Order</b>, fill in your shipping details and tap <b>Place Order</b>. Your order is sent to us right on the site. We contact you by email or phone with a confirmed quote and payment details.</p></div></details>
+      <details class="qa"><summary>How do I place an order?</summary><div class="a"><p>Add products on the <a href="/#catalog">Shop</a> tab, tap <b>Cart</b>, fill in your shipping details and tap <b>Place Order</b>. Your order is sent to us right on the site. We contact you by email or phone with a confirmed quote and payment details.</p></div></details>
       <details class="qa"><summary>Do I need an account?</summary><div class="a"><p>No. There are no accounts and no passwords. Your order goes straight to us from the site, and a PDF copy stays on your device under <b>My orders</b>.</p></div></details>
       <details class="qa"><summary>Which payment methods do you take?</summary><div class="a"><p>Zelle and card, or cash if you pick up in person. Payment details come with your quote, by email or phone.</p></div></details>
       <details class="qa"><summary>Do you offer bulk pricing?</summary><div class="a"><p>Yes. Message us on WhatsApp with the products and amounts you need and we will quote you.</p></div></details>
@@ -1492,7 +1492,7 @@
 
 <!-- Bottom bars -->
 <div class="bar hidden" id="cartBar"><div class="in">
-  <a class="btn primary" href="#order" id="cartBtn">Review Order</a>
+  <a class="btn primary" href="#order" id="cartBtn">View Cart</a>
 </div></div>
 <div class="bar hidden" id="orderBar"><div class="in">
   <button class="btn primary place" id="send">PLACE ORDER</button>
@@ -1748,12 +1748,12 @@ function rateTag(id, big){
 }
 // one product in the shop grid and under "More from the catalog" (static copy: card() in tools/build-pages.mjs)
 function prodCard(p){
-  const tag = p.soon ? ["", "Coming soon"] : p.soldOut ? ["", "Sold out"] : qty[p.id] ? ["in", `${qty[p.id]} in order`] : p.price < p.list ? ["sale", `Save ${money(cents(p.list - p.price))}`] : null;
+  const tag = p.soon ? ["", "Coming soon"] : p.soldOut ? ["", "Sold out"] : qty[p.id] ? ["in", `${qty[p.id]} in cart`] : p.price < p.list ? ["sale", `Save ${money(cents(p.list - p.price))}`] : null;
   return `<article class="pc">
     <a class="pc-ph" href="${pUrl(p.id)}" tabindex="-1" aria-hidden="true">${vialPic(p)}${tag ? `<span class="pc-tag ${tag[0]}">${tag[1]}</span>` : ""}</a>
     <a class="pc-n" href="${pUrl(p.id)}">${esc(p.name)}<span>${esc(p.spec)}</span></a>
     ${rateTag(p.id)}
-    <div class="pc-b"><span class="pc-pr">${priceHtml(p)}</span>${canBuy(p) ? `<button type="button" class="pc-add" data-add="${esc(p.id)}" aria-label="Add ${esc(p.name + " " + p.spec)} to order">Add</button>` : ""}</div>
+    <div class="pc-b"><span class="pc-pr">${priceHtml(p)}</span>${canBuy(p) ? `<button type="button" class="pc-add" data-add="${esc(p.id)}" aria-label="Add ${esc(p.name + " " + p.spec)} to cart">Add</button>` : ""}</div>
   </article>`;
 }
 let shopCat = "";                                    // research area picked in the shop ("" = all)
@@ -1796,7 +1796,7 @@ function applyHome(){
   });
   document.querySelectorAll("#panel-home [data-sec]").forEach(e => e.hidden = off.includes(e.dataset.sec));
 }
-const addBtn = (p, cls = "cta gold") => canBuy(p) ? `<button type="button" class="${cls}" data-add="${esc(p.id)}">Add to order</button>` : `<a class="cta" href="${pUrl(p.id)}">${p.soon ? "Coming soon" : "Sold out"}</a>`;
+const addBtn = (p, cls = "cta gold") => canBuy(p) ? `<button type="button" class="${cls}" data-add="${esc(p.id)}">Add to cart</button>` : `<a class="cta" href="${pUrl(p.id)}">${p.soon ? "Coming soon" : "Sold out"}</a>`;
 function renderHome(){
   applyHome();
   const feat = PRODUCTS.filter(p => p.featured).slice(0, 4);
@@ -1816,7 +1816,7 @@ function renderHome(){
         ${rateTag(p.id)}
         <a class="feat-name" href="${pUrl(p.id)}">${esc(p.name)} <span>${esc(p.spec)}</span></a>
         <p class="feat-desc">${esc(p.desc)}</p>
-        <div class="feat-price">${priceHtml(p)}${qty[p.id] ? `<span class="badge">${qty[p.id]} in order</span>` : ""}</div>
+        <div class="feat-price">${priceHtml(p)}${qty[p.id] ? `<span class="badge">${qty[p.id]} in cart</span>` : ""}</div>
         <div class="feat-acts"><a class="cta" href="${pUrl(p.id)}">Details</a>${addBtn(p)}</div>
       </div>
     </article>`).join(""));
@@ -1843,7 +1843,7 @@ function renderDeals(){
       <div class="deal-pics">${b.items.slice(0, 3).map(i => vialPic(byId[i.pid])).join("")}<span class="off-tag">Save ${money(b.save)}</span></div>
       <div class="deal-b"><h3>${esc(b.name)}</h3><p>${esc(bundleText(b))}</p>${end(b)}
         <div class="deal-pr"><s class="was" aria-label="Separately ${money(b.reg)}">${money(b.reg)}</s>${money(b.price)}</div>
-        <button type="button" class="cta gold" data-bundle="${DEALS.bundles.indexOf(b)}">Add bundle to order</button></div></article>`),
+        <button type="button" class="cta gold" data-bundle="${DEALS.bundles.indexOf(b)}">Add bundle to cart</button></div></article>`),
     ...PRODUCTS.filter(p => DEALS.sales[p.id] && canBuy(p)).map(p => `<article class="deal">
       <a class="deal-pics" href="${pUrl(p.id)}" aria-label="${esc(p.name + " " + p.spec)}">${vialPic(p)}<span class="off-tag">Save ${money(cents(p.list - p.price))}</span></a>
       <div class="deal-b"><h3>${esc(p.name)} <span>${esc(p.spec)}</span></h3>${end(DEALS.sales[p.id])}
@@ -1885,12 +1885,12 @@ $("panel-home").addEventListener("click", e => {
   if (add && canBuy(byId[add.dataset.add])) {
     const id = add.dataset.add; Stats.hit("c-add"); Stats.hit("a-" + id);
     qty[id] = Math.min(99, (qty[id] || 0) + 1); refreshAll();
-    flashAdded(`${add.closest(".deal") ? ".deal" : ".feat"} [data-add="${CSS.escape(id)}"]`, "Add to order");
+    flashAdded(`${add.closest(".deal") ? ".deal" : ".feat"} [data-add="${CSS.escape(id)}"]`, "Add to cart");
   }
   if (bun) {
     const b = DEALS.bundles[+bun.dataset.bundle]; if (!b) return;
     Stats.hit("c-add"); b.items.forEach(i => { Stats.hit("a-" + i.pid); qty[i.pid] = Math.min(99, (qty[i.pid] || 0) + i.q); });
-    refreshAll(); flashAdded(`[data-bundle="${+bun.dataset.bundle}"]`, "Add bundle to order");
+    refreshAll(); flashAdded(`[data-bundle="${+bun.dataset.bundle}"]`, "Add bundle to cart");
   }
   if (area) {                                      // a research area opens the shop showing just that area
     e.preventDefault(); openArea(area.dataset.area);
@@ -1969,7 +1969,7 @@ function renderProduct(id){
               <span id="pdQty">${qty[p.id]}</span>
               <button data-step="1" aria-label="Add one">+</button>
             </div>
-            <button class="addbtn" id="pdAdd">${qty[p.id] ? "Update order" : "Add to order"}</button>` : `<button class="addbtn" disabled>${p.soon ? "Coming soon" : "Sold out"}</button>`}</div>
+            <button class="addbtn" id="pdAdd">${qty[p.id] ? "Update cart" : "Add to cart"}</button>` : `<button class="addbtn" disabled>${p.soon ? "Coming soon" : "Sold out"}</button>`}</div>
             <div class="ruo-note">Research use only. Not for human or veterinary use.</div></div>
         </div>
         <div class="sp-lot none" id="pdTopLot"></div>
@@ -1999,14 +1999,14 @@ function renderProduct(id){
     if (local > (qty[p.id] || 0)) { Stats.hit("c-add"); Stats.hit("a-" + p.id); }
     qty[p.id] = local; refreshAll();
     $("pdAdd").textContent = local ? "Added ✓" : "Removed";
-    setTimeout(() => { if ($("pdAdd")) $("pdAdd").textContent = qty[p.id] ? "Update order" : "Add to order"; }, 1200);
+    setTimeout(() => { if ($("pdAdd")) $("pdAdd").textContent = qty[p.id] ? "Update cart" : "Add to cart"; }, 1200);
   };
 }
 
 // ----- Order list -----
 function renderOrderList(){
   const chosen = PRODUCTS.filter(p => qty[p.id]);
-  if (!chosen.length) { $("products").innerHTML = '<div class="note">Nothing added yet. Browse the <a href="#catalog">catalog</a> to get started.</div>'; return; }
+  if (!chosen.length) { $("products").innerHTML = '<div class="note">Your cart is empty. Browse the <a href="#catalog">catalog</a> to get started.</div>'; return; }
   $("products").innerHTML = chosen.map(p => `
     <div class="prod on">
       <div class="ph thumb">${vialPic(p)}</div>
@@ -2066,8 +2066,8 @@ function renderSummary(){
 function refreshAll(){
   currentOrderId = null; if ($("sent")) $("sent").hidden = true; saveCart();
   const c = calc();
-  $("orderTab").textContent = c.count ? `Order (${c.count})` : "Order";
-  $("cartBtn").textContent = `Review Order · ${c.count} item${c.count === 1 ? "" : "s"} · ${money(cents(c.subtotal - c.dealAmt))}`;
+  $("orderTab").textContent = c.count ? `Cart (${c.count})` : "Cart";
+  $("cartBtn").textContent = `View Cart · ${c.count} item${c.count === 1 ? "" : "s"} · ${money(cents(c.subtotal - c.dealAmt))}`;
   renderCatalog(); renderHome(); renderOrderList(); renderSummary(); updateBars();
 }
 
@@ -3014,7 +3014,7 @@ var Reviews = (() => {
     if (!on){ linkProds = []; $("revPick").hidden = false; $("revProds").hidden = true; }
     $("revH1").textContent = on ? "Rate your order" : "Which order are you reviewing?";
     $("revOrderL").textContent = on ? "Your review link" : "Order number";
-    $("revHint").textContent = on ? "This link is just for you and works once." : "It's on your PDF copy and under My orders on the Order tab.";
+    $("revHint").textContent = on ? "This link is just for you and works once." : "It's on your PDF copy and under My orders in the Cart.";
     $("revLead1").textContent = on ? "Thanks for ordering with us. It takes about 30 seconds. No email or account needed." : "Only real orders can be reviewed, once each, after they ship. No email or account needed.";
   }
   function open(prefill, prod){
