@@ -17,7 +17,7 @@ export default {
     ["Molecular weight", "≈ 2174.6 g/mol"],
     ["Appearance", "White lyophilized powder"],
   ],
-  brief: "MOTS-c is a small peptide made from the cell's own mitochondrial DNA. Researchers have studied it for how the body uses sugar and fat, exercise capacity and aging, mostly in mice.",
+  brief: "MOTS-c is a 16-amino-acid peptide whose sequence is encoded in mitochondrial DNA. Ours is synthetic, supplied as a white powder, and every lot is independently tested.",
   body: `
 <h3>What it is</h3>
 <p>Almost all human proteins are encoded in the DNA of the cell nucleus. Mitochondria keep a small genome of their own, and in the 2010s researchers found that it also encodes a few short peptides, called mitochondrial-derived peptides. MOTS-c is one of them. Its code sits inside the gene for the mitochondrial 12S ribosomal RNA (MT-RNR1).</p>

@@ -14,7 +14,7 @@ export default {
     ["KPV", "Lys-Pro-Val · CAS 67727-97-3 · C₁₆H₃₀N₄O₄ · ≈ 342.4 g/mol"],
     ["Appearance", "Blue lyophilized powder (from the copper in GHK-Cu)"],
   ],
-  brief: "KLOW80 puts four repair-research peptides in one vial: GHK-Cu (skin and collagen), BPC-157 and TB-500 (tissue repair) and KPV (inflammation). Each has been studied on its own, mostly in cell and animal research.",
+  brief: "KLOW80 holds four synthetic peptides in one 80 mg vial: GHK-Cu, BPC-157, TB-500 and KPV. The copper in GHK-Cu makes the powder blue. Every lot is independently tested.",
   body: `
 <h3>What's in the blend</h3>
 <ul>
