@@ -2,7 +2,7 @@ export default {
   slug: "ghk-cu",
   kind: "profile",
   title: "GHK-Cu (Copper Peptide): Research Profile",
-  seoTitle: "GHK-Cu Copper Peptide: Structure, CAS, Research & Storage",
+  seoTitle: "GHK-Cu Copper Peptide: Research Profile & Storage",
   description: "GHK-Cu is the copper(II) complex of the tripeptide glycyl-L-histidyl-L-lysine. Its chemistry, identifiers, what laboratories have published on it since 1973, and how to store it.",
   published: "2026-12-19",
   updated: "2026-12-19",

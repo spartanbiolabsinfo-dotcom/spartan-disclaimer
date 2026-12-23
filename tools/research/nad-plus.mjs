@@ -2,7 +2,7 @@ export default {
   slug: "nad-plus",
   kind: "profile",
   title: "NAD+ (Nicotinamide Adenine Dinucleotide): Research Profile",
-  seoTitle: "NAD+ Research Compound: Structure, CAS, Roles in Metabolism & Storage",
+  seoTitle: "NAD+ Research Compound: Structure, Roles & Storage",
   description: "NAD+ is a coenzyme found in every living cell, central to energy metabolism and a substrate for sirtuins and PARP enzymes. Its chemistry, identifiers, published research and storage.",
   published: "2026-12-19",
   updated: "2026-12-19",

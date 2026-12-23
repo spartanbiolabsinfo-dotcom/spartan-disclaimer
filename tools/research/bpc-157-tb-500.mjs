@@ -2,7 +2,7 @@ export default {
   slug: "bpc-157-tb-500",
   kind: "profile",
   title: "BPC-157 and TB-500 (Wolverine Blend): Research Profile",
-  seoTitle: "BPC-157 + TB-500 Blend: Structure, CAS, Published Research & Storage",
+  seoTitle: "BPC-157 + TB-500 Blend: Research Profile & Storage",
   description: "BPC-157 is a 15-amino-acid synthetic peptide; TB-500 is a synthetic peptide based on the active region of thymosin beta-4. What each one is, what laboratories have published, and how to store the blend.",
   published: "2026-12-19",
   updated: "2026-12-19",

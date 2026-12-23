@@ -2,7 +2,7 @@ export default {
   slug: "retatrutide",
   kind: "profile",
   title: "Retatrutide (GLP-3 RT): Research Profile",
-  seoTitle: "Retatrutide (LY3437943): Triple Agonist Structure, CAS, Research & Storage",
+  seoTitle: "Retatrutide (LY3437943): Research Profile & Storage",
   description: "Retatrutide, sold here as GLP-3 (RT), is a synthetic peptide that activates three receptors at once: GLP-1, GIP and glucagon. How triple agonists work, the research behind the class, and how to store it.",
   published: "2026-12-19",
   updated: "2026-12-19",

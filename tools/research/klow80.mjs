@@ -2,7 +2,7 @@ export default {
   slug: "klow80",
   kind: "profile",
   title: "KLOW80 Blend (GHK-Cu, BPC-157, TB-500, KPV): Research Profile",
-  seoTitle: "KLOW Peptide Blend: GHK-Cu, BPC-157, TB-500 & KPV Explained",
+  seoTitle: "KLOW Blend: GHK-Cu, BPC-157, TB-500 & KPV Explained",
   description: "KLOW80 combines four research peptides in one vial: GHK-Cu, BPC-157, TB-500 and KPV. What each component is, what has been published on it, and how to store the blend.",
   published: "2026-12-19",
   updated: "2026-12-19",

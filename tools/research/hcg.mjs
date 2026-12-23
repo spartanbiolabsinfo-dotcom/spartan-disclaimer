@@ -2,7 +2,7 @@ export default {
   slug: "hcg",
   kind: "profile",
   title: "HCG (Human Chorionic Gonadotropin): Research Profile",
-  seoTitle: "HCG Human Chorionic Gonadotropin: Structure, IU Standard, Research & Storage",
+  seoTitle: "HCG (Human Chorionic Gonadotropin): Research Profile",
   description: "Human chorionic gonadotropin (hCG) is a glycoprotein hormone of two subunits that acts on the LH/hCG receptor. Its structure, how IU is defined, published research and storage.",
   published: "2026-12-19",
   updated: "2026-12-19",

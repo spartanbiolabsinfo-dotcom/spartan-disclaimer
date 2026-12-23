@@ -458,6 +458,10 @@
       </fieldset>
       <label>Form <span class="hint" id="pFormHint"></span><input type="text" id="pFormTxt" maxlength="120"></label>
       <label>Verification <span class="hint" id="pTestedHint"></span><input type="text" id="pTested" maxlength="120"></label>
+      <fieldset class="kv"><legend>On Google (optional)</legend>
+        <label>Google title <span class="hint" id="pSeoTHint">The blue link in Google results. Leave blank to use the one shown. Best under 60 characters.</span><input type="text" id="pSeoT" maxlength="90"></label>
+        <label>Google description <span class="hint" id="pSeoDHint">The grey text under the link. Best under 155 characters.</span><textarea id="pSeoD" maxlength="300" rows="3"></textarea></label>
+      </fieldset>
       <div class="toggles">
         <label class="tog"><input type="checkbox" id="pShow"><span>Show on the store<small>Turn off to hide it without deleting it.</small></span></label>
         <label class="tog"><input type="checkbox" id="pFeat"><span>Feature on the home page<small>Up to 4. The first 3 are also the big pictures at the top of the home page.</small></span></label>
@@ -1343,6 +1347,9 @@ function showIdLine(){
   const id = idFor();
   $("pIdLine").textContent = id ? `Link: …/#p/${id}` + (ed.isNew && products.some(p => p.id === id) ? "  (taken: change the name or size)" : "") : "";
 }
+// What each product page uses on Google when the fields are blank (written by tools/build-pages.mjs)
+let seoDefs = null;
+function seoDefaults(){ return seoDefs || (seoDefs = fetch("../products/seo.json", { cache: "no-store" }).then(r => r.ok ? r.json() : {}).catch(() => ({}))); }
 function editProduct(id){
   const p = id ? products.find(x => x.id === id) : null;
   ed = { isNew: !p, p: p ? JSON.parse(JSON.stringify(p)) : { photo: "none", imgV: 0, hidden: false, soldOut: false } };
@@ -1358,6 +1365,8 @@ function editProduct(id){
   $("pFormTxt").value = ed.p.form || ""; $("pTested").value = ed.p.tested || "";
   $("pFormTxt").placeholder = settings.defaultForm || ""; $("pTested").placeholder = settings.defaultTested || "";
   $("pFormHint").textContent = "Leave blank to use the default."; $("pTestedHint").textContent = "Leave blank to use the default.";
+  $("pSeoT").value = ed.p.seoTitle || ""; $("pSeoD").value = ed.p.seoDesc || ""; $("pSeoT").placeholder = $("pSeoD").placeholder = "";
+  seoDefaults().then(m => { const x = m[idFor()] || {}; $("pSeoT").placeholder = x.title || ""; $("pSeoD").placeholder = x.description || "Made from the description"; });
   $("pShow").checked = !ed.p.hidden; $("pStatus").value = statusOf(ed.p); $("pFeat").checked = !!ed.p.featured;
   $("pDelete").hidden = !p; $("pErr").textContent = ""; $("pFile").value = "";
   drawGallery(); showIdLine(); openSheet("pSheet");
@@ -1406,7 +1415,7 @@ $("pSave").onclick = async () => {
   syncAmount();
   const facts = [...$("pFacts").querySelectorAll(".r")].map(r => { const [k, v] = r.querySelectorAll("input"); return { k: k.value.trim(), v: v.value.trim() }; }).filter(f => f.k);
   const d = { ...strip(ed.p), name, spec, price, cat: $("pCat").value, desc: $("pDesc").value.trim(), facts,
-              form: $("pFormTxt").value.trim(), tested: $("pTested").value.trim(), hidden: !$("pShow").checked, featured: $("pFeat").checked, status: $("pStatus").value, soldOut: $("pStatus").value === "soldout", updated: Date.now() };
+              form: $("pFormTxt").value.trim(), tested: $("pTested").value.trim(), seoTitle: $("pSeoT").value.trim(), seoDesc: $("pSeoD").value.trim(), hidden: !$("pShow").checked, featured: $("pFeat").checked, status: $("pStatus").value, soldOut: $("pStatus").value === "soldout", updated: Date.now() };
   if (ed.isNew) d.order = Math.max(0, ...products.map(p => +p.order || 0)) + 10;          // new products go to the end of their category
   const ops = [];
   const photos = ed.gal.map(e => {

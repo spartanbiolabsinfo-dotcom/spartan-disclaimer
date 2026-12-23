@@ -2,7 +2,7 @@ export default {
   slug: "pt-141",
   kind: "profile",
   title: "PT-141 (Bremelanotide): Research Profile",
-  seoTitle: "PT-141 Bremelanotide: Structure, CAS, Melanocortin Research & Storage",
+  seoTitle: "PT-141 (Bremelanotide): Research Profile & Storage",
   description: "PT-141, also known as bremelanotide, is a cyclic heptapeptide that activates melanocortin receptors. Its structure, identifiers, research history and storage.",
   published: "2026-12-19",
   updated: "2026-12-19",

@@ -2,7 +2,7 @@ export default {
   slug: "bacteriostatic-water",
   kind: "guide",
   title: "Bacteriostatic Water Explained",
-  seoTitle: "What Is Bacteriostatic Water? Benzyl Alcohol, Uses in the Lab & Storage",
+  seoTitle: "What Is Bacteriostatic Water? Lab Uses & Storage",
   description: "What bacteriostatic water is, what the 0.9% benzyl alcohol does, how it differs from plain water for injection or distilled water, and how laboratories store it.",
   published: "2026-12-19",
   updated: "2026-12-19",

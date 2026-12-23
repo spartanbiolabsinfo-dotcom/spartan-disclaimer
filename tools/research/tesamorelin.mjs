@@ -2,7 +2,7 @@ export default {
   slug: "tesamorelin",
   kind: "profile",
   title: "Tesamorelin: Research Profile",
-  seoTitle: "Tesamorelin: GHRH Analog Structure, CAS, Research & Storage",
+  seoTitle: "Tesamorelin (GHRH Analog): Research Profile",
   description: "Tesamorelin is a stabilized synthetic analog of growth hormone-releasing hormone (GHRH). Its structure, identifiers, published research on the GH axis, and storage.",
   published: "2026-12-19",
   updated: "2026-12-19",

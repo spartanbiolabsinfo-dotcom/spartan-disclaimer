@@ -2,7 +2,7 @@ export default {
   slug: "storing-research-peptides",
   kind: "guide",
   title: "How to Store Research Peptides: Lyophilized and Reconstituted",
-  seoTitle: "How to Store Research Peptides: Temperature, Light, Moisture & Shelf Life",
+  seoTitle: "How to Store Research Peptides: Temperature & Shelf Life",
   description: "Standard laboratory practice for storing peptides: lyophilized powder versus solutions, freezer and refrigerator temperatures, light and moisture, freeze-thaw cycles, and the signs that a peptide has degraded.",
   published: "2026-12-19",
   updated: "2026-12-19",

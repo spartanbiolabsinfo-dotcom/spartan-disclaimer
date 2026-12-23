@@ -100,7 +100,7 @@ const products = raw.filter(d => d && !d.hidden && d.name)
     if ("Amount" in facts && amountFromSpec(d.spec)) facts.Amount = amountFromSpec(d.spec);
     return { id: d._id, cat: d.cat || "", name: d.name, spec: d.spec || "", price: +d.price || 0, desc: d.desc || "", facts,
       form: d.form || DEFAULT_FORM, tested: d.tested || DEFAULT_TESTED, order: +d.order || 999,
-      status: d.status || (d.soldOut ? "soldout" : "available"), photos: Array.isArray(d.photos) ? d.photos : [], photo: d.photo };
+      status: d.status || (d.soldOut ? "soldout" : "available"), seoTitle: String(d.seoTitle || "").trim(), seoDesc: String(d.seoDesc || "").trim(), photos: Array.isArray(d.photos) ? d.photos : [], photo: d.photo };
   })
   .sort((a, b) => (CATS.indexOf(a.cat) + 1 || 99) - (CATS.indexOf(b.cat) + 1 || 99) || a.order - b.order);
 
@@ -262,6 +262,24 @@ for (const f of existsSync(RDIR) ? readdirSync(RDIR).filter(f => f.endsWith(".mj
   articles.push({ pids: [], facts: [], sources: [], related: [], ...a });
 }
 articles.sort((a, b) => (a.kind === b.kind ? 0 : a.kind === "guide" ? -1 : 1) || a.title.localeCompare(b.title));
+// ---------- product page extras (one optional file each in tools/products/) ----------
+const PDIR = join(ROOT, "tools/products"), extras = {};
+for (const f of existsSync(PDIR) ? readdirSync(PDIR).filter(f => f.endsWith(".mjs")).sort() : []){
+  const x = (await import(pathToFileURL(join(PDIR, f)).href)).default;
+  if (!x || !x.id) throw new Error(`tools/products/${f}: needs id`);
+  extras[x.id] = { aka: [], sections: [], faq: [], ...x };
+}
+const DEFAULT_TITLE = name => `${name} | Research Peptide with COA | Spartan Biolabs`;
+const pageTitle = p => p.seoTitle || (extras[p.id] || {}).seoTitle || DEFAULT_TITLE(fullName(p));
+const pageDesc = p => p.seoDesc || (extras[p.id] || {}).seoDescription || clip(`${fullName(p)}: ${p.desc} Third-party tested, COA by lot number. Research use only.`.replace(/\s+/g, " "));
+// extra text on a product page (same markup index.html shows from window.PRODUCT_PAGE)
+const extraHtml = p => {
+  const x = extras[p.id]; if (!x) return "";
+  return `<div class="pd-more">${x.aka.length ? `<p class="pd-aka"><b>Also known as:</b> ${x.aka.map(esc).join(" · ")}</p>` : ""}`
+    + x.sections.map(([h, b]) => `<h2>${esc(h)}</h2>${b.trim()}`).join("")
+    + (x.faq.length ? `<h2>Questions about ${esc(p.name)}</h2><div class="pd-faq">${x.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${a}</p></details>`).join("")}</div>` : "")
+    + `</div>`;
+};
 const researchByPid = {}, briefByPid = {};
 for (const a of articles) for (const pid of a.pids) { if (a.kind === "profile" || !researchByPid[pid]) researchByPid[pid] = a.slug; if (a.brief) briefByPid[pid] = a.brief; }
 
@@ -272,7 +290,7 @@ for (const [k, html] of [["faq", faqHtml], ["shipping", shipHtml]]){
   TEMPLATE = TEMPLATE.replace(re, () => `<!--gen:${k}-->${html}<!--/gen:${k}-->`);
 }
 // products/slugs.js is loaded with ?v=<hash of its content>, so browsers fetch the new copy as soon as it changes
-const SLUGS_JS = `// Made by tools/build-pages.mjs: product id -> its page address /products/<slug>/, and COA lot -> preview picture\nwindow.SLUGS = ${JSON.stringify(slugs)};\nwindow.COA_THUMBS = ${JSON.stringify(coaThumbs)};\nwindow.RESEARCH = ${JSON.stringify({ byPid: researchByPid, brief: briefByPid })};\n`;
+const SLUGS_JS = `// Made by tools/build-pages.mjs: product id -> its page address /products/<slug>/, and COA lot -> preview picture\nwindow.SLUGS = ${JSON.stringify(slugs)};\nwindow.COA_THUMBS = ${JSON.stringify(coaThumbs)};\nwindow.RESEARCH = ${JSON.stringify({ byPid: researchByPid, brief: briefByPid })};\nwindow.PRODUCT_PAGE = ${JSON.stringify(Object.fromEntries(products.filter(p => extras[p.id]).map(p => [p.id, { title: extras[p.id].seoTitle || "", html: extraHtml(p) }])))};\n`;
 {
   const v = createHash("sha1").update(SLUGS_JS).digest("hex").slice(0, 10);
   const re = /<script src="\/products\/slugs\.js(\?v=[0-9a-f]*)?"><\/script>/;
@@ -328,7 +346,7 @@ for (const p of products){
   const name = fullName(p);
   const facts = { ...p.facts, "Form": p.form, "Verification": p.tested };
   const jsonld = { "@context": "https://schema.org", "@graph": [
-    { "@type": "Product", "@id": p.url + "#product", name, sku: p.id, category: p.cat, description: `${p.desc} For laboratory research use only. Not for human or veterinary use.`,
+    { "@type": "Product", "@id": p.url + "#product", name, sku: p.id, category: p.cat, ...(extras[p.id] && extras[p.id].aka.length ? { alternateName: extras[p.id].aka } : {}), description: `${p.desc} For laboratory research use only. Not for human or veterinary use.`,
       ...(p.img ? { image: `${SITE}/${p.img}` } : {}), brand: { "@type": "Brand", name: "Spartan Biolabs" },
       offers: { "@type": "Offer", url: p.url, priceCurrency: "USD", price: p.price.toFixed(2), availability: avail(p.status), itemCondition: "https://schema.org/NewCondition", seller: { "@id": `${SITE}/#org` },
         shippingDetails: SHIP_LD, hasMerchantReturnPolicy: RETURN_LD } },
@@ -336,17 +354,18 @@ for (const p of products){
   const view = `<div class="pd">
       ${p.img ? `<div class="ph"><img src="/${p.img}" alt="${esc(name)} research peptide vial"></div>` : ""}
       <div class="cat">${esc(p.cat)}</div>
-      <h3>${esc(p.name)}</h3>
+      <h1 class="pd-name">${esc(p.name)}</h1>
       <div class="spec">${esc(p.spec)}</div>
       <div class="bigprice">${money(p.price)}</div>
       <p class="desc">${esc(p.desc)}</p>
       ${researchLink(p)}
       <div class="facts">${Object.entries(facts).map(([k, v]) => `<div><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join("")}</div>
+      ${extraHtml(p)}
       ${p.lots.length ? `<div class="pd-lots"><b>Certificates of analysis</b> ${p.lots.map(c => `<a href="/#coa/${encodeURIComponent(c.lot)}">${esc(c.lot)}${c.purity ? ` (${esc(c.purity)}% purity)` : ""}</a>`).join(" · ")}</div>` : ""}
       <div class="ruo-note">Research use only · Not for human or veterinary use</div>
     </div>`;
-  copyPage(`products/${p.slug}/index.html`, { path: `/products/${p.slug}/`, title: `${name} | Research Peptide with COA | Spartan Biolabs`,
-    description: clip(`${name}: ${p.desc} Third-party tested, COA by lot number. Research use only.`.replace(/\s+/g, " ")), image: p.img, jsonld },
+  copyPage(`products/${p.slug}/index.html`, { path: `/products/${p.slug}/`, title: pageTitle(p),
+    description: pageDesc(p), image: p.img, jsonld },
     "product", h => h.replace('<div id="productView"></div>', () => `<div id="productView">${view}</div>`));
 }
 // Remove copies for products that are gone or hidden (their slugs are kept in case they come back).
@@ -356,6 +375,8 @@ for (const d of existsSync(join(ROOT, "products")) ? readdirSync(join(ROOT, "pro
 // each product's photo, for the customer emails (admin/alerts, admin/ops)
 write("products/photos.json", JSON.stringify(Object.fromEntries(products.filter(p => p.img).map(p => [p.id, p.img])), null, 2) + "\n");
 write(SLUGS_FILE, JSON.stringify(slugs, null, 2) + "\n");
+// what each product page uses when Admin's "Google title" / "Google description" are blank (Admin shows it as the hint)
+write("products/seo.json", JSON.stringify(Object.fromEntries(products.map(p => [p.id, { title: (extras[p.id] || {}).seoTitle || DEFAULT_TITLE(fullName(p)), description: (extras[p.id] || {}).seoDescription || "" }])), null, 2) + "\n");
 
 // Shop (all products)
 {
@@ -403,7 +424,7 @@ write(SLUGS_FILE, JSON.stringify(slugs, null, 2) + "\n");
   const fmtDate = d => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
   const words = h => h.replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length;
   const url = a => `${SITE}/research/${a.slug}/`;
-  const fullTitle = a => `${a.seoTitle || a.title} | Spartan Biolabs`;
+  const fullTitle = a => { const t = a.seoTitle || a.title; return t.length + 18 <= 62 ? `${t} | Spartan Biolabs` : t; };   // Google cuts titles past ~60 characters
   const cardHtml = a => `<a class="ra-card" href="/research/${a.slug}/"><span class="ra-kind">${kindName(a.kind)}</span><b>${esc(a.title)}</b><span>${esc(clip(a.description, 170))}</span><em>Read →</em></a>`;
   // same markup the store fills in live (fillResearchProds in index.html)
   const prodBox = p => `<div class="ra-prod" data-pid="${esc(p.id)}"><div class="pd-lots-k">From our catalog</div>
@@ -414,7 +435,7 @@ write(SLUGS_FILE, JSON.stringify(slugs, null, 2) + "\n");
       <nav class="ra-crumbs" aria-label="Breadcrumb"><a href="/research/">Research</a><span aria-hidden="true">›</span><span>${kindName(a.kind)}</span></nav>
       <header class="ra-head">
         <div class="ra-kind">${kindName(a.kind)}</div>
-        <h2 class="ra-title">${esc(a.title)}</h2>
+        <h1 class="ra-title">${esc(a.title)}</h1>
         <p class="ra-lead">${esc(a.description)}</p>
         <div class="ra-meta">Updated ${fmtDate(a.updated || a.published)} · ${Math.max(1, Math.round(words(a.body) / 220))} min read</div>
       </header>

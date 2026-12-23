@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <base href="/">
-<script src="/products/slugs.js?v=a8b6a389be"></script>
+<script src="/products/slugs.js?v=3ff914ac55"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KLOW80 80mg blend | Research Peptide with COA | Spartan Biolabs</title>
 <meta name="description" content="KLOW80 80mg blend: GLOW&#39;s three peptides plus KPV, a short tripeptide studied in inflammatory signaling. It is the most complete repair blend in the lineup.…">
@@ -214,7 +214,7 @@
   .back{display:inline-block;margin:14px 0 4px;font-size:13px;text-decoration:none;color:var(--gold-hi)}
   .pd{background:var(--panel);border:1px solid rgba(212,175,55,.45);border-radius:12px;padding:22px;margin-top:8px}
   .pd .cat{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
-  .pd h3{font-family:Cinzel,serif;color:var(--gold);font-size:24px;letter-spacing:1px;margin:6px 0 2px}
+  .pd h3,.pd h1.pd-name{font-family:Cinzel,serif;color:var(--gold);font-size:24px;letter-spacing:1px;margin:6px 0 2px}
   .pd .spec{color:var(--muted);font-size:14px}
   .pd .bigprice{color:var(--gold-hi);font-size:26px;font-weight:600;margin:14px 0}
   .pd .desc{color:#d2cdc2;font-size:15px;line-height:1.65}
@@ -291,7 +291,7 @@
   :root{--glass:rgba(16,16,18,.45)}
   .tabs,.card,.prod,.pd,.sum,.pay label,input,textarea,.qty button,.quick a{background:var(--glass);backdrop-filter:none;-webkit-backdrop-filter:none}
   /* Keep text crisp over the clear boxes */
-  .card .cn,.card .cs,.card .cd,.card .cp,.pd .cat,.pd h3,.pd .spec,.pd .bigprice,.pd .desc,.facts,.pd .ruo-note,.prod .pinfo,.prod .price,.sum,.pay label,.tabs a:not(.active),.quick a,.f label,.ruo,.hint{text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 10px rgba(0,0,0,.7)}
+  .card .cn,.card .cs,.card .cd,.card .cp,.pd .cat,.pd h3,.pd h1.pd-name,.pd .spec,.pd .bigprice,.pd .desc,.facts,.pd .ruo-note,.prod .pinfo,.prod .price,.sum,.pay label,.tabs a:not(.active),.quick a,.f label,.ruo,.hint{text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 10px rgba(0,0,0,.7)}
   .tabs a.active{background:var(--gold)}
   .pay label:has(input:checked){background:rgba(40,32,12,.78)}
   .card .ph,.pd .ph{background:#0f0f10}
@@ -631,7 +631,7 @@
   .note{background:none;padding:0;color:var(--muted)}
   h2{background:none;color:var(--text);border-left:3px solid var(--gold)}
   h2.sect,.feat-name,.why b,.home-intro .lead{color:var(--text)}
-  .pd h3,.ph .none{color:var(--gold-hi)}
+  .pd h3,.pd h1.pd-name,.ph .none{color:var(--gold-hi)}
   .card .soldout,.feat-price .soldout{color:#5b5547;border-color:#cfc6b0;background:#f3f0e8}
 
   /* Tabs */
@@ -731,8 +731,8 @@
   .ra-crumbs a{color:var(--gold-hi);text-decoration:none;font-weight:600}
   .ra-kind{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-hi);font-weight:600}
   .ra-head{margin:10px 0 16px}
-  h2.ra-title{font:700 28px/1.2 Cinzel,Georgia,serif;color:var(--text);margin:6px 0 10px;letter-spacing:.01em}
-  @media (max-width:430px){ h2.ra-title{font-size:23px} }
+  .ra-title{font:700 28px/1.2 Cinzel,Georgia,serif;color:var(--text);margin:6px 0 10px;letter-spacing:.01em}
+  @media (max-width:430px){ .ra-title{font-size:23px} }
   .ra-lead{font-size:16px;line-height:1.6;color:#4f4a3f;margin:0}
   .ra-meta{font-size:12.5px;color:var(--muted);margin-top:10px}
   .ra-facts,.ra-body,.ra-prod,.ra-src{border:1px solid var(--line);border-radius:12px;background:#fff;padding:16px 18px;margin:12px 0;box-shadow:0 1px 2px rgba(28,24,16,.05),0 6px 18px rgba(28,24,16,.06)}
@@ -776,6 +776,16 @@
   .ra-card em{font-style:normal;font-weight:600;color:var(--gold-hi);font-size:14px;margin-top:auto}
   .ra-rel{margin-top:18px}
   .ra .ruo-note,.ra-hub .ruo-note{text-align:center;font-size:11.5px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-top:18px}
+  .pd-more{margin:16px 0 6px;font-size:14.5px;line-height:1.6;color:var(--text)}
+  .pd-more h2{display:block;background:none;border:0;padding:0;font:600 17px/1.3 Inter,system-ui,sans-serif;color:var(--text);margin:18px 0 6px;letter-spacing:0;text-transform:none;text-shadow:none}
+  .pd-more p{margin:0 0 8px}
+  .pd-more ul{margin:0 0 8px 20px}
+  .pd-more li{margin:3px 0}
+  .pd-more a{color:var(--gold-hi);font-weight:600}
+  .pd-aka{font-size:13.5px;color:var(--muted)}
+  .pd-faq details{border:1px solid var(--line);border-radius:10px;background:#fff;margin:6px 0;padding:10px 12px}
+  .pd-faq summary{cursor:pointer;font-weight:600}
+  .pd-faq details p{margin:8px 0 0}
   .pd-brief{border:1px solid rgba(193,154,53,.45);border-left:4px solid var(--gold);border-radius:10px;background:#fbf6e8;padding:12px 14px;margin:4px 0 14px}
   .pd-brief p{margin:6px 0 8px;font-size:14.5px;line-height:1.55;color:var(--text)}
   .pd-brief a{color:var(--gold-hi);font-weight:600;font-size:14px;text-decoration:none}
@@ -1314,12 +1324,13 @@
     <div id="productView"><div class="pd">
       <div class="ph"><img src="/images/p/klow80-80mg-blend.jpg" alt="KLOW80 80mg blend research peptide vial"></div>
       <div class="cat">Repair Blends</div>
-      <h3>KLOW80</h3>
+      <h1 class="pd-name">KLOW80</h1>
       <div class="spec">80mg blend</div>
       <div class="bigprice">$125</div>
       <p class="desc">GLOW&#39;s three peptides plus KPV, a short tripeptide studied in inflammatory signaling. It is the most complete repair blend in the lineup.</p>
       <div class="pd-brief"><div class="pd-lots-k">In plain terms</div><p>KLOW80 puts four repair-research peptides in one vial: GHK-Cu (skin and collagen), BPC-157 and TB-500 (tissue repair) and KPV (inflammation). Each has been studied on its own, mostly in cell and animal research.</p><a href="/research/klow80/">Read the full research profile →</a></div>
       <div class="facts"><div><span>Contents</span><span>GHK-Cu 50mg + BPC-157 10mg + TB-500 10mg + KPV 10mg</span></div><div><span>Amount</span><span>80mg per vial</span></div><div><span>Form</span><span>Lyophilized powder, single vial</span></div><div><span>Verification</span><span>Third-party tested by lot · COA included</span></div></div>
+      
       <div class="pd-lots"><b>Certificates of analysis</b> <a href="/#coa/KW80-12-26">KW80-12-26 (99.84% purity)</a></div>
       <div class="ruo-note">Research use only · Not for human or veterinary use</div>
     </div></div>
@@ -1859,13 +1870,14 @@ function renderProduct(id){
     <div class="pd">
       ${gallery(p)}
       <div class="cat">${esc(p.cat)}</div>
-      <h3>${esc(p.name)}</h3>
+      <h1 class="pd-name">${esc(p.name)}</h1>
       <div class="spec">${esc(p.spec)}</div>
       ${rateTag(p.id, true)}
       <div class="bigprice">${priceHtml(p)}</div>${dealNote(p)}
       <p class="desc">${esc(p.desc)}</p>
       ${researchLink(p)}
       <div class="facts">${Object.entries(facts).map(([k,v]) => `<div><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join("")}</div>
+      ${(PRODUCT_PAGE[p.id] || {}).html || ""}
       ${p.soldOut || p.soon ? `<div class="addrow"><button class="addbtn" disabled>${p.soon ? "Coming soon" : "Sold out"}</button></div>` : `<div class="addrow">
         <div class="qty">
           <button data-step="-1" aria-label="Remove one">−</button>
@@ -2027,7 +2039,7 @@ function route(){
   document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + view));
   Stats.page(view === "catalog" ? "shop" : view);
   if (view === "product") Stats.product(curPid());
-  { const p = view === "product" && byId[curPid()]; document.title = p ? `${p.name} ${p.spec} | Research Peptide with COA | Spartan Biolabs` : view === "research" ? researchTitle() : TITLES[view] || HOME_TITLE; }
+  { const p = view === "product" && byId[curPid()]; document.title = p ? productTitle(p) : view === "research" ? researchTitle() : TITLES[view] || HOME_TITLE; }
   const tabFor = { home: "home", catalog: "catalog", product: "catalog", coa: "coa", reviews: "reviews", order: "order", about: "about", faq: "faq", shipping: "shipping", research: "research" }[view];
   document.querySelectorAll(".tabs a").forEach(a => a.classList.toggle("active", a.dataset.tab === tabFor));
   { const row = $("tabsRow"), a = row && row.querySelector("a.active");      // keep the current tab in sight on phones
@@ -2570,6 +2582,9 @@ function lotsHtml(p){
 
 // ----- Research articles: /research/ and /research/<slug>/ (pages made by tools/build-pages.mjs) -----
 const RESEARCH = window.RESEARCH || { byPid: {} };
+// extra product-page text and Google titles from tools/products/*.mjs (built into products/slugs.js); Admin's "Google title" wins
+const PRODUCT_PAGE = window.PRODUCT_PAGE || {};
+function productTitle(p){ return p.seoTitle || (PRODUCT_PAGE[p.id] || {}).title || `${p.name} ${p.spec} | Research Peptide with COA | Spartan Biolabs`; }
 function researchLink(p){
   const s = (RESEARCH.byPid || {})[p.id], b = (RESEARCH.brief || {})[p.id];
   if (s && b) return `<div class="pd-brief"><div class="pd-lots-k">In plain terms</div><p>${esc(b)}</p><a href="/research/${s}/">Read the full research profile →</a></div>`;
@@ -2701,6 +2716,7 @@ function normProduct(d){
               photos: Array.isArray(d.photos) ? d.photos.filter(x => x && (x.k || x.repo)).slice(0, 8) : undefined,
               soldOut: d.status ? d.status === "soldout" : !!d.soldOut, soon: d.status === "soon", featured: !!d.featured };
   if (d.form) p.form = d.form; if (d.tested) p.tested = d.tested;
+  if (d.seoTitle) p.seoTitle = String(d.seoTitle).trim();
   return p;
 }
 function applyStore(data){

@@ -2,7 +2,7 @@ export default {
   slug: "how-to-read-a-coa",
   kind: "guide",
   title: "How to Read a Peptide Certificate of Analysis (COA)",
-  seoTitle: "How to Read a Peptide COA: Purity, HPLC, Mass Spec & Lot Numbers",
+  seoTitle: "How to Read a Peptide COA: Purity, HPLC & Mass Spec",
   description: "A plain-language guide to the parts of a peptide certificate of analysis: lot number, HPLC purity, mass spectrometry identity, content, endotoxin and heavy metals, and how to match a COA to the vial in front of you.",
   published: "2026-12-19",
   updated: "2026-12-19",

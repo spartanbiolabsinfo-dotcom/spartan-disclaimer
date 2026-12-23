@@ -2,10 +2,10 @@ export default {
   slug: "cjc-1295-ipamorelin",
   kind: "profile",
   title: "CJC-1295 (no DAC) / Ipamorelin Blend: Research Profile",
-  seoTitle: "CJC-1295 No DAC + Ipamorelin Blend: Structure, Mechanism & Research",
+  seoTitle: "CJC-1295 (No DAC) + Ipamorelin: Research Profile",
   description: "A blend of CJC-1295 without DAC (modified GRF 1-29), a GHRH analog, and ipamorelin, a selective ghrelin receptor agonist. What each peptide is, why they are paired in GH-axis research, and storage.",
   published: "2026-12-19",
-  updated: "2026-12-19",
+  updated: "2026-12-23",
   pids: ["cjc-ipa"],
   related: ["tesamorelin", "how-to-read-a-coa"],
   facts: [
@@ -23,6 +23,15 @@ export default {
   <li><b>Ipamorelin</b> is a synthetic pentapeptide that acts on the <b>ghrelin receptor</b> (growth hormone secretagogue receptor, GHS-R1a). It was developed by Novo Nordisk and described in 1998 as the first selective GH secretagogue.</li>
 </ul>
 
+<h3>Names you may see</h3>
+<p>The same two compounds turn up under several names, which can make listings hard to compare:</p>
+<ul>
+  <li><b>CJC-1295 no DAC</b>, <b>Mod GRF (1-29)</b>, <b>modified GRF 1-29</b> and <b>tetrasubstituted GRF (1-29)</b> all mean the same 29-amino-acid GHRH analog.</li>
+  <li><b>CJC-1295 with DAC</b> (sometimes just "CJC-1295 DAC") is a different, long-acting compound. See below.</li>
+  <li><b>Ipamorelin</b> is sometimes listed by its development code, <b>NNC 26-0161</b>.</li>
+  <li><b>CJC/Ipa</b> or <b>CJC-1295 / ipamorelin blend</b> means both peptides in one vial.</li>
+</ul>
+
 <h3>"No DAC" vs "with DAC"</h3>
 <p>The original CJC-1295 carries a "drug affinity complex" (DAC), a reactive group that binds albumin in the blood and stretches the half-life to several days. The version in this blend has no DAC. Without it, the peptide is cleared much faster, which is why researchers studying pulsatile GH release often choose it.</p>
 
@@ -33,6 +42,9 @@ export default {
   <li><b>CJC-1295 pharmacology (2006).</b> Studies of the DAC version measured its long half-life and showed that the GH axis kept its natural pulsatile pattern during stimulation.</li>
   <li><b>Why the pair.</b> GHRH-receptor and ghrelin-receptor signals act together at the pituitary, so the combination is a common model in GH-axis research.</li>
 </ul>
+
+<h3>Our CJC-1295 / Ipamorelin vial</h3>
+<p>Our <a href="/products/cjc-1295-ipamorelin-10mg-blend/">CJC-1295 / Ipamorelin 10mg blend</a> is the no-DAC form: 5 mg of each peptide in one vial, with a certificate of analysis for every lot.</p>
 
 <h3>Storage and handling</h3>
 <ul>

@@ -2,7 +2,7 @@ export default {
   slug: "mots-c",
   kind: "profile",
   title: "MOTS-c: Research Profile",
-  seoTitle: "MOTS-c Mitochondrial Peptide: Sequence, CAS, Research & Storage",
+  seoTitle: "MOTS-c Mitochondrial Peptide: Research Profile",
   description: "MOTS-c is a 16-amino-acid peptide encoded in mitochondrial DNA, discovered in 2015. Its sequence, identifiers, what laboratories have published on it, and storage.",
   published: "2026-12-19",
   updated: "2026-12-19",
