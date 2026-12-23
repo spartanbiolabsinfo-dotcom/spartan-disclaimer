@@ -379,7 +379,7 @@
       <div class="acard" id="alertsCard" style="margin-top:22px">
         <h3>Phone alerts and order emails <span class="chip" id="alStatus"></span></h3>
         <p class="muted" style="margin-bottom:10px">A notification on the team's phones the moment a website order comes in. Each person turns alerts on in <b>Ops → Orders</b>. A small Google script on this account sends them. It also emails customers from your Gmail: a short "we got your order" on its own, and the confirmation you check and send in Ops. Set it up once:</p>
-        <p class="muted" style="margin-bottom:10px"><b>Already set up?</b> To update, open your <b>Spartan Ops Alerts</b> project and replace both the script and the settings file (steps 2 and 3). Run <b>setup</b> again and tick every box Google asks about (step 4). Then <b>Deploy → Manage deployments → ✏ → Version: New version → Deploy</b>. The link stays the same. <b>Check</b> should say version 9 with replies on. The wording of the emails is under <b>Emails</b> above. Changing it, or their design, never needs any of this.</p>
+        <p class="muted" style="margin-bottom:10px"><b>Already set up?</b> To update, open your <b>Spartan Ops Alerts</b> project and replace both the script and the settings file (steps 2 and 3). Run <b>setup</b> again and tick every box Google asks about (step 4). Then <b>Deploy → Manage deployments → ✏ → Version: New version → Deploy</b>. The link stays the same. <b>Check</b> should say version 10 with replies on. The wording of the emails is under <b>Emails</b> above. Changing it, or their design, never needs any of this.</p>
         <ol class="alsteps">
           <li><b>Easiest on a computer.</b> Signed in as <b>spartanbiolabs.info@gmail.com</b>, open <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">script.google.com → New project</a>. Tap the name <b>Untitled project</b> at the top and rename it <b>Spartan Ops Alerts</b>.</li>
           <li>In <b>Code.gs</b>, select everything and delete it. Tap <b>Copy the script</b> below, paste it in, then tap 💾 <b>Save</b> and wait until "Unsaved changes" at the top goes away.</li>
@@ -483,7 +483,7 @@
       <div id="mFields" class="f"></div>
       <div><p class="muted" id="mVarHint" style="margin-bottom:8px"></p><div class="albtns" id="mVars" style="margin-top:0"></div></div>
       <p class="muted" id="mErr" role="alert" style="color:var(--bad)"></p>
-      <div><p class="muted" style="margin-bottom:6px"><b>Preview</b> with a made-up order. Prices, payment details and addresses fill in by themselves.</p>
+      <div id="mPrevBox"><p class="muted" style="margin-bottom:6px"><b>Preview</b> with a made-up order. Prices, payment details and addresses fill in by themselves.</p>
         <iframe id="mPrev" title="How the email will look" sandbox="allow-same-origin" style="width:100%;height:600px;border:1px solid var(--line);border-radius:10px;background:#f7f4ec"></iframe></div>
     </form>
     <div class="foot">
@@ -675,13 +675,14 @@ $("spotForm").onsubmit = async e => {
 let mailWords = null, mailErr = false, mKey = "", mField = null;
 const MAILS = [
   ["Sent by itself, right after an order comes in", { auto_ship: ["Thank you, shipped order", "Zelle or card"], auto_pickup: ["Thank you, local pickup", "Zelle or card"], auto_cash: ["Thank you, cash pickup", "Pays when they collect"] }],
+  ["On every email", { all: ["Subject and sender name", "The line people see in their inbox"] }],
   ["Confirmation, sent from Ops", { confirm_zelle_ship: ["Zelle, shipped", "Total and your Zelle number"], confirm_card_ship: ["Card, shipped", "Total and the card payment button"], confirm_zelle_pickup: ["Zelle, local pickup", "Zelle number and pickup address"], confirm_card_pickup: ["Card, local pickup", "Payment button and pickup address"], confirm_cash: ["Cash, local pickup", "Amount to bring and pickup address"] }],
   ["After that, sent from Ops", { paid_ship: ["Payment received, shipped order", "When you mark it paid"], paid_pickup: ["Payment received, local pickup", "When you mark it paid"], shipped: ["Shipped", "With the tracking button"], ready_paid: ["Ready for pickup, already paid", "When you mark it ready"], ready_cash: ["Ready for pickup, cash due", "With the amount to bring"], delivered: ["Delivered", "Asks for a review"], collected: ["Picked up", "Asks for a review"], cancelled: ["Cancelled", "When you cancel an order"] }]
 ];
 const mailInfo = k => MAILS.map(g => g[1][k]).find(Boolean);
-const M_FIELDS = { title: ["Heading", 1, 80], intro: ["Opening", 5, 2000], steps: ["What happens next (one step per line)", 4, 1500], label: ["Text next to the button", 1, 40], button: ["Button", 1, 30], closing: ["Closing", 5, 2000] };
+const M_FIELDS = { subject: ["Subject", 1, 100], sender: ["Sender name", 1, 50], title: ["Heading", 1, 80], intro: ["Opening", 5, 2000], steps: ["What happens next (one step per line)", 4, 1500], label: ["Text next to the button", 1, 40], button: ["Button", 1, 30], closing: ["Closing", 5, 2000] };
 const M_VARS = { name: "First name", order: "Order number", total: "Total", payment: "Payment type" };
-const mVarsOf = k => k.startsWith("auto_") ? ["order"] : Object.keys(M_VARS);
+const mVarsOf = k => k === "all" || k.startsWith("auto_") ? ["order"] : Object.keys(M_VARS);
 const mChanged = k => { const a = emailWords(k, mailWords), b = EMAIL_WORDS[k]; return Object.keys(b).some(f => a[f] !== b[f]); };
 function renderMails(){
   if (!mailWords) { $("mailList").innerHTML = `<div class="empty">${mailErr ? "Can't read the emails right now. Check your connection and reload." : "Loading…"}</div>`; return; }
@@ -697,6 +698,7 @@ function mFill(w){
 }
 function openMail(k){
   mKey = k; const [n, d] = mailInfo(k), vars = mVarsOf(k);
+  $("mPrevBox").hidden = k === "all";                    // these show in the inbox, not in the email
   $("mTitle").textContent = n; $("mWhen").textContent = d; $("mErr").textContent = "";
   $("mVarHint").textContent = "Tap to add something that fills in for each order:";
   $("mVars").innerHTML = vars.map(v => `<button type="button" class="btn sm" data-var="${v}">${M_VARS[v]}</button>`).join("");
@@ -706,10 +708,11 @@ $("mFields").addEventListener("focusin", e => { if (e.target.dataset.f) mField =
 $("mFields").addEventListener("input", () => { $("mErr").textContent = ""; mDraw(); });
 $("mVars").addEventListener("click", e => {
   const b = e.target.closest("[data-var]"); if (!b) return;
-  const f = mField || $("mFields").querySelector('[data-f="intro"]'); f.focus(); f.setRangeText("{" + b.dataset.var + "}", f.selectionStart, f.selectionEnd, "end"); mDraw();
+  const f = mField || $("mFields").querySelector('[data-f="intro"],[data-f="subject"]'); f.focus(); f.setRangeText("{" + b.dataset.var + "}", f.selectionStart, f.selectionEnd, "end"); mDraw();
 });
 // the same email with a made-up order
 function mDraw(){
+  if (mKey === "all") return;
   const k = mKey, pick = /pickup|cash|ready|collected/.test(k), auto = k.startsWith("auto_"), short = auto || ["shipped", "delivered", "collected", "cancelled"].includes(k), total = pick ? "$120.00" : "$145.00", id = "SB-261222-AB12";
   const p = products.filter(x => !x.hidden)[0] || { name: "Product", spec: "10mg" }, pay = /card/.test(k) ? "Card" : /cash/.test(k) ? "Cash" : "Zelle";
   const w = mRead(), v = auto ? { order: id } : { name: "Alex", order: id, total, payment: pay }; Object.keys(w).forEach(f => { w[f] = fillWords(w[f], v); });
@@ -727,10 +730,11 @@ $("mReset").onclick = () => { mFill({ ...EMAIL_WORDS[mKey] }); $("mErr").textCon
 $("mForm").onsubmit = e => e.preventDefault();
 $("mSave").onclick = async () => {
   const w = mRead(), vars = mVarsOf(mKey), base = EMAIL_WORDS[mKey];
-  const empty = Object.keys(w).find(f => !w[f] && ["title", "intro", "label", "button"].includes(f));
+  const empty = Object.keys(w).find(f => !w[f] && ["title", "intro", "label", "button", "subject", "sender"].includes(f));
   if (empty) { $("mErr").textContent = `"${M_FIELDS[empty][0]}" can't be empty.`; return; }
   const odd = Object.values(w).join(" ").match(/\{[^{}]*\}/g) || [], bad = odd.find(x => !vars.includes(x.slice(1, -1)));
   if (bad) { $("mErr").textContent = `${bad} can't be used in this email. You can use ${vars.map(x => "{" + x + "}").join(", ")}.`; return; }
+  if (mKey === "all" && !w.subject.includes("{order}")) { $("mErr").textContent = "Keep {order} in the subject. It keeps each order in its own conversation."; return; }
   const diff = Object.fromEntries(Object.entries(w).filter(([f, t]) => t !== base[f]));       // only what's different from the original is kept
   $("mSave").disabled = true;
   try {
