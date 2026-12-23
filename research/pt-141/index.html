@@ -744,6 +744,128 @@
   .pd-research b{font-weight:600}
   .pd-research span{color:var(--gold-hi);font-weight:600;white-space:nowrap}
 
+  /* ===== Home page ===== */
+  body{overflow-x:clip}
+  header.site.over{padding-top:0;margin-bottom:0}
+  h1.brand img{width:auto;height:118px}
+  nav.tabs{margin-top:10px}
+  @media (max-width:760px){ .wrap{padding-top:12px} h1.brand img{height:96px} .wa-corner span{display:none} .wa-corner{padding:8px} }
+  /* full-width stripe whose content still lines up with the page */
+  .band{margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);padding-left:calc(50vw - 50%);padding-right:calc(50vw - 50%)}
+  .h-notice{background:var(--text);color:#fff;text-align:center;font-weight:600;font-size:14.5px;padding-top:10px;padding-bottom:10px}
+  .hero{display:grid;background:#e9e5dd;overflow:hidden}
+  .hero-txt{display:grid;justify-items:start;align-content:center;gap:16px;padding:26px 0 30px}
+  .hero h2,.h-coa h2,.h-end h2{display:block;background:none;border:0;padding:0;margin:0;color:var(--text);font:700 30px/1.15 Cinzel,Georgia,serif;letter-spacing:.005em;text-wrap:balance}
+  .hero h2{font-size:clamp(31px,3.7vw,50px);line-height:1.08}
+  .hero-txt > p{font-size:17px;line-height:1.55;color:#3d3930;max-width:46ch}
+  .hero-txt > p.hero-ruo{font-size:13px;color:#5b5547}
+  .hero-btns{display:flex;flex-wrap:wrap;gap:10px;width:100%}
+  .hero-btns .cta{flex:0 1 auto;min-width:0;max-width:none;padding:14px 20px}
+  .hero-deals{display:inline-block;background:var(--text);color:#fff;text-decoration:none;font-weight:600;font-size:14px;border-radius:999px;padding:8px 15px}
+  .hero .home-rev{margin:0;padding:0;background:none;border:0;justify-content:flex-start}
+  .hero-pics{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:3px;order:-1;height:270px;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw)}
+  .hero-pics[data-n="1"]{grid-template-columns:1fr} .hero-pics[data-n="2"]{grid-template-columns:1fr 1fr}
+  .hero-pics a{display:block;overflow:hidden;background:#cfcacb;min-width:0}
+  .hero-pics .ph{aspect-ratio:auto;height:100%;background:none}
+  .hero-pics .ph img{transition:transform .5s}
+  .hero-pics .ph .none img{object-fit:contain;width:56px;height:auto}
+  .hero-pics a:hover .ph img{transform:scale(1.03)}
+  .h-sec{margin-top:44px}
+  .h-sec h2.sect{margin-top:0}
+  .h-lead{color:#4f4a3f;font-size:15.5px;margin:-4px 0 14px;max-width:65ch}
+  .h-more{display:inline-block;margin-top:14px;font-weight:600;font-size:15px;text-decoration:none;color:var(--gold-hi)}
+  .h-more:hover{text-decoration:underline}
+  .why{gap:0;margin:0}
+  .why > div{background:none;border:0;border-radius:0;box-shadow:none;padding:16px 0}
+  .why > div + div{border-top:1px solid var(--line)}
+  .was{color:var(--muted);font-weight:500;font-size:.82em;margin-right:6px}
+  .off-tag{font:700 12.5px/1 Inter,system-ui,sans-serif;color:#fff;background:#9a2f1c;border-radius:999px;padding:6px 10px;white-space:nowrap}
+  /* deals */
+  .deals{display:grid;gap:14px}
+  .deal{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 1px 2px rgba(28,24,16,.05),0 6px 18px rgba(28,24,16,.06)}
+  .deal-pics{display:flex;gap:2px;height:170px;position:relative;background:#cfcacb}
+  .deal-pics .ph{flex:1;min-width:0;aspect-ratio:auto;height:100%}
+  .deal-pics .off-tag{position:absolute;left:12px;top:12px}
+  .deal-b{display:flex;flex-direction:column;gap:6px;padding:14px 16px 16px;flex:1}
+  .deal-b h3{font:700 18px/1.25 Inter,system-ui,sans-serif;color:var(--text)}
+  .deal-b h3 span{font-weight:500;color:var(--muted);font-size:15px}
+  .deal-b p{font-size:14px;color:#4f4a3f}
+  .deal-pr{font:700 22px Inter,system-ui,sans-serif;color:var(--gold-hi);margin-top:auto;padding-top:4px}
+  .deal .deal-end{font-size:13px;color:#9a2f1c;font-weight:600}
+  .deal .cta{max-width:none;width:100%;flex:none;margin-top:6px;padding:12px}
+  .deal-vol{background:#f1e6c8;border-color:#dcc88f}
+  .tiers{display:grid;gap:0;margin:2px 0 6px}
+  .tiers div{display:flex;justify-content:space-between;align-items:baseline;padding:9px 0;border-top:1px solid #dcc88f;font-size:15px}
+  .tiers b{font-size:22px;color:var(--text)}
+  .deal-link{display:block;margin:14px 0 0;padding:12px 16px;border-radius:10px;background:#f1e6c8;color:var(--text);font-weight:600;font-size:14.5px;text-decoration:none}
+  /* featured: the picture carries it */
+  .feat-price{margin-top:4px}
+  /* research areas */
+  .areas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .area{display:block;border-radius:12px;overflow:hidden;text-decoration:none;color:var(--text);background:#fff;border:1px solid var(--line)}
+  .area .ph{aspect-ratio:3/2}
+  .area > span{display:block;padding:10px 12px 12px;font-weight:600;font-size:15px;line-height:1.3}
+  .area small{display:block;font-weight:400;font-size:13.5px;color:var(--muted)}
+  .area .ph .none span{display:none}
+  .area:hover{border-color:var(--gold)}
+
+  /* certificate lookup */
+  .h-coa{background:#f1e6c8;margin-top:48px;padding-top:36px;padding-bottom:36px;display:grid;gap:22px}
+  .h-coa p{color:#3d3930;font-size:16px;margin:8px 0 16px;max-width:50ch}
+  .h-coa .coa-hero-form{margin:0;max-width:none}
+  .h-coa .coa-hero-form input{background:#fff}
+  .h-lots a{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:11px 0;border-top:1px solid #dcc88f;text-decoration:none;color:var(--text)}
+  .h-lots a:hover b{text-decoration:underline}
+  .h-lots b{font:600 16px ui-monospace,Menlo,Consolas,monospace}
+  .h-lots span{font-size:14px;color:#4f4a3f;grid-column:1}
+  .h-lots em{font-style:normal;font-weight:700;grid-row:1 / 3;grid-column:2;align-self:center}
+  .h-lots .h-more{display:block;margin:0;padding-top:14px;color:#6d5212}
+  /* videos: a picture until tapped, then YouTube's player */
+  .vids{display:grid;gap:16px}
+  .vid-box{position:relative;display:block;width:100%;aspect-ratio:16/9;padding:0;border:0;border-radius:12px;overflow:hidden;background:#2b271f;cursor:pointer}
+  .vid-box img,.vid-box iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0}
+  .vid-box i{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:var(--gold);display:grid;place-items:center;transition:transform .15s}
+  .vid-box i::before{content:"";margin-left:5px;border-left:20px solid #16130a;border-top:12px solid transparent;border-bottom:12px solid transparent}
+  .vid-box:hover i{transform:scale(1.08)}
+  .vid h3{font:600 16px/1.35 Inter,system-ui,sans-serif;color:var(--text);margin-top:10px}
+  /* steps */
+  .h-steps{list-style:none;counter-reset:hs;padding:0;display:grid;gap:0}
+  .h-steps li{counter-increment:hs;display:grid;align-content:start;grid-template-columns:44px 1fr;padding:14px 0;border-top:1px solid var(--line)}
+  .h-steps li:first-child{border-top:0;padding-top:0}
+  .h-steps li::before{content:counter(hs);grid-row:span 2;font:700 30px/1 Cinzel,Georgia,serif;color:var(--gold)}
+  .h-steps b{font-size:16px}
+  .h-steps span{color:#4f4a3f;font-size:14.5px}
+  .h-res .ra-card b{font-size:17px}
+  .h-end{display:grid;gap:34px;margin-top:48px;padding-top:36px;border-top:1px solid var(--line)}
+  .h-end h2{font-size:24px}
+  .h-end p{color:#4f4a3f;font-size:15.5px;line-height:1.6;margin:8px 0 0;max-width:56ch}
+  .h-end .hero-btns{margin-top:16px}
+  @media (min-width:640px){
+    .deals,.feat-grid.many,.vids{grid-template-columns:1fr 1fr}
+    .areas{grid-template-columns:repeat(3,1fr)}
+    .h-steps{grid-template-columns:1fr 1fr;gap:18px 28px}
+    .h-steps li,.h-steps li:first-child{border-top:2px solid var(--gold);padding:14px 0 0}
+    .why > div,.why > div + div{border:0;padding:22px 20px 22px 0}
+  }
+  @media (min-width:860px){
+    .hero{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:40px;min-height:470px}
+    .hero-txt{padding:34px 0;gap:18px}
+    .hero-txt > p{font-size:18px}
+    .hero-pics{order:0;height:100%;min-height:470px;margin:0 min(-28px,calc(522px - 50vw)) 0 0}
+    .deals{grid-template-columns:repeat(3,1fr)}
+    .deals[data-n="1"]{grid-template-columns:minmax(0,420px)} .deals[data-n="2"],.deals[data-n="4"]{grid-template-columns:1fr 1fr}
+    .deal-pics{height:210px}
+    .vids[data-n="1"]{grid-template-columns:minmax(0,760px)} .vids[data-n="3"],.vids[data-n="5"],.vids[data-n="6"]{grid-template-columns:repeat(3,1fr)}
+    .h-coa{grid-template-columns:1.1fr 1fr;gap:64px;align-items:center;padding-top:52px;padding-bottom:52px}
+    .h-steps{grid-template-columns:repeat(4,1fr)}
+    .h-res{grid-template-columns:repeat(3,1fr) !important}
+    .h-end{grid-template-columns:1fr 1fr;gap:64px}
+    .h-sec{margin-top:60px} .h-coa,.h-end{margin-top:64px}
+    .feat-grid,.why{max-width:none}
+  }
+  @media (max-width:430px){ .hero-btns .cta{flex:1 1 auto;padding:14px 12px} }
+  @media (prefers-reduced-motion:reduce){ .hero-pics .ph img{transition:none} }
+
   /* ===== Customer ratings (home) =====
      Stars only, no written comments. Customers rate packaging, shipping and service;
      only ratings the owner approves in Firebase count. */
@@ -882,37 +1004,92 @@
     <a href="#order" data-tab="order" id="orderTab" class="tab-order">Order</a>
   </nav>
 
-  <!-- ===== HOME ===== -->
+  <!-- ===== HOME =====
+       data-h marks wording the owner can change in Admin > Home (what's here is the original);
+       data-sec marks sections that can be switched off there. -->
   <section class="panel" id="panel-home">
-    <section class="coa-hero" aria-labelledby="coaHeroT">
-      <div class="coa-hero-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5"/><path d="M8.5 13h7M8.5 16.5h5"/></svg></div>
-      <h2 id="coaHeroT">COA Library</h2>
-      <p>Every peptide lot is third-party tested before it ships. Enter the lot number printed on your vial label to see its certificate of analysis.</p>
-      <form class="coa-hero-form" id="homeCoa" autocomplete="off">
-        <div class="coa-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg><input id="homeLot" type="search" spellcheck="false" autocapitalize="characters" placeholder="Lot number, e.g. RT30-08-26" aria-label="Lot number"></div>
-        <button type="submit" class="cta gold">Find COA</button>
-      </form>
-      <a href="#coa" class="coa-hero-all">Browse all certificates<span id="homeCoaCount"></span> →</a>
-    </section>
+    <p class="h-notice band" data-h="notice" hidden></p>
 
-    <div id="homeFeatured"></div>
-    <div class="home-intro home-shop-wrap"><a href="#catalog" class="cta gold home-shop"><span>Shop the catalog</span><span aria-hidden="true">→</span></a></div>
-
-
-    <p class="home-about">Spartan Biolabs supplies research peptides for laboratory research use only. Every lot is tested by an independent lab, and its certificate of analysis is in the COA Library and in every box. Not for human or veterinary use.</p>
-
-    <div class="why">
-      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"/><path d="M10 3v6.5L5 18a2 2 0 0 0 1.7 3h10.6A2 2 0 0 0 19 18l-5-8.5V3"/><path d="M7.5 15h9"/></svg><b>Third-party tested</b><span>Every peptide lot is tested by an independent lab before it ships.</span></div>
-      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5"/><path d="m9 14 2 2 4-4"/></svg><b>COA in every box</b><span>The certificate for your lot is included with each order.</span></div>
-      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg><b>Flat-rate UPS shipping</b><span><span class="ship-amt">$25</span> per order, tracking sent by WhatsApp.</span></div>
+    <div class="hero band">
+      <div class="hero-txt">
+        <a class="hero-deals" id="heroDeals" href="/#deals" hidden></a>
+        <h2 data-h="headline">Research peptides, verified lot by lot</h2>
+        <p data-h="sub">Every lot is tested by an independent lab before it ships. Match the number on your vial to its certificate any time.</p>
+        <div class="hero-btns"><a class="cta gold" href="/products/" data-h="button">Shop the catalog</a><a class="cta" href="#coa">Look up a COA</a></div>
+        <div id="homeRev"></div>
+        <p class="hero-ruo">Research use only. Not for human or veterinary use.</p>
+      </div>
+      <div class="hero-pics" id="heroPics"></div>
     </div>
 
-    <div id="homeRev"></div>
+    <div class="why" data-sec="why">
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"/><path d="M10 3v6.5L5 18a2 2 0 0 0 1.7 3h10.6A2 2 0 0 0 19 18l-5-8.5V3"/><path d="M7.5 15h9"/></svg><b data-h="why1t">Third-party tested</b><span data-h="why1x">Every peptide lot is tested by an independent lab before it ships.</span></div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5"/><path d="m9 14 2 2 4-4"/></svg><b data-h="why2t">COA in every box</b><span data-h="why2x">The certificate for your lot is included with each order.</span></div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg><b data-h="why3t">Flat-rate UPS shipping</b><span data-h="why3x">{shipping} per order, with tracking.</span></div>
+    </div>
 
-    <section class="home-contact">
-      <h2 class="sect">Questions?</h2>
-      <p class="note">Most answers are in our <a href="/faq/">FAQ</a>. For orders, lot numbers or anything else, message us on WhatsApp.</p>
-      <a class="cta wa-link home-wa" href="https://wa.me/12089571737" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.8a8.5 8.5 0 0 1-12.7 7.4L3.5 20.5l1.4-4.1A8.5 8.5 0 1 1 20.5 11.8z"/><path d="M9 8.6c.2-.4.5-.4.8-.4h.4c.2 0 .4 0 .5.4l.6 1.4c.1.2 0 .4-.1.6l-.5.6c-.1.1-.1.3 0 .5.6 1 1.4 1.8 2.4 2.3.2.1.4.1.5 0l.6-.7c.2-.2.4-.2.6-.1l1.4.7c.2.1.3.3.3.5v.4c0 .5-.3 1-.8 1.2-.6.2-1.4.3-2.6-.2-1.6-.7-3-2.1-3.8-3.6-.5-1-.6-1.8-.4-2.6z" fill="currentColor" stroke="none"/></svg><span>WhatsApp <span class="wa-num">+1 (208) 957-1737</span></span></a>
+    <section class="h-sec" id="homeDeals" hidden>
+      <h2 class="sect" data-h="dealsT">Deals</h2>
+      <p class="h-lead" data-h="dealsX" hidden></p>
+      <div class="deals" id="dealList"></div>
+    </section>
+
+    <section class="h-sec" id="homeFeatured" hidden>
+      <h2 class="sect" data-h="featT">Featured</h2>
+      <div class="feat-grid" id="featList"></div>
+      <a class="h-more" href="/products/">See all products →</a>
+    </section>
+
+    <section class="h-sec" data-sec="areas">
+      <h2 class="sect" data-h="areasT">Shop by research area</h2>
+      <div class="areas" id="areaList"></div>
+    </section>
+
+    <section class="h-coa band" data-sec="coa" aria-labelledby="coaHeroT">
+      <div>
+        <h2 id="coaHeroT" data-h="coaT">Check your vial</h2>
+        <p data-h="coaX">Enter the lot number printed on the label to see that lot's certificate of analysis.</p>
+        <form class="coa-hero-form" id="homeCoa" autocomplete="off">
+          <div class="coa-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg><input id="homeLot" type="search" spellcheck="false" autocapitalize="characters" placeholder="Lot number, e.g. RT30-08-26" aria-label="Lot number"></div>
+          <button type="submit" class="cta gold">Find COA</button>
+        </form>
+      </div>
+      <div class="h-lots" id="homeLots"></div>
+    </section>
+
+    <section class="h-sec" data-sec="steps">
+      <h2 class="sect" data-h="stepsT">How ordering works</h2>
+      <ol class="h-steps">
+        <li><b data-h="step1t">Pick your products</b><span data-h="step1x">Add vials to your order. There is no account to make.</span></li>
+        <li><b data-h="step2t">Send your order</b><span data-h="step2x">Place it here on the site. You don't pay yet.</span></li>
+        <li><b data-h="step3t">We confirm it</b><span data-h="step3x">You get your final total and payment details by email or phone.</span></li>
+        <li><b data-h="step4t">It ships with its COA</b><span data-h="step4x">Orders ship within 1–2 business days after payment is confirmed.</span></li>
+      </ol>
+    </section>
+
+    <section class="h-sec" id="homeVideos" hidden>
+      <h2 class="sect" data-h="vidT">Simple explainers</h2>
+      <p class="h-lead" data-h="vidX" hidden></p>
+      <div class="vids" id="videoList"></div>
+    </section>
+
+    <section class="h-sec" data-sec="research">
+      <h2 class="sect" data-h="resT">Research library</h2>
+      <div class="ra-cards h-res">
+        <a class="ra-card" href="/research/how-to-read-a-coa/"><b>How to read a certificate of analysis</b><span>Lot number, purity, identity and content: what each part of a COA tells you.</span><em>Read →</em></a>
+        <a class="ra-card" href="/research/storing-research-peptides/"><b>How to store research peptides</b><span>Powder and solutions, freezer and refrigerator temperatures, light and moisture.</span><em>Read →</em></a>
+        <a class="ra-card" href="/research/research-use-only/"><b>What “research use only” means</b><span>Who these products are for, what they are not for, and what buyers agree to.</span><em>Read →</em></a>
+      </div>
+      <a class="h-more" href="/research/">See all research →</a>
+    </section>
+
+    <section class="h-end">
+      <div data-sec="about"><h2 data-h="aboutT">About Spartan Biolabs</h2>
+        <p data-h="aboutX">Spartan Biolabs supplies research peptides for laboratory research use only. Every lot is tested by an independent lab, and its certificate of analysis is in the COA Library and in every box.</p>
+        <a class="h-more" href="/about/">Read our story →</a></div>
+      <div><h2 data-h="helpT">Questions?</h2>
+        <p data-h="helpX">Most answers are in the FAQ. For orders, lot numbers or anything else, message us on WhatsApp.</p>
+        <div class="hero-btns"><a class="cta wa-link" href="https://wa.me/12089571737" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.8a8.5 8.5 0 0 1-12.7 7.4L3.5 20.5l1.4-4.1A8.5 8.5 0 1 1 20.5 11.8z"/><path d="M9 8.6c.2-.4.5-.4.8-.4h.4c.2 0 .4 0 .5.4l.6 1.4c.1.2 0 .4-.1.6l-.5.6c-.1.1-.1.3 0 .5.6 1 1.4 1.8 2.4 2.3.2.1.4.1.5 0l.6-.7c.2-.2.4-.2.6-.1l1.4.7c.2.1.3.3.3.5v.4c0 .5-.3 1-.8 1.2-.6.2-1.4.3-2.6-.2-1.6-.7-3-2.1-3.8-3.6-.5-1-.6-1.8-.4-2.6z" fill="currentColor" stroke="none"/></svg><span class="wa-num">+1 (208) 957-1737</span></a><a class="cta" href="/faq/">Read the FAQ</a></div></div>
     </section>
   </section>
 
@@ -1066,11 +1243,12 @@
       <h3 class="info-sub">Ordering &amp; payment</h3>
       <details class="qa"><summary>How do I place an order?</summary><div class="a"><p>Add products on the <a href="/#catalog">Shop</a> tab, tap <b>Review Order</b>, fill in your shipping details and tap <b>Place Order</b>. Your order is sent to us right on the site. We contact you by email or phone with a confirmed quote and payment details.</p></div></details>
       <details class="qa"><summary>Do I need an account?</summary><div class="a"><p>No. There are no accounts and no passwords. Your order goes straight to us from the site, and a PDF copy stays on your device under <b>My orders</b>.</p></div></details>
-      <details class="qa"><summary>Which payment methods do you take?</summary><div class="a"><p>Zelle and card. Payment details come with your quote, by email or phone.</p></div></details>
+      <details class="qa"><summary>Which payment methods do you take?</summary><div class="a"><p>Zelle and card, or cash if you pick up in person. Payment details come with your quote, by email or phone.</p></div></details>
       <details class="qa"><summary>Do you offer bulk pricing?</summary><div class="a"><p>Yes. Message us on WhatsApp with the products and amounts you need and we will quote you.</p></div></details>
       <details class="qa"><summary>Can I change or cancel my order?</summary><div class="a"><p>You can change or cancel your order any time before you pay. Just message us on WhatsApp.</p></div></details>
       <h3 class="info-sub">Shipping</h3>
       <details class="qa"><summary>How much is shipping?</summary><div class="a"><p>A flat $25 per order, sent UPS Standard.</p></div></details>
+      <details class="qa"><summary>Can I pick up my order?</summary><div class="a"><p>Yes. Choose <b>Local pickup</b> at checkout to collect in Boise Area. It's free, and you can pay by Zelle, card or cash. We send the address and a time after we check your order.</p></div></details>
       <details class="qa"><summary>When will my order ship?</summary><div class="a"><p>Orders ship within 1–2 business days after payment is confirmed. UPS Standard usually takes 1–5 business days within the continental US.</p></div></details>
       <details class="qa"><summary>How do I track my order?</summary><div class="a"><p>Once your order ships, we send you the UPS tracking number by email or phone.</p></div></details>
       <details class="qa"><summary>Do you ship internationally?</summary><div class="a"><p>We ship within the United States only.</p></div></details>
@@ -1099,6 +1277,7 @@
       <h3 class="info-sub">Shipping</h3>
       <div class="pol"><ul>
         <li><b>Cost:</b> a flat $25 per order, UPS Standard.</li>
+        <li><b>Local pickup:</b> free in Boise Area. We send the address and a time after we check your order.</li>
         <li><b>When it ships:</b> Orders ship within 1–2 business days after payment is confirmed.</li>
         <li><b>Delivery time:</b> UPS Standard usually takes 1–5 business days within the continental US.</li>
         <li><b>Where we ship:</b> We ship within the United States only.</li>
@@ -1106,7 +1285,7 @@
       </ul></div>
       <h3 class="info-sub">Payment</h3>
       <div class="pol"><ul>
-        <li><b>Methods:</b> Zelle and card.</li>
+        <li><b>Methods:</b> Zelle and card, or cash if you pick up in person.</li>
         <li><b>How it works:</b> after you place your order, we contact you by email or phone with a confirmed quote and payment details. Your order ships once payment is received.</li>
       </ul></div>
       <h3 class="info-sub">Damaged or lost orders</h3>
@@ -1123,6 +1302,7 @@
   <!-- ===== CATALOG (Shop) ===== -->
   <section class="panel" id="panel-catalog">
     <p class="note" style="margin-top:14px">Every peptide lot is third-party tested. COA included with each order. Tap any product for details.</p>
+    <a class="deal-link" id="shopDeals" href="/#deals" hidden>Deals are on right now. See them →</a>
     <div id="catalog"></div>
   </section>
 
@@ -1271,7 +1451,6 @@ let WHATSAPP = "12089571737";   // every WhatsApp link on the page uses this
 let SHIPPING = 25;
 let PICKUP = false, PICKUP_AREA = "";   // local pickup is offered once it's turned on in Admin > Settings
 const PAY_DISCOUNT = {};   // no payment-method discounts (Zelle 10% removed 2026-12-19)
-const VOLUME_TIERS = [];   // volume discounts are applied by hand on the invoice, not on the site
 
 let CATEGORIES = ["Metabolic", "Growth Hormone Axis", "Repair Blends", "Neuropeptides", "Mitochondrial & Cellular", "Other Research Peptides", "Supplies"];
 
@@ -1344,12 +1523,78 @@ function applyContact(){
 applyContact();
 const money = n => "$" + n.toFixed(2).replace(/\.00$/, "");
 let byId = {}, qty = {}, restoredQ = {};
+
+// ----- Deals (set in Admin > Deals, kept in store/settings.deals) -----
+//   sales:   [{ pid, price, ends, on }]                          one product at a lower price
+//   bundles: [{ name, price, items:[{ pid, q }], ends, on }]     a set of vials for one price
+//   volume:  { on, ends, skip, tiers:[{ n, pct }] }              pct off once there are n vials (skip: a category that doesn't count)
+// Each vial gets one deal only: vials in a bundle or on sale don't get the volume discount as well.
+// The order carries the result to Ops: sale prices on the lines, bundle and volume savings in disc.deals.
+let RAW_DEALS = {}, DEALS = { sales: {}, bundles: [], volume: null }, dealTimer;
+const cents = n => Math.round(n * 100) / 100;
+const dealEnd = d => d.ends ? Date.parse(d.ends + "T23:59:59-07:00") : Infinity;      // end of that day in Boise
+const dealLive = d => !!d && d.on !== false && !(dealEnd(d) < Date.now());
+const arr = x => Array.isArray(x) ? x : [];
+const canBuy = p => !!p && !p.soldOut && !p.soon;
+// Works out what's on right now and puts sale prices on the products (p.list keeps the regular price)
+function setDeals(){
+  const now = [];
+  PRODUCTS.forEach(p => { if (p.list == null) p.list = p.price; p.price = p.list; });
+  DEALS = { sales: {}, bundles: [], volume: null };
+  arr(RAW_DEALS.sales).filter(dealLive).forEach(d => {
+    const p = byId[d.pid], v = cents(+d.price);
+    if (p && v > 0 && v < p.price) { p.price = v; DEALS.sales[p.id] = d; now.push(d); }
+  });
+  arr(RAW_DEALS.bundles).filter(dealLive).forEach(d => {
+    const items = arr(d.items).filter(i => i && i.pid && i.q >= 1).reduce((l, i) => { const x = l.find(y => y.pid === i.pid); x ? x.q += Math.floor(i.q) : l.push({ pid: i.pid, q: Math.floor(i.q) }); return l; }, []);
+    if (!items.length || items.some(i => !byId[i.pid])) return;
+    const reg = cents(items.reduce((s, i) => s + byId[i.pid].price * i.q, 0)), save = cents(reg - d.price);
+    if (+d.price > 0 && save > 0) { DEALS.bundles.push({ name: String(d.name || "Bundle"), price: cents(+d.price), items, reg, save, ends: d.ends }); now.push(d); }
+  });
+  DEALS.bundles.sort((a, b) => b.save - a.save);
+  const v = RAW_DEALS.volume, tiers = v ? arr(v.tiers).map(t => ({ n: Math.floor(+t.n), pct: +t.pct })).filter(t => t.n >= 1 && t.pct > 0 && t.pct < 100).sort((a, b) => a.n - b.n) : [];
+  if (dealLive(v) && tiers.length) { DEALS.volume = { tiers, skip: v.skip || "", ends: v.ends }; now.push(v); }
+  // a deal that runs out while the page is open stops there too (but not in the middle of reviewing or sending an order)
+  clearTimeout(dealTimer);
+  const next = Math.min(...now.map(dealEnd));
+  if (next < Infinity) dealTimer = setTimeout(function again(){
+    if (sending || viewing) { dealTimer = setTimeout(again, 5000); return; }
+    indexCatalog(); refreshAll(); if (view === "product") renderProduct(curPid());
+  }, Math.min(next - Date.now() + 1000, 6 * 3600e3));
+}
+const countsForVolume = p => !!DEALS.volume && p.cat !== DEALS.volume.skip;
+// Bundle and volume savings for a cart. Tries it with and without the bundles and keeps whichever saves more.
+function dealsOff(items){
+  const sum = a => cents(a.reduce((s, d) => s + d.off, 0));
+  const vials = items.filter(countsForVolume).reduce((s, x) => s + x.q, 0);
+  const tiers = DEALS.volume ? DEALS.volume.tiers : [], tier = tiers.filter(t => t.n <= vials).pop();
+  const run = withBundles => {
+    const left = Object.fromEntries(items.map(x => [x.id, x.q])), off = [];
+    if (withBundles) DEALS.bundles.forEach(b => {
+      const n = Math.min(...b.items.map(i => Math.floor((left[i.pid] || 0) / i.q)));
+      if (n < 1) return;
+      b.items.forEach(i => left[i.pid] -= n * i.q);
+      off.push({ t: "bundle", name: b.name + (n > 1 ? ` × ${n}` : ""), off: cents(b.save * n) });
+    });
+    if (tier) {
+      const amt = cents(items.filter(x => countsForVolume(x) && x.price === x.list).reduce((s, x) => s + left[x.id] * x.price, 0) * tier.pct / 100);
+      if (amt > 0) off.push({ t: "volume", name: `${tier.pct}% off, ${tier.n}+ vials`, off: amt });
+    }
+    return off;
+  };
+  const a = run(true), b = run(false), next = tiers.find(t => t.n > vials);
+  return { deals: sum(a) >= sum(b) ? a : b, next: next && vials ? { more: next.n - vials, pct: next.pct } : null };
+}
+const priceHtml = p => (p.price < p.list ? `<s class="was" aria-label="Regular price ${money(p.list)}">${money(p.list)}</s>` : "") + money(p.price);
+const endsText = d => d && d.ends ? "Ends " + new Date(d.ends + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "";
+
 // Rebuild the lookup and cart counts whenever the catalog changes (sold-out or removed items drop out of the cart)
 function indexCatalog(){
   byId = Object.fromEntries(PRODUCTS.map(p => [p.id, p]));
   const next = {};
   for (const p of PRODUCTS) next[p.id] = p.soldOut || p.soon ? 0 : (p.id in qty ? qty[p.id] : Math.max(0, Math.min(99, restoredQ[p.id] | 0)));
   qty = next;
+  setDeals();
 }
 // Cart survives a refresh: saved on this device for 7 days, cleared once the order is sent.
 const CART_KEY = "spartan_cart", CART_DAYS = 7;
@@ -1415,50 +1660,133 @@ function renderCatalog(){
   $("catalog").innerHTML = CATEGORIES.map(cat => {
     const items = PRODUCTS.filter(p => p.cat === cat);
     if (!items.length) return "";
-    return `<h2 class="sect">${cat}</h2><div class="grid">` + items.map(p => `
+    return `<h2 class="sect">${esc(cat)}</h2><div class="grid">` + items.map(p => `
       <a class="card ${qty[p.id] ? "in" : ""}" href="${pUrl(p.id)}">
         ${photo(p)}
         <div class="cn">${esc(p.name)}</div>
         <div class="cs">${esc(p.spec)}</div>
         ${rateTag(p.id)}
         <div class="cd">${esc(p.desc)}</div>
-        <div class="cp"><span class="price">${money(p.price)}</span>${p.soon ? `<span class="soldout soon">Coming soon</span>` : p.soldOut ? `<span class="soldout">Sold out</span>` : qty[p.id] ? `<span class="badge">${qty[p.id]} in order</span>` : `<span class="more">View →</span>`}</div>
+        <div class="cp"><span class="price">${priceHtml(p)}</span>${p.soon ? `<span class="soldout soon">Coming soon</span>` : p.soldOut ? `<span class="soldout">Sold out</span>` : qty[p.id] ? `<span class="badge">${qty[p.id]} in order</span>` : `<span class="more">View →</span>`}</div>
       </a>`).join("") + `</div>`;
   }).join("");
 }
 
 // ----- Home page -----
+// Wording and hidden sections come from Admin > Home (store/settings.home); anything not changed there stays as written in this page.
+let HOME = {};
+const HOME_ORIG = {};
+document.querySelectorAll("#panel-home [data-h]").forEach(e => HOME_ORIG[e.dataset.h] = e.textContent);
+function setHtml(el, html){ if (el.__html !== html) { el.__html = html; el.innerHTML = html; } }      // no flicker when nothing changed
+function applyHome(){
+  const t = HOME.text || {}, off = arr(HOME.off);
+  document.querySelectorAll("#panel-home [data-h]").forEach(e => {
+    const v = String(t[e.dataset.h] || HOME_ORIG[e.dataset.h]).replace(/\{shipping\}/g, money(SHIPPING));
+    if (e.textContent !== v) e.textContent = v;
+    if (!HOME_ORIG[e.dataset.h]) e.hidden = !v;
+  });
+  document.querySelectorAll("#panel-home [data-sec]").forEach(e => e.hidden = off.includes(e.dataset.sec));
+}
+const addBtn = (p, cls = "cta gold") => canBuy(p) ? `<button type="button" class="${cls}" data-add="${esc(p.id)}">Add to order</button>` : `<a class="cta" href="${pUrl(p.id)}">${p.soon ? "Coming soon" : "Sold out"}</a>`;
 function renderHome(){
-  const feat = PRODUCTS.filter(p => p.featured).slice(0, 2);
-  $("homeFeatured").innerHTML = !feat.length ? "" : `<h2 class="sect">Featured</h2><div class="feat-grid ${feat.length === 1 ? "one" : ""}">` + feat.map(p => `
+  applyHome();
+  const feat = PRODUCTS.filter(p => p.featured).slice(0, 4);
+  // top pictures: the featured products, then others from the top of the shop, one per research area where possible
+  if (window.__storeLoaded || storeSig) {
+    const pics = feat.filter(p => canBuy(p) && photosOf(p).length).slice(0, 3), more = PRODUCTS.filter(p => canBuy(p) && photosOf(p).length && p.cat !== "Supplies" && !pics.includes(p));
+    while (pics.length < 3 && more.length) pics.push(more.splice(Math.max(0, more.findIndex(p => !pics.some(x => x.cat === p.cat))), 1)[0]);
+    $("heroPics").dataset.n = pics.length;
+    setHtml($("heroPics"), pics.map(p => `<a href="${pUrl(p.id)}" aria-label="${esc(p.name + " " + p.spec)}">${photo(p, "", true)}</a>`).join(""));
+  }
+  $("homeFeatured").hidden = !feat.length;
+  $("featList").className = "feat-grid " + (feat.length === 1 ? "one" : feat.length > 2 ? "many" : "");
+  setHtml($("featList"), feat.map(p => `
     <article class="feat">
       <a class="feat-ph" href="${pUrl(p.id)}">${photo(p, "", true)}</a>
       <div class="feat-body">
-        <div class="feat-cat">${esc(p.cat)}</div>
         ${rateTag(p.id)}
         <a class="feat-name" href="${pUrl(p.id)}">${esc(p.name)} <span>${esc(p.spec)}</span></a>
         <p class="feat-desc">${esc(p.desc)}</p>
-        <div class="feat-price">${money(p.price)}${p.soon ? '<span class="soldout soon">Coming soon</span>' : p.soldOut ? '<span class="soldout">Sold out</span>' : qty[p.id] ? `<span class="badge">${qty[p.id]} in order</span>` : ""}</div>
-        <div class="feat-acts">
-          <a class="cta" href="${pUrl(p.id)}">Details</a>
-          ${p.soldOut || p.soon ? "" : `<button type="button" class="cta gold" data-feat-add="${esc(p.id)}">Add to order</button>`}
-        </div>
+        <div class="feat-price">${priceHtml(p)}${qty[p.id] ? `<span class="badge">${qty[p.id]} in order</span>` : ""}</div>
+        <div class="feat-acts"><a class="cta" href="${pUrl(p.id)}">Details</a>${addBtn(p)}</div>
       </div>
-    </article>`).join("") + `</div>`;
-  document.querySelectorAll(".ship-amt").forEach(e => e.textContent = money(SHIPPING));
+    </article>`).join(""));
+  setHtml($("areaList"), CATEGORIES.map(c => {
+    const l = PRODUCTS.filter(p => p.cat === c); if (!l.length) return "";
+    const p = l.find(x => canBuy(x) && photosOf(x).length) || l[0];
+    return `<a class="area" href="/products/" data-area="${esc(c)}">${photo(p)}<span>${esc(c)}<small>${l.length} product${l.length === 1 ? "" : "s"}</small></span></a>`;
+  }).join(""));
+  renderDeals(); renderVideos();
   loadCoas().then(renderHomeCoa);
   if (typeof Reviews !== "undefined") Reviews.render();
 }
-function renderHomeCoa(){
-  const n = (coaList || []).length;
-  $("homeCoaCount").textContent = n ? ` (${n} verified lot${n === 1 ? "" : "s"})` : "";
+// Videos (Admin > Home): only YouTube, played here on the page. Nothing loads from YouTube's player until someone taps play.
+function renderVideos(){
+  const l = arr(HOME.videos).filter(v => v && /^[\w-]{11}$/.test(v.id)).slice(0, 6);
+  $("homeVideos").hidden = !l.length; $("videoList").dataset.n = l.length;
+  setHtml($("videoList"), l.map(v => `<div class="vid"><button type="button" class="vid-box" data-video="${v.id}" aria-label="Play: ${esc(v.title || "video")}"><img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><i></i></button>${v.title ? `<h3>${esc(v.title)}</h3>` : ""}</div>`).join(""));
 }
-$("homeFeatured").addEventListener("click", e => {
-  const b = e.target.closest("[data-feat-add]"); if (!b) return;
-  const id = b.dataset.featAdd; if (!byId[id]) return;
-  qty[id] = Math.min(99, (qty[id] || 0) + 1); refreshAll();
-  const nb = document.querySelector(`[data-feat-add="${CSS.escape(id)}"]`);
-  if (nb) { nb.textContent = "Added ✓"; setTimeout(() => { if (nb.isConnected) nb.textContent = "Add to order"; }, 1200); }
+const bundleText = b => b.items.map(i => `${i.q > 1 ? i.q + " × " : ""}${byId[i.pid].name} ${byId[i.pid].spec}`).join(" + ");
+function renderDeals(){
+  const end = d => endsText(d) ? `<div class="deal-end">${endsText(d)}</div>` : "";
+  const cards = [
+    ...DEALS.bundles.filter(b => b.items.every(i => canBuy(byId[i.pid]))).map(b => `<article class="deal">
+      <div class="deal-pics">${b.items.slice(0, 3).map(i => photo(byId[i.pid])).join("")}<span class="off-tag">Save ${money(b.save)}</span></div>
+      <div class="deal-b"><h3>${esc(b.name)}</h3><p>${esc(bundleText(b))}</p>${end(b)}
+        <div class="deal-pr"><s class="was" aria-label="Separately ${money(b.reg)}">${money(b.reg)}</s>${money(b.price)}</div>
+        <button type="button" class="cta gold" data-bundle="${DEALS.bundles.indexOf(b)}">Add bundle to order</button></div></article>`),
+    ...PRODUCTS.filter(p => DEALS.sales[p.id] && canBuy(p)).map(p => `<article class="deal">
+      <a class="deal-pics" href="${pUrl(p.id)}" aria-label="${esc(p.name + " " + p.spec)}">${photo(p)}<span class="off-tag">Save ${money(cents(p.list - p.price))}</span></a>
+      <div class="deal-b"><h3>${esc(p.name)} <span>${esc(p.spec)}</span></h3>${end(DEALS.sales[p.id])}
+        <div class="deal-pr">${priceHtml(p)}</div>${addBtn(p)}</div></article>`),
+    ...(DEALS.volume ? [`<article class="deal deal-vol"><div class="deal-b"><h3>Buy more, save more</h3><p>Mix any vials${DEALS.volume.skip && PRODUCTS.some(p => p.cat === DEALS.volume.skip) ? ` (${esc(DEALS.volume.skip.toLowerCase())} not counted)` : ""}. It comes off your order by itself. Vials in a bundle or on sale keep that price instead.</p>
+      <div class="tiers">${DEALS.volume.tiers.map(t => `<div><span>${t.n} or more vials</span><b>${t.pct}% off</b></div>`).join("")}</div>${end(DEALS.volume)}
+      <a class="cta" href="/products/">Shop the catalog</a></div></article>`] : [])];
+  $("homeDeals").hidden = !cards.length; $("dealList").dataset.n = cards.length;
+  setHtml($("dealList"), cards.join(""));
+  $("heroDeals").hidden = $("shopDeals").hidden = !cards.length;
+  $("heroDeals").textContent = cards.length === 1 ? "1 deal on now ↓" : `${cards.length} deals on now ↓`;
+}
+// what's on for this product, under its price
+function dealNote(p){
+  const l = [], s = DEALS.sales[p.id];
+  if (s && endsText(s)) l.push("Sale price. " + endsText(s) + ".");
+  DEALS.bundles.filter(b => b.items.some(i => i.pid === p.id)).forEach(b => l.push(`${b.name}: ${bundleText(b)} for ${money(b.price)}. ${endsText(b)}`));
+  if (!s && countsForVolume(p)) l.push(DEALS.volume.tiers.map(t => `${t.pct}% off at ${t.n}+ vials`).join(", ") + ". " + endsText(DEALS.volume));
+  return l.length ? `<a class="deal-link" href="/#deals" style="margin:0 0 14px">${l.map(x => esc(x.trim())).join("<br>")}</a>` : "";
+}
+function renderHomeCoa(){
+  const l = (coaList || []).filter(c => c.lot && c.result === "pass").sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+  setHtml($("homeLots"), l.slice(0, 3).map(c => `<a href="#coa/${encodeURIComponent(c.lot)}"><b>${esc(c.lot)}</b><span>${esc(c.product || "")}</span>${c.purity ? `<em>${esc(c.purity)}% purity</em>` : ""}</a>`).join("")
+    + (l.length ? `<a class="h-more" href="#coa">See all ${l.length} verified lots →</a>` : ""));
+}
+function flashAdded(sel, label){
+  const b = document.querySelector(sel); if (!b) return;
+  b.textContent = "Added ✓"; setTimeout(() => { if (b.isConnected) b.textContent = label; }, 1200);
+}
+$("panel-home").addEventListener("click", e => {
+  const vid = e.target.closest("[data-video]");
+  if (vid) {
+    const box = document.createElement("div"); box.className = "vid-box";
+    box.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${vid.dataset.video}?autoplay=1&rel=0&playsinline=1" title="${esc(vid.getAttribute("aria-label").replace(/^Play: /, ""))}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+    vid.replaceWith(box); return;
+  }
+  const add = e.target.closest("[data-add]"), bun = e.target.closest("[data-bundle]"), area = e.target.closest("[data-area]");
+  if (add && canBuy(byId[add.dataset.add])) {
+    const id = add.dataset.add; Stats.hit("c-add"); Stats.hit("a-" + id);
+    qty[id] = Math.min(99, (qty[id] || 0) + 1); refreshAll();
+    flashAdded(`${add.closest(".deal") ? ".deal" : ".feat"} [data-add="${CSS.escape(id)}"]`, "Add to order");
+  }
+  if (bun) {
+    const b = DEALS.bundles[+bun.dataset.bundle]; if (!b) return;
+    Stats.hit("c-add"); b.items.forEach(i => { Stats.hit("a-" + i.pid); qty[i.pid] = Math.min(99, (qty[i.pid] || 0) + i.q); });
+    refreshAll(); flashAdded(`[data-bundle="${+bun.dataset.bundle}"]`, "Add bundle to order");
+  }
+  if (area) {                                      // a research area opens the shop at that heading
+    e.preventDefault(); nav("/products/");
+    const h = [...document.querySelectorAll("#catalog h2")].find(x => x.textContent === area.dataset.area);
+    if (h) window.scrollTo(0, h.getBoundingClientRect().top + scrollY - 70);
+  }
 });
 $("homeCoa").addEventListener("submit", async e => {
   e.preventDefault();
@@ -1521,7 +1849,7 @@ function renderProduct(id){
       <h3>${esc(p.name)}</h3>
       <div class="spec">${esc(p.spec)}</div>
       ${rateTag(p.id, true)}
-      <div class="bigprice">${money(p.price)}</div>
+      <div class="bigprice">${priceHtml(p)}</div>${dealNote(p)}
       <p class="desc">${esc(p.desc)}</p>
       ${researchLink(p)}
       <div class="facts">${Object.entries(facts).map(([k,v]) => `<div><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join("")}</div>
@@ -1559,7 +1887,7 @@ function renderOrderList(){
     <div class="prod on">
       ${photo(p, "thumb")}
       <div class="pinfo"><a href="${pUrl(p.id)}"><div class="pname">${esc(p.name)}</div><div class="pspec">${esc(p.spec)}</div></a></div>
-      <div class="price">${money(p.price)}</div>
+      <div class="price">${priceHtml(p)}</div>
       <div class="qty">
         <button aria-label="Remove one" data-id="${p.id}" data-d="-1">−</button>
         <span>${qty[p.id]}</span>
@@ -1588,14 +1916,12 @@ function calc(){
   const count = items.reduce((s,x) => s + x.q, 0);
   const subtotal = items.reduce((s,x) => s + x.price * x.q, 0);
   const pay = document.querySelector('input[name=pay]:checked').value;
-  const tier = VOLUME_TIERS.find(t => subtotal >= t.min);
-  const volPct = tier ? tier.pct : 0;
+  const { deals, next } = dealsOff(items), dealAmt = cents(deals.reduce((s, d) => s + d.off, 0));
   const payPct = PAY_DISCOUNT[pay] || 0;
-  const volAmt = subtotal * volPct, payAmt = subtotal * payPct;
+  const payAmt = subtotal * payPct;
   const pickup = isPickup(), ship = pickup ? 0 : SHIPPING;
-  const total = items.length ? subtotal - volAmt - payAmt + ship : 0;
-  const next = [...VOLUME_TIERS].reverse().find(t => subtotal < t.min);
-  return { items, count, subtotal, pay, volPct, payPct, volAmt, payAmt, total, next, pickup, ship };
+  const total = items.length ? cents(subtotal - dealAmt - payAmt + ship) : 0;
+  return { items, count, subtotal, pay, payPct, payAmt, deals, dealAmt, total, next, pickup, ship };
 }
 const shipLabel = pickup => pickup ? "Local pickup" : "Shipping (UPS Standard)";
 
@@ -1605,11 +1931,11 @@ function renderSummary(){
   if (!c.items.length) { $("summary").innerHTML = '<div class="note">No products selected yet.</div>'; return; }
   let h = c.items.map(x => `<div class="line"><span>${x.q} × ${esc(x.name)} ${esc(x.spec)}</span><span>${money(x.price*x.q)}</span></div>`).join("");
   h += `<div class="line" style="border-top:1px solid var(--line);margin-top:6px;padding-top:6px"><span>Subtotal</span><span>${money(c.subtotal)}</span></div>`;
-  if (c.volAmt) h += `<div class="line disc"><span>Volume discount (${c.volPct*100}%)</span><span>−${money(c.volAmt)}</span></div>`;
+  c.deals.forEach(d => h += `<div class="line disc"><span>${esc(d.name)}</span><span>−${money(d.off)}</span></div>`);
   if (c.payAmt) h += `<div class="line disc"><span>${c.pay} discount (${c.payPct*100}%)</span><span>−${money(c.payAmt)}</span></div>`;
   h += `<div class="line"><span>${shipLabel(c.pickup)}</span><span>${c.pickup ? "Free" : money(c.ship)}</span></div>`;
   h += `<div class="line total"><span>Estimated total</span><span>${money(c.total)}</span></div>`;
-  if (c.next) h += `<div class="hint">Add ${money(c.next.min - c.subtotal)} more to unlock ${c.next.pct*100}% off.</div>`;
+  if (c.next) h += `<div class="hint">Add ${c.next.more} more vial${c.next.more === 1 ? "" : "s"} for ${c.next.pct}% off. Vials in a bundle or on sale keep that price instead.</div>`;
   $("summary").innerHTML = h;
 }
 
@@ -1617,7 +1943,7 @@ function refreshAll(){
   currentOrderId = null; if ($("sent")) $("sent").hidden = true; saveCart();
   const c = calc();
   $("orderTab").textContent = c.count ? `Order (${c.count})` : "Order";
-  $("cartBtn").textContent = `Review Order · ${c.count} item${c.count === 1 ? "" : "s"} · ${money(c.subtotal)}`;
+  $("cartBtn").textContent = `Review Order · ${c.count} item${c.count === 1 ? "" : "s"} · ${money(cents(c.subtotal - c.dealAmt))}`;
   renderCatalog(); renderHome(); renderOrderList(); renderSummary(); updateBars();
 }
 
@@ -1695,8 +2021,11 @@ function route(){
     if (a && row.scrollWidth > row.clientWidth) row.scrollLeft = Math.max(0, a.offsetLeft - (row.clientWidth - a.offsetWidth) / 2); }
   updateBars();
   if (!(view === "coa" && prevView === "coa")) window.scrollTo(0, 0);
+  if (h === "deals") toDeals();
   routedOnce = true;
 }
+let wantDeals = false;                               // #deals opened before the deals have loaded: go there once they have
+function toDeals(){ const el = $("homeDeals"); wantDeals = el.hidden && !window.__storeLoaded; if (!el.hidden) window.scrollTo(0, el.getBoundingClientRect().top + scrollY - 70); }
 function updateBars(){
   const has = calc().count > 0;
   $("orderBar").classList.toggle("hidden", view !== "order");
@@ -1720,7 +2049,7 @@ function buildMessage(){
   L.push(`SPARTAN BIOLABS ORDER ${orderId()}`, "");
   c.items.forEach(x => L.push(`${x.q} x ${x.name} ${x.spec} = ${money(x.price*x.q)}`));
   L.push("", `Subtotal: ${money(c.subtotal)}`);
-  if (c.volAmt) L.push(`Volume discount ${c.volPct*100}%: -${money(c.volAmt)}`);
+  c.deals.forEach(d => L.push(`${d.name} discount: -${money(d.off)}`));
   if (c.payAmt) L.push(`${c.pay} discount ${c.payPct*100}%: -${money(c.payAmt)}`);
   L.push(`${shipLabel(c.pickup)}: ${money(c.ship)}`, `ESTIMATED TOTAL: ${money(c.total)}`, "");
   L.push(`Payment: ${c.pay}`, "");
@@ -1783,8 +2112,8 @@ function opsRecord(id){
     id, source: "web", status: "awaiting",
     date: `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}`,
     name: $("name").value.trim().slice(0, 100), email: $("email").value.trim().slice(0, 200), phone: $("phone").value.trim().slice(0, 40), ...(c.pickup ? { method: "pickup", addr: "Local pickup" } : { addr: $("addr").value.trim().slice(0, 400) }), notes: $("notes").value.trim().slice(0, 1000),
-    pay: c.pay, items: c.items.map(x => ({ pid: x.id, qty: x.q })).slice(0, 40),
-    disc: { pay: c.payPct > 0, vol5: false, vol10: false, gift: false },
+    pay: c.pay, items: c.items.map(x => ({ pid: x.id, qty: x.q, ...(x.price < x.list ? { price: x.price } : {}) })).slice(0, 40),
+    disc: { pay: c.payPct > 0, vol5: false, vol10: false, gift: false, ...(c.deals.length ? { deals: c.deals } : {}) },
     shipping: c.ship, subtotal: Math.round(c.subtotal * 100) / 100, total: Math.round(c.total * 100) / 100,
     paidDate: "", tracking: "", deducted: false, created: now.toISOString(), updated: now.toISOString()
   };
@@ -1828,7 +2157,7 @@ function snapshot(){
   return {
     id: orderId(), at: (signedAt || stampNow()).toISOString(),
     name: v("name"), email: v("email"), phone: v("phone"), addr: c.pickup ? "Local pickup" : v("addr"), pickup: c.pickup, notes: v("notes"), sig: v("sig"),
-    pay: c.pay, payPct: c.payPct, volPct: c.volPct, subtotal: c.subtotal, volAmt: c.volAmt, payAmt: c.payAmt,
+    pay: c.pay, payPct: c.payPct, subtotal: c.subtotal, deals: c.deals, payAmt: c.payAmt,
     shipping: c.ship, total: c.total,
     items: c.items.map(x => ({ name: x.name, spec: x.spec, q: x.q, price: x.price }))
   };
@@ -1899,6 +2228,7 @@ function buildOrderPdf(d){
   });
 
   const tl = R-210, tot = [["Subtotal", m2(c.subtotal), INK]];
+  arr(c.deals).forEach(x => tot.push([clean(x.name).slice(0, 34), "-"+m2(x.off), GREEN]));
   if (c.volAmt) tot.push([`Volume discount (${c.volPct*100}%)`, "-"+m2(c.volAmt), GREEN]);
   if (c.payAmt) tot.push([`${c.pay} discount (${c.payPct*100}%)`, "-"+m2(c.payAmt), GREEN]);
   tot.push([shipLabel(d.pickup), m2(d.shipping), INK]);
@@ -1946,6 +2276,7 @@ function previewHtml(d){
   const notes = d.notes;
   const rows = c.items.map(x => `<tr><td><b>${esc(x.name)}</b><br><span class="pv-mut">${esc(x.spec)}</span></td><td class="r">${x.q}</td><td class="r">${m2(x.price)}</td><td class="r">${m2(x.price*x.q)}</td></tr>`).join("");
   const disc = [];
+  arr(c.deals).forEach(x => disc.push(`<div class="g"><span>${esc(x.name)}</span><span>-${m2(x.off)}</span></div>`));
   if (c.volAmt) disc.push(`<div class="g"><span>Volume discount (${c.volPct*100}%)</span><span>-${m2(c.volAmt)}</span></div>`);
   if (c.payAmt) disc.push(`<div class="g"><span>${esc(c.pay)} discount (${c.payPct*100}%)</span><span>-${m2(c.payAmt)}</span></div>`);
   return `
@@ -2262,7 +2593,7 @@ async function fillResearchProds(){
     const p = byId[el.dataset.pid]; if (!p || !el.isConnected) continue;
     const st = p.soon ? "Coming soon" : p.soldOut ? "Sold out" : "";
     el.innerHTML = `<div class="pd-lots-k">From our catalog</div>
-      <a class="ra-prod-top" href="${pUrl(p.id)}"><div class="ra-prod-ph">${photo(p)}</div><div class="ra-prod-t"><b>${esc(p.name)}</b><span>${esc(p.spec)}</span><em>${money(p.price)}${st ? `<small>${st}</small>` : ""}</em></div><span class="ra-prod-go">View product →</span></a>
+      <a class="ra-prod-top" href="${pUrl(p.id)}"><div class="ra-prod-ph">${photo(p)}</div><div class="ra-prod-t"><b>${esc(p.name)}</b><span>${esc(p.spec)}</span><em>${priceHtml(p)}${st ? `<small>${st}</small>` : ""}</em></div><span class="ra-prod-go">View product →</span></a>
       <div class="pd-lots">${lotsHtml(p)}</div>`;
   }
 }
@@ -2365,6 +2696,7 @@ function applyStore(data){
   if (st.whatsapp) WHATSAPP = String(st.whatsapp).replace(/\D/g, "");
   ALERTS_URL = String(st.alertsUrl || "");
   if (st.shipping !== undefined && Number.isFinite(+st.shipping)) SHIPPING = +st.shipping;
+  RAW_DEALS = st.deals || {}; HOME = st.home || {};
   PICKUP = st.pickup === true; PICKUP_AREA = String(st.pickupArea || "").trim();
   if (Array.isArray(st.categories) && st.categories.length) CATEGORIES = st.categories.slice();
   if (st.defaultForm) DEFAULT_FORM = st.defaultForm;
@@ -2390,6 +2722,7 @@ window.storeLoaded = data => {
   if (view === "product") renderProduct(curPid());
   if (view === "coa") loadCoas().then(renderCoaResults);
   if (view === "research") fillResearchProds();
+  if (wantDeals) toDeals();
 };
 // Photos uploaded on the admin page (kept on this device after the first download)
 window.StoreImg = (() => {
