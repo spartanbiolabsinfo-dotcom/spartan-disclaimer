@@ -333,7 +333,8 @@ function copyPage(rel, opts, panel, fill){
   html = html.replace("<!DOCTYPE html>\n", "<!DOCTYPE html>\n" + GEN_NOTE);
   write(rel, html);
 }
-const card = p => `<a class="card" href="/products/${p.slug}/"><div class="ph">${p.img ? `<img src="/${p.img}" alt="${esc(fullName(p))}" loading="lazy">` : ""}</div><div class="cn">${esc(p.name)}</div><div class="cs">${esc(p.spec)}</div><div class="cd">${esc(p.desc)}</div><div class="cp"><span class="price">${money(p.price)}</span>${p.status === "soldout" ? '<span class="soldout">Sold out</span>' : p.status === "soon" ? '<span class="soldout soon">Coming soon</span>' : ""}</div></a>`;
+// same markup as prodCard in index.html
+const card = p => `<article class="pc"><a class="pc-ph" href="/products/${p.slug}/"><div class="ph">${p.img ? `<img src="/${p.img}" alt="${esc(fullName(p))}" loading="lazy">` : ""}</div>${p.status === "soldout" ? '<span class="pc-tag">Sold out</span>' : p.status === "soon" ? '<span class="pc-tag">Coming soon</span>' : ""}</a><a class="pc-n" href="/products/${p.slug}/">${esc(p.name)}<span>${esc(p.spec)}</span></a><div class="pc-b"><span class="pc-pr">${money(p.price)}</span></div></article>`;
 
 const lotsHtml = p => p.lots.length
   ? `<div class="pd-lots-k">Verified lots</div>` + p.lots.map(c => `<a class="pd-lot" href="#coa/${encodeURIComponent(c.lot)}"><span class="pd-lot-l">${coaThumbs[c.lot] ? `<img class="pd-lot-th" src="${esc(coaThumbs[c.lot])}" alt="" loading="lazy" width="360" height="466">` : ""}${esc(c.lot)}</span><span>${c.purity ? esc(c.purity) + "% · " : ""}View COA →</span></a>`).join("")
@@ -351,19 +352,23 @@ for (const p of products){
       offers: { "@type": "Offer", url: p.url, priceCurrency: "USD", price: p.price.toFixed(2), availability: avail(p.status), itemCondition: "https://schema.org/NewCondition", seller: { "@id": `${SITE}/#org` },
         shippingDetails: SHIP_LD, hasMerchantReturnPolicy: RETURN_LD } },
     crumbs([["Home", `${SITE}/`], ["Shop", `${SITE}/products/`], [name, p.url]]), ORG ] };
-  const view = `<div class="pd">
-      ${p.img ? `<div class="ph"><img src="/${p.img}" alt="${esc(name)} research peptide vial"></div>` : ""}
-      <div class="cat">${esc(p.cat)}</div>
-      <h1 class="pd-name">${esc(p.name)}</h1>
-      <div class="spec">${esc(p.spec)}</div>
-      <div class="bigprice">${money(p.price)}</div>
-      <p class="desc">${esc(p.desc)}</p>
+  const view = `<div class="ps band">
+      <div class="ps-photo">${p.img ? `<div class="gal-one"><div class="ph"><img src="/${p.img}" alt="${esc(name)} research peptide vial"></div></div>` : ""}</div>
+      <div class="ps-buy">
+        <div class="ps-crumb"><a href="/products/">Shop</a> / ${esc(p.cat)}</div>
+        <h1 class="pd-name">${esc(p.name)}</h1>
+        <div class="spec">${esc(p.spec)}</div>
+        <div class="bigprice">${money(p.price)}</div>
+        <div class="ruo-note">Research use only. Not for human or veterinary use.</div>
+      </div>
+    </div>
+    <dl class="pd-spec">${Object.entries(facts).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+    <div class="pd-body"><div>
+      <p class="pd-lead">${esc(p.desc)}</p>
       ${researchLink(p)}
-      <div class="facts">${Object.entries(facts).map(([k, v]) => `<div><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join("")}</div>
       ${extraHtml(p)}
-      ${p.lots.length ? `<div class="pd-lots"><b>Certificates of analysis</b> ${p.lots.map(c => `<a href="/#coa/${encodeURIComponent(c.lot)}">${esc(c.lot)}${c.purity ? ` (${esc(c.purity)}% purity)` : ""}</a>`).join(" · ")}</div>` : ""}
-      <div class="ruo-note">Research use only · Not for human or veterinary use</div>
-    </div>`;
+    </div>
+    ${p.lots.length ? `<aside class="pd-cert"><b>Certificates of analysis</b> ${p.lots.map(c => `<a href="/#coa/${encodeURIComponent(c.lot)}">${esc(c.lot)}${c.purity ? ` (${esc(c.purity)}% purity)` : ""}</a>`).join(" · ")}</aside>` : ""}</div>`;
   copyPage(`products/${p.slug}/index.html`, { path: `/products/${p.slug}/`, title: pageTitle(p),
     description: pageDesc(p), image: p.img, jsonld },
     "product", h => h.replace('<div id="productView"></div>', () => `<div id="productView">${view}</div>`));
@@ -381,7 +386,7 @@ write("products/seo.json", JSON.stringify(Object.fromEntries(products.map(p => [
 // Shop (all products)
 {
   const cats = [...new Set(products.map(p => p.cat))];
-  const list = cats.map(c => `<h2 class="sect">${esc(c)}</h2><div class="grid">${products.filter(p => p.cat === c).map(card).join("")}</div>`).join("\n");
+  const list = cats.map(c => `<h2 class="sect">${esc(c)}</h2><div class="pcs">${products.filter(p => p.cat === c).map(card).join("")}</div>`).join("\n");
   const jsonld = { "@context": "https://schema.org", "@graph": [
     { "@type": "CollectionPage", "@id": `${SITE}/products/#page`, name: "Research Peptides | Spartan Biolabs", url: `${SITE}/products/`,
       mainEntity: { "@type": "ItemList", itemListElement: products.map((p, i) => ({ "@type": "ListItem", position: i + 1, url: p.url, name: fullName(p) })) } },

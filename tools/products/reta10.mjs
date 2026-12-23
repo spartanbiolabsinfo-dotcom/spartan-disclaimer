@@ -10,7 +10,7 @@ export default {
     ["Why the name GLP-3 (RT)", `
 <p>Retatrutide is widely nicknamed "GLP-3", and "RT" stands for retatrutide. Retatrutide, LY3437943, GLP-3 (RT) and "reta" all refer to the same compound.</p>`],
     ["Testing and certificates", `
-<p>Each 10mg lot is checked by an independent lab before it ships, separately from the 30mg lots. Its certificate of analysis is listed below and in the <a href="/#coa">COA Library</a>, and a copy comes with your order.</p>`],
+<p>Each 10mg lot is checked by an independent lab before it ships, separately from the 30mg lots. Its certificate of analysis is on this page and in the <a href="/#coa">COA Library</a>, and a copy comes with your order.</p>`],
     ["Storage and handling", `
 <p>Keep the vial sealed, cold and dark: −20 °C long term, 2–8 °C short term. Avoid repeated freezing and thawing once it is in solution. More in our <a href="/research/storing-research-peptides/">peptide storage guide</a>.</p>`],
   ],

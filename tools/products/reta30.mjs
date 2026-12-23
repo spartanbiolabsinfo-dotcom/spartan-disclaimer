@@ -10,7 +10,7 @@ export default {
     ["30mg or 10mg", `
 <p>The 30mg vial is our larger size. The same compound also comes in a <a href="/products/glp-3-rt-10mg/">GLP-3 (RT) 10mg vial</a>. Each size has its own lots and its own certificates of analysis.</p>`],
     ["Lot testing", `
-<p>Every GLP-3 (RT) lot is tested by an independent lab for identity and purity before it ships. The verified lots for this vial are listed below with their purity results. You can also search the lot number from your vial label in the <a href="/#coa">COA Library</a>.</p>`],
+<p>Every GLP-3 (RT) lot is tested by an independent lab for identity and purity before it ships. The verified lots for this vial are on this page with their purity results. You can also search the lot number from your vial label in the <a href="/#coa">COA Library</a>.</p>`],
     ["Storage", `
 <p>Store sealed vials at −20 °C for the long term, or at 2–8 °C for a few weeks, away from light and moisture. More in our <a href="/research/storing-research-peptides/">peptide storage guide</a>.</p>`],
   ],

@@ -797,14 +797,15 @@ const HOME_GROUPS = [
   ["YouTube videos", { videos: true, note: "Paste a YouTube link and it plays on your home page. Up to 6. The section hides when there are none. Watch a video all the way through first: anything about dosing or human use goes against your research-use-only wording.", fields: { vidT: H.t, vidX: ["Line under it (optional)", 2, 200] } }],
   ["Research guides", { sec: "research", fields: { resT: H.t } }],
   ["About", { sec: "about", fields: { aboutT: H.t, aboutX: ["Text", 4, 500] } }],
-  ["Questions", { fields: { helpT: H.t, helpX: H.x } }]
+  ["Questions", { fields: { helpT: H.t, helpX: H.x } }],
+  ["Shop page", { note: "The top of the Shop page.", fields: { shopT: H.t, shopX: H.x } }]
 ];
 const ytId = t => { t = String(t || "").trim(); const m = /(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})(?![\w-])/.exec(t); return m ? m[1] : ""; };
 async function drawHome(){
   if (!homeOrig) {
     try {
       const d = new DOMParser().parseFromString(await (await fetch(SITE + "index.html", { cache: "no-cache" })).text(), "text/html");
-      homeOrig = Object.fromEntries([...d.querySelectorAll("#panel-home [data-h]")].map(e => [e.dataset.h, e.textContent]));
+      homeOrig = Object.fromEntries([...d.querySelectorAll("[data-h]")].map(e => [e.dataset.h, e.textContent]));
     } catch (e) { $("homeGroups").innerHTML = `<div class="empty">Can't load the home page's wording right now. Check your connection and reload.</div>`; return; }
     if (homeDirty) return;
   }

@@ -853,6 +853,140 @@
   @media (max-width:430px){ .hero-btns .cta{flex:1 1 auto;padding:14px 12px} }
   @media (prefers-reduced-motion:reduce){ .hero-pics .ph img{transition:none} }
 
+  /* ===== Product page: photo stage =====
+     The photo sits on a full-width stage. paintStage() reads the photo's own edge colors, so the studio
+     (or the dark set) carries on across the screen; .dk is added when the photo is dark. */
+  @media (min-width:980px){ #panel-product{max-width:none} }
+  .ps{--ink:#1d1b17;--ink2:#2b2821;--rule:rgba(29,27,23,.22);position:relative;isolation:isolate;background:#c9c5c7;color:var(--ink);overflow:hidden}
+  .ps.dk{--ink:#f6efdf;--ink2:#d9d0bc;--rule:rgba(246,239,223,.24);background:#14110d}
+  .ps::before,.ps::after{content:"";position:absolute;inset:0;z-index:-1;background:var(--sr,none)}
+  .ps::before{right:calc(100% - var(--mid,50%));background:var(--sl,none)}
+  .ps::after{left:var(--mid,50%)}
+  .ps-photo{margin:0 calc(50% - 50vw);min-width:0}
+  .ps .gal,.ps .gal-one{max-width:none;margin:0;width:100%;height:100%;position:relative}
+  .ps .gal-view,.ps .gal-track{height:100%}
+  .ps .gal-track{border:0;border-radius:0}
+  .ps .gal-slide{background:none}
+  .ps .ph{aspect-ratio:1/1;width:100%;max-width:none;height:100%;margin:0;border:0;border-radius:0;background:none;color:var(--ink)}
+  .ps .ph .none{color:var(--ink)}
+  .ps .gal-cap,.ps .gal-nav{display:none}
+  .ps .gal-thumbs{position:absolute;left:0;right:0;bottom:14px;flex-wrap:nowrap;padding:0 12px}
+  .ps .gal-th{width:56px;border:2px solid rgba(255,255,255,.75);border-radius:10px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+  .ps .gal-th.on{border-color:var(--gold)}
+  .ps .gal-th .ph{aspect-ratio:1/1;height:auto}
+  .ps .gal-th > span{display:none}
+  .ps-buy{display:grid;justify-items:start;align-content:center;padding:20px 0 28px;min-width:0}
+  .ps-crumb{font-size:14px;color:var(--ink2)}
+  .ps-crumb a{color:inherit;text-decoration:none;display:inline-block;padding:6px 0}
+  .ps-crumb a:hover{text-decoration:underline}
+  .ps h1.pd-name{font:700 clamp(31px,4vw,54px)/1.06 Cinzel,Georgia,serif;letter-spacing:.005em;color:var(--ink);margin:6px 0 0;text-wrap:balance;overflow-wrap:break-word}
+  .ps .spec{font-size:18px;color:var(--ink2);margin-top:8px}
+  .ps .prate.big{margin:10px 0 0;color:var(--ink2);font-size:15px}
+  .ps .prate b{color:var(--ink)}
+  .ps .prate svg{color:var(--ink)} .ps.dk .prate svg{color:#e8c874}
+  .ps .bigprice{font:700 34px/1 Inter,system-ui,sans-serif;color:var(--ink);margin:22px 0 16px;font-variant-numeric:tabular-nums}
+  .ps .was{color:var(--ink2)}
+  .ps .deal-link{width:100%;max-width:460px}
+  .ps .addrow{width:100%;max-width:460px;margin:0;align-items:stretch}
+  .ps .qty{background:#fff;border-radius:10px;color:#1d1b17;gap:0}
+  .ps .qty button{width:46px;height:54px;border:0;background:none;font-size:22px;color:#1d1b17;border-radius:10px}
+  .ps .qty button:active{background:#f1e6c8}
+  .ps .qty span{min-width:26px;font-size:17px;font-variant-numeric:tabular-nums}
+  .ps .addbtn{min-height:54px;font-size:16.5px;background:linear-gradient(180deg,#f0d487 0%,#d8b04c 55%,#c39a38 100%);color:#15110a;box-shadow:0 6px 18px rgba(40,28,4,.22);transition:filter .15s,transform .1s}
+  .ps .addbtn:not(:disabled):hover{filter:brightness(1.06)} .ps .addbtn:not(:disabled):active{transform:scale(.985)}
+  .ps .addbtn:disabled{background:none;box-shadow:none;border:1.5px solid var(--ink2);color:var(--ink);opacity:1}
+  .ps :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+  .ps .gal-slide:focus-visible,.ps .gal-one:focus-visible{outline-offset:-5px}
+  .ps-lot{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 14px;width:100%;max-width:460px;margin-top:22px;padding-top:18px;border-top:1px solid var(--rule);color:var(--ink);text-decoration:none}
+  .ps-lot strong{font:700 34px/1 Cinzel,Georgia,serif;font-variant-numeric:lining-nums tabular-nums}
+  .ps-lot span{font-size:14px;line-height:1.4;color:var(--ink2)}
+  .ps-lot b{display:block;color:var(--ink);font-weight:600}
+  .ps-lot:hover b{text-decoration:underline}
+  .ps .ruo-note{font-size:13px;color:var(--ink2);margin-top:18px}
+  /* details under the stage */
+  .pd-spec{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;margin:0}
+  .pd-spec div{padding:16px 0;border-bottom:1px solid var(--line)}
+  .pd-spec dt{font-size:13.5px;color:var(--muted)}
+  .pd-spec dd{margin:3px 0 0;font-weight:600;font-size:15px;line-height:1.4;overflow-wrap:break-word}
+  .pd-body{display:grid;gap:34px;margin-top:32px}
+  .pd-body > *{min-width:0}
+  .pd-lead{font-size:18.5px;line-height:1.6;color:var(--text);max-width:62ch;text-wrap:pretty}
+  .pd-body .pd-brief{border:0;border-radius:12px;background:#f1e6c8;padding:18px 20px;margin:22px 0 0;max-width:660px}
+  .pd-body .pd-brief .pd-lots-k,.pd-cert .pd-lots-k{font:700 17px/1.3 Inter,system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--text)}
+  .pd-body .pd-brief p{font-size:15.5px}
+  .pd-body .pd-brief a{color:#6d5212}
+  .pd-body .pd-research{max-width:660px;margin-top:22px}
+  .pd-body .pd-more{font-size:16px;line-height:1.65;margin:26px 0 0;max-width:660px}
+  .pd-body .pd-more h2{font-size:20px;margin:30px 0 8px}
+  .pd-body .pd-aka{font-size:14.5px}
+  .pd-body .pd-faq{border-top:1px solid var(--line)}
+  .pd-body .pd-faq details{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;margin:0;padding:0}
+  .pd-body .pd-faq summary{list-style:none;display:flex;justify-content:space-between;gap:16px;padding:15px 0}
+  .pd-body .pd-faq summary::-webkit-details-marker{display:none}
+  .pd-body .pd-faq summary::after{content:"+";font:400 24px/1 Inter,sans-serif;color:var(--gold-hi)}
+  .pd-body .pd-faq details[open] summary::after{content:"\2212"}
+  .pd-body .pd-faq details p{margin:0 0 16px;color:#4f4a3f}
+  .pd-cert{align-self:start}
+  .pd-cert-top{display:block;margin:12px 0 0;border-radius:12px;overflow:hidden;background:#dedad0;text-decoration:none;color:var(--text)}
+  .pd-cert-pic{display:block;height:250px;overflow:hidden;padding:22px 30px 0}
+  .pd-cert-pic img{display:block;width:100%;height:auto;max-width:330px;margin:0 auto;box-shadow:0 6px 24px rgba(28,24,16,.22);transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+  .pd-cert-top:hover img{transform:translateY(-8px)}
+  .pd-cert-t{position:relative;display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;background:var(--text);color:#fff;padding:14px 18px}
+  .pd-cert-t b{font:600 16px ui-monospace,Menlo,Consolas,monospace}
+  .pd-cert-t em{font-style:normal;font-weight:700;font-size:16px}
+  .pd-cert-t span{grid-column:1 / -1;font-size:14px;color:#dcd4c2}
+  .pd-cert .pd-lot{margin-top:8px;padding:13px 16px;border-color:var(--line)}
+  .pd-cert .pd-lot-none{font-size:15px;margin-top:6px}
+  @media (max-width:979px){ .ps .ph{max-height:62vh} }
+  @media (min-width:980px){
+    .ps{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);height:clamp(580px,calc(100vh - 176px),700px)}
+    .ps.tall{height:auto;min-height:clamp(580px,calc(100vh - 176px),700px)}
+    .ps-photo{margin:0 0 0 min(-28px,calc(522px - 50vw));height:100%;min-height:0;position:relative}
+    .ps .gal,.ps .gal-one{max-width:860px;position:absolute;inset:0 0 0 auto}
+    .ps .ph{aspect-ratio:auto}
+    .ps .gal-view .ph img.port,.ps .gal-one .ph img.port{width:auto;max-width:100%}
+    .ps-buy{padding:30px 0}
+    .ps .gal-view .ph img,.ps .gal-one .ph img{-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 86%,transparent)}
+    .ps .gal-th{width:66px}
+    .pd-spec{display:flex;gap:0 40px;border-bottom:1px solid var(--line)}
+    .pd-spec div{flex:1 1 auto;border:0;padding:22px 0}
+    .pd-body{grid-template-columns:minmax(0,1fr) 380px;gap:72px;margin-top:44px}
+    .pd-cert{position:sticky;top:84px}
+  }
+
+  /* ===== Shop cards ===== */
+  .shop-h{font:700 clamp(30px,3.6vw,46px)/1.1 Cinzel,Georgia,serif;letter-spacing:.005em;color:var(--text);background:none;border:0;padding:0;margin:26px 0 6px}
+  .shop-x{color:#4f4a3f;font-size:16px;max-width:60ch}
+  .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:18px -16px 18px;padding:2px 16px}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none;min-height:42px;padding:0 16px;border-radius:999px;border:1px solid #d9d1bd;background:#fff;color:var(--text);font:600 14.5px Inter,system-ui,sans-serif;cursor:pointer}
+  .chip:hover{border-color:var(--gold)}
+  .chip[aria-pressed=true]{background:var(--text);border-color:var(--text);color:#fff}
+  .chip:focus-visible,.pc a:focus-visible,.pc button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .pcs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 12px}
+  .pc{display:flex;flex-direction:column;min-width:0;position:relative}
+  .pc-ph{display:block;border-radius:12px;overflow:hidden;position:relative;background:#c9c5c7}
+  .pc-ph .ph{aspect-ratio:4/5;background:none}
+  .pc-ph .ph img{transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+  .pc-ph .ph .none img{object-fit:contain;width:56px;height:auto}
+  .pc:hover .pc-ph .ph img{transform:scale(1.045)}
+  .pc-tag{position:absolute;left:10px;top:10px;font:600 12.5px/1 Inter,system-ui,sans-serif;padding:7px 11px;border-radius:999px;background:var(--text);color:#fff}
+  .pc-tag.sale{background:#9a2f1c} .pc-tag.in{background:var(--gold);color:#16130a}
+  .pc-n{font:700 16.5px/1.25 Inter,system-ui,sans-serif;color:var(--text);text-decoration:none;margin-top:12px;overflow-wrap:break-word}
+  .pc-n::after{content:"";position:absolute;inset:0}
+  .pc-n span{display:block;font-weight:400;font-size:14px;color:var(--muted);margin-top:2px}
+  .pc .prate{margin:5px 0 0}
+  .pc-b{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:10px;min-height:52px}
+  .pc-pr{font:700 18px Inter,system-ui,sans-serif;color:var(--text);font-variant-numeric:tabular-nums}
+  .pc-add{position:relative;z-index:1;min-height:42px;padding:0 18px;border-radius:999px;border:1.5px solid var(--gold);background:#fff;color:var(--text);font:600 14.5px Inter,system-ui,sans-serif;cursor:pointer;transition:background .15s}
+  .pc-add:hover{background:var(--gold);color:#16130a}
+  .pd-also{margin-top:56px}
+  @media (max-width:480px){ .pd-also h2.sect{font-size:21px;gap:10px} }
+  @media (min-width:700px){ .pcs{grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 20px} .pc-n{font-size:18px} .pc-pr{font-size:20px} }
+  @media (min-width:980px){ .chips{margin-left:0;margin-right:0;padding-left:0;padding-right:0;flex-wrap:wrap} .pcs{grid-template-columns:repeat(4,minmax(0,1fr))} }
+  @media (max-width:979px) and (min-width:700px){ .pd-also .pc:nth-child(4){display:none} }
+  @media (prefers-reduced-motion:reduce){ .pc-ph .ph img,.pd-cert-pic img,.ps .addbtn{transition:none} }
+
   /* ===== Customer ratings (home) =====
      Stars only, no written comments. Customers rate packaging, shipping and service;
      only ratings the owner approves in Firebase count. */
@@ -1251,14 +1385,14 @@
 
   <!-- ===== CATALOG (Shop) ===== -->
   <section class="panel" id="panel-catalog">
-    <p class="note" style="margin-top:14px">Every peptide lot is third-party tested. COA included with each order. Tap any product for details.</p>
+    <h2 class="shop-h" data-h="shopT">The catalog</h2>
+    <p class="shop-x" data-h="shopX">Every peptide lot is third-party tested, and its COA comes with your order.</p>
     <a class="deal-link" id="shopDeals" href="/#deals" hidden>Deals are on right now. See them →</a>
     <div id="catalog"></div>
   </section>
 
   <!-- ===== PRODUCT PAGE ===== -->
   <section class="panel" id="panel-product">
-    <a href="/products/" class="back">← Back to shop</a>
     <div id="productView"></div>
   </section>
 
@@ -1606,31 +1740,50 @@ function rateTag(id, big){
     ? `<a class="prate big" href="#reviews" aria-label="${label}">${star}<b>${r.avg.toFixed(1)}</b><span>${r.n} verified review${r.n === 1 ? "" : "s"}</span></a>`
     : `<div class="prate" aria-label="${label}">${star}<b>${r.avg.toFixed(1)}</b><span>(${r.n})</span></div>`;
 }
-function renderCatalog(){
-  $("catalog").innerHTML = CATEGORIES.map(cat => {
-    const items = PRODUCTS.filter(p => p.cat === cat);
-    if (!items.length) return "";
-    return `<h2 class="sect">${esc(cat)}</h2><div class="grid">` + items.map(p => `
-      <a class="card ${qty[p.id] ? "in" : ""}" href="${pUrl(p.id)}">
-        ${photo(p)}
-        <div class="cn">${esc(p.name)}</div>
-        <div class="cs">${esc(p.spec)}</div>
-        ${rateTag(p.id)}
-        <div class="cd">${esc(p.desc)}</div>
-        <div class="cp"><span class="price">${priceHtml(p)}</span>${p.soon ? `<span class="soldout soon">Coming soon</span>` : p.soldOut ? `<span class="soldout">Sold out</span>` : qty[p.id] ? `<span class="badge">${qty[p.id]} in order</span>` : `<span class="more">View →</span>`}</div>
-      </a>`).join("") + `</div>`;
-  }).join("");
+// one product in the shop grid and under "More from the catalog" (static copy: card() in tools/build-pages.mjs)
+function prodCard(p){
+  const tag = p.soon ? ["", "Coming soon"] : p.soldOut ? ["", "Sold out"] : qty[p.id] ? ["in", `${qty[p.id]} in order`] : p.price < p.list ? ["sale", `Save ${money(cents(p.list - p.price))}`] : null;
+  return `<article class="pc">
+    <a class="pc-ph" href="${pUrl(p.id)}" tabindex="-1" aria-hidden="true">${photo(p)}${tag ? `<span class="pc-tag ${tag[0]}">${tag[1]}</span>` : ""}</a>
+    <a class="pc-n" href="${pUrl(p.id)}">${esc(p.name)}<span>${esc(p.spec)}</span></a>
+    ${rateTag(p.id)}
+    <div class="pc-b"><span class="pc-pr">${priceHtml(p)}</span>${canBuy(p) ? `<button type="button" class="pc-add" data-add="${esc(p.id)}" aria-label="Add ${esc(p.name + " " + p.spec)} to order">Add</button>` : ""}</div>
+  </article>`;
 }
+let shopCat = "";                                    // research area picked in the shop ("" = all)
+function renderCatalog(){
+  const cats = CATEGORIES.filter(c => PRODUCTS.some(p => p.cat === c));
+  if (!cats.includes(shopCat)) shopCat = "";
+  setHtml($("catalog"), `<div class="chips" role="group" aria-label="Research area">${["", ...cats].map(c => `<button type="button" class="chip" data-cat="${esc(c)}" aria-pressed="${c === shopCat}">${c ? esc(c) : "All"}</button>`).join("")}</div>
+    <div class="pcs">${cats.filter(c => !shopCat || c === shopCat).flatMap(c => PRODUCTS.filter(p => p.cat === c)).map(prodCard).join("")}</div>`);
+}
+// Add buttons on product cards (shop, and "More from the catalog" on a product page)
+function cardAdd(e){
+  const b = e.target.closest(".pc-add"); if (!b || !canBuy(byId[b.dataset.add])) return;
+  const id = b.dataset.add, sel = `#${e.currentTarget.id} .pc-add[data-add="${CSS.escape(id)}"]`;
+  Stats.hit("c-add"); Stats.hit("a-" + id);
+  qty[id] = Math.min(99, (qty[id] || 0) + 1); refreshAll();
+  if (view === "product") fillAlso(byId[curPid()]);
+  flashAdded(sel, "Add");
+  const n = document.querySelector(sel); if (n) n.focus({ preventScroll: true });
+}
+$("catalog").addEventListener("click", e => {
+  const c = e.target.closest("[data-cat]"); if (!c) return cardAdd(e);
+  const x = c.parentNode.scrollLeft; shopCat = c.dataset.cat; renderCatalog();
+  const row = $("catalog").querySelector(".chips"), on = row.querySelector("[aria-pressed=true]");
+  row.scrollLeft = x; on.focus({ preventScroll: true });
+});
+$("productView").addEventListener("click", cardAdd);
 
 // ----- Home page -----
 // Wording and hidden sections come from Admin > Home (store/settings.home); anything not changed there stays as written in this page.
 let HOME = {};
 const HOME_ORIG = {};
-document.querySelectorAll("#panel-home [data-h]").forEach(e => HOME_ORIG[e.dataset.h] = e.textContent);
+document.querySelectorAll("[data-h]").forEach(e => HOME_ORIG[e.dataset.h] = e.textContent);
 function setHtml(el, html){ if (el.__html !== html) { el.__html = html; el.innerHTML = html; } }      // no flicker when nothing changed
 function applyHome(){
   const t = HOME.text || {}, off = arr(HOME.off);
-  document.querySelectorAll("#panel-home [data-h]").forEach(e => {
+  document.querySelectorAll("[data-h]").forEach(e => {
     const v = String(t[e.dataset.h] || HOME_ORIG[e.dataset.h]).replace(/\{shipping\}/g, money(SHIPPING));
     if (e.textContent !== v) e.textContent = v;
     if (!HOME_ORIG[e.dataset.h]) e.hidden = !v;
@@ -1732,12 +1885,15 @@ $("panel-home").addEventListener("click", e => {
     Stats.hit("c-add"); b.items.forEach(i => { Stats.hit("a-" + i.pid); qty[i.pid] = Math.min(99, (qty[i.pid] || 0) + i.q); });
     refreshAll(); flashAdded(`[data-bundle="${+bun.dataset.bundle}"]`, "Add bundle to order");
   }
-  if (area) {                                      // a research area opens the shop at that heading
-    e.preventDefault(); nav("/products/");
-    const h = [...document.querySelectorAll("#catalog h2")].find(x => x.textContent === area.dataset.area);
-    if (h) window.scrollTo(0, h.getBoundingClientRect().top + scrollY - 70);
+  if (area) {                                      // a research area opens the shop showing just that area
+    e.preventDefault(); openArea(area.dataset.area);
   }
 });
+function openArea(c){
+  nav("/products/"); shopCat = c; renderCatalog();
+  const row = $("catalog").querySelector(".chips"), on = row.querySelector("[aria-pressed=true]");
+  row.scrollLeft = on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2;
+}
 $("homeCoa").addEventListener("submit", async e => {
   e.preventDefault();
   const q = $("homeLot").value.trim();
@@ -1768,6 +1924,7 @@ function galSync(p){
   const i = galIndex(), list = photosOf(p);
   if ($("galCap")) $("galCap").textContent = (list[i] && list[i].label) || "";
   document.querySelectorAll(".gal-th").forEach((b, j) => b.classList.toggle("on", j === i));
+  paintStage();
 }
 $("productView").addEventListener("click", e => {
   const p = byId[curPid()]; if (!p) return;
@@ -1788,33 +1945,86 @@ function openZoom(p, i){
 }
 
 // ----- Product page -----
+// Carries the photo's own background across the stage: reads the colors down its left and right edges
+// (as cropped on screen) and paints them as gradients on each side. On phones the bottom edge continues under the text.
+function paintStage(){
+  const st = $("pdStage"); if (!st) return;
+  st.classList.toggle("tall", st.querySelector(".ps-buy").scrollHeight > 690);
+  const imgs = st.querySelectorAll(".gal-view .ph img, .gal-one .ph img"), img = imgs[Math.min(galIndex(), imgs.length - 1)];
+  if (!img || img.closest(".none")) return;
+  if (!img.complete || !img.naturalWidth) { img.addEventListener("load", paintStage, { once: true }); return; }
+  img.classList.toggle("port", img.naturalWidth < img.naturalHeight);      // tall photos are shown whole, not cropped to fill
+  const w = img.clientWidth, h = img.clientHeight, nw = img.naturalWidth, nh = img.naturalHeight; if (!w || !h) return;
+  const k = Math.max(w / nw, h / nh), sw = w / k, sh = h / k, sx = (nw - sw) / 2, sy = (nh - sh) / 2, N = 12;
+  const c = document.createElement("canvas"), g = c.getContext("2d", { willReadFrequently: true });
+  // average color of N slices of a strip of the photo
+  const strip = (x, y, a, b, down) => Array.from({ length: N }, (_, i) => {
+    c.width = c.height = 8;
+    down ? g.drawImage(img, x, y + b * i / N, a, b / N, 0, 0, 8, 8) : g.drawImage(img, x + a * i / N, y, a / N, b, 0, 0, 8, 8);
+    const d = g.getImageData(0, 0, 8, 8).data, t = [0, 0, 0]; for (let j = 0; j < 256; j++) if (j % 4 < 3) t[j % 4] += d[j] / 64;
+    return t;
+  });
+  const lin = v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4, lum = t => .2126 * lin(t[0]) + .7152 * lin(t[1]) + .0722 * lin(t[2]);
+  const wide = matchMedia("(min-width:980px)").matches;
+  let L, R;
+  try {
+    if (wide) { L = strip(sx, sy, sw * .06, sh, true); R = strip(sx + sw * .92, sy, sw * .06, sh, true); }
+    else { const b = strip(sx, sy + sh * .97, sw, sh * .03, false), m = [0, 1, 2].map(i => b.reduce((s, t) => s + t[i], 0) / N); L = R = [m, m]; }
+  } catch (e) { return; }
+  const dark = R.reduce((s, t) => s + lum(t), 0) / R.length < .2;
+  // keep the words readable: pull a color toward white (or near-black) until it has enough contrast with the text
+  const fit = t => { for (let i = 0; i < 12 && (dark ? lum(t) > .012 : lum(t) < .33); i++) t = t.map((v, j) => v + ((dark ? [14, 12, 9][j] : 255) - v) * .12); return t; };
+  const css = a => `linear-gradient(${a.map(t => `rgb(${t.map(Math.round)})`).join(",")})`;
+  st.classList.toggle("dk", dark);
+  const ph = img.closest(".ph").getBoundingClientRect(); st.style.setProperty("--mid", wide ? ph.left + ph.width / 2 - st.getBoundingClientRect().left + "px" : "50%");
+  st.style.setProperty("--sl", css(wide && !dark ? L : L.map(fit))); st.style.setProperty("--sr", css(R.map(fit)));
+}
+{ let t; window.addEventListener("resize", () => { clearTimeout(t); t = setTimeout(paintStage, 120); }); }
+$("productView").addEventListener("click", e => {
+  const a = e.target.closest("[data-area]"); if (a && !(e.metaKey || e.ctrlKey || e.shiftKey)) { e.preventDefault(); openArea(a.dataset.area); }
+});
+// other products: same research area first
+function fillAlso(p){
+  const box = $("pdAlso"); if (!box || !p) return;
+  const l = PRODUCTS.filter(x => x.id !== p.id && canBuy(x)).sort((a, b) => (b.cat === p.cat) - (a.cat === p.cat)).slice(0, 4);
+  setHtml(box, l.length ? `<h2 class="sect">More from the catalog</h2><div class="pcs">${l.map(prodCard).join("")}</div>` : "");
+}
 function renderProduct(id){
   const p = byId[id];
   if (!p) { if (!window.__storeLoaded) return; nav("/products/"); return; }
   const facts = { ...(p.facts || {}), "Form": p.form || DEFAULT_FORM, "Verification": p.tested || DEFAULT_TESTED };
   $("productView").innerHTML = `
-    <div class="pd">
-      ${gallery(p)}
-      <div class="cat">${esc(p.cat)}</div>
-      <h1 class="pd-name">${esc(p.name)}</h1>
-      <div class="spec">${esc(p.spec)}</div>
-      ${rateTag(p.id, true)}
-      <div class="bigprice">${priceHtml(p)}</div>${dealNote(p)}
-      <p class="desc">${esc(p.desc)}</p>
-      ${researchLink(p)}
-      <div class="facts">${Object.entries(facts).map(([k,v]) => `<div><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join("")}</div>
-      ${(PRODUCT_PAGE[p.id] || {}).html || ""}
-      ${p.soldOut || p.soon ? `<div class="addrow"><button class="addbtn" disabled>${p.soon ? "Coming soon" : "Sold out"}</button></div>` : `<div class="addrow">
-        <div class="qty">
-          <button data-step="-1" aria-label="Remove one">−</button>
-          <span id="pdQty">${qty[p.id]}</span>
-          <button data-step="1" aria-label="Add one">+</button>
-        </div>
-        <button class="addbtn" id="pdAdd">${qty[p.id] ? "Update Order" : "Add to Order"}</button>
-      </div>`}
-      <div class="pd-lots" id="pdLots"></div>
-      <div class="ruo-note">Research use only · Not for human or veterinary use</div>
-    </div>`;
+    <div class="ps band" id="pdStage">
+      <div class="ps-photo">${gallery(p)}</div>
+      <div class="ps-buy">
+        <div class="ps-crumb"><a href="/products/" data-area="">Shop</a> / <a href="/products/" data-area="${esc(p.cat)}">${esc(p.cat)}</a></div>
+        <h1 class="pd-name">${esc(p.name).replace(" / ", "&nbsp;/ ")}</h1>
+        <div class="spec">${esc(p.spec)}</div>
+        ${rateTag(p.id, true)}
+        <div class="bigprice">${priceHtml(p)}</div>${dealNote(p)}
+        ${canBuy(p) ? `<div class="addrow">
+          <div class="qty">
+            <button data-step="-1" aria-label="Remove one">−</button>
+            <span id="pdQty">${qty[p.id]}</span>
+            <button data-step="1" aria-label="Add one">+</button>
+          </div>
+          <button class="addbtn" id="pdAdd">${qty[p.id] ? "Update order" : "Add to order"}</button>
+        </div>` : `<div class="addrow"><button class="addbtn" disabled>${p.soon ? "Coming soon" : "Sold out"}</button></div>`}
+        <div id="pdTopLot" style="display:contents"></div>
+        <div class="ruo-note">Research use only. Not for human or veterinary use.</div>
+      </div>
+    </div>
+    <dl class="pd-spec">${Object.entries(facts).map(([k,v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+    <div class="pd-body">
+      <div>
+        <p class="pd-lead">${esc(p.desc)}</p>
+        ${researchLink(p)}
+        ${(PRODUCT_PAGE[p.id] || {}).html || ""}
+      </div>
+      <aside class="pd-cert" id="pdLots"></aside>
+    </div>
+    <section class="pd-also" id="pdAlso"></section>`;
+  fillAlso(p); paintStage();
   fillProductLots(p);
   if (p.soldOut || p.soon) return;
   let local = Math.max(qty[p.id], 1);
@@ -1826,7 +2036,7 @@ function renderProduct(id){
     if (local > (qty[p.id] || 0)) { Stats.hit("c-add"); Stats.hit("a-" + p.id); }
     qty[p.id] = local; refreshAll();
     $("pdAdd").textContent = local ? "Added ✓" : "Removed";
-    setTimeout(() => { if ($("pdAdd")) $("pdAdd").textContent = qty[p.id] ? "Update Order" : "Add to Order"; }, 1200);
+    setTimeout(() => { if ($("pdAdd")) $("pdAdd").textContent = qty[p.id] ? "Update order" : "Add to order"; }, 1200);
   };
 }
 
@@ -1963,6 +2173,7 @@ function route(){
   }
   else { view = "home"; loadCoas().then(renderHomeCoa); }
   document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + view));
+  if (view === "catalog" && prevView !== "product" && shopCat) { shopCat = ""; renderCatalog(); }   // the shop opens on all products (kept when coming back from one)
   Stats.page(view === "catalog" ? "shop" : view);
   if (view === "product") Stats.product(curPid());
   { const p = view === "product" && byId[curPid()]; document.title = p ? productTitle(p) : view === "research" ? researchTitle() : TITLES[view] || HOME_TITLE; }
@@ -2497,13 +2708,20 @@ async function fillProductLots(p){
   const box = $("pdLots"); if (!box) return;
   await loadCoas();
   if ($("pdLots") !== box) return;
-  box.innerHTML = lotsHtml(p);
+  const lots = lotsOf(p), top = lots.find(c => c.result === "pass" && c.purity), first = lots.find(c => (window.COA_THUMBS || {})[c.lot]);
+  if (top) $("pdTopLot").innerHTML = `<a class="ps-lot" href="#coa/${encodeURIComponent(top.lot)}"><strong>${esc(top.purity)}%</strong><span><b>Purity, lot ${esc(top.lot)}</b>See the lab certificate →</span></a>`;
+  // the newest certificate with a picture is shown large, the other lots as rows
+  box.innerHTML = !first ? lotsHtml(p) : `<div class="pd-lots-k">Certificates of analysis</div>
+    <a class="pd-cert-top" href="#coa/${encodeURIComponent(first.lot)}"><span class="pd-cert-pic"><img src="${esc(window.COA_THUMBS[first.lot])}" alt="Page 1 of the certificate for lot ${esc(first.lot)}" width="360" height="466"></span>
+      <span class="pd-cert-t"><b>${esc(first.lot)}</b>${first.purity ? `<em>${esc(first.purity)}% purity</em>` : ""}<span>View the full certificate →</span></span></a>`
+    + lots.filter(c => c !== first).map(lotRow).join("");
+  paintStage();
 }
+const lotsOf = p => (coaList || []).filter(c => c.productId === p.id).sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+const lotRow = c => `<a class="pd-lot" href="#coa/${encodeURIComponent(c.lot)}"><span class="pd-lot-l">${(window.COA_THUMBS || {})[c.lot] ? `<img class="pd-lot-th" src="${esc(window.COA_THUMBS[c.lot])}" alt="" loading="lazy" width="360" height="466">` : ""}${esc(c.lot)}</span><span>${c.purity ? esc(c.purity) + "% · " : ""}View COA →</span></a>`;
 function lotsHtml(p){
-  const lots = (coaList || []).filter(c => c.productId === p.id).sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
-  return lots.length
-    ? `<div class="pd-lots-k">Verified lots</div>` + lots.map(c => `<a class="pd-lot" href="#coa/${encodeURIComponent(c.lot)}"><span class="pd-lot-l">${(window.COA_THUMBS || {})[c.lot] ? `<img class="pd-lot-th" src="${esc(window.COA_THUMBS[c.lot])}" alt="" loading="lazy" width="360" height="466">` : ""}${esc(c.lot)}</span><span>${c.purity ? esc(c.purity) + "% · " : ""}View COA →</span></a>`).join("")
-    : `<div class="pd-lots-k">Verified lots</div><div class="pd-lot-none">The COA for this product's current lot will be posted here.</div>`;
+  const lots = lotsOf(p);
+  return `<div class="pd-lots-k">Verified lots</div>` + (lots.length ? lots.map(lotRow).join("") : `<div class="pd-lot-none">The COA for this product's current lot will be posted here.</div>`);
 }
 
 // ----- Research articles: /research/ and /research/<slug>/ (pages made by tools/build-pages.mjs) -----
@@ -2694,6 +2912,7 @@ window.StoreImg = (() => {
       el.innerHTML = url ? `<img src="${url}" alt="${el.dataset.alt || ""}" decoding="async">` : el.dataset.fallback;
       el.removeAttribute("data-fsimg");
     });
+    if (view === "product") paintStage();
   }
   function want(e, keep){                         // keep: main photos stay saved on this device; extra gallery photos don't (space)
     const k = key(e); if (asked.has(k)) return; asked.add(k);
