@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <base href="/">
-<script src="/products/slugs.js?v=4ab13e314a"></script>
+<script src="/products/slugs.js?v=0122331ccf"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How to Read a Peptide COA: Purity, HPLC &amp; Mass Spec</title>
 <meta name="description" content="A plain-language guide to the parts of a peptide certificate of analysis: lot number, HPLC purity, mass spectrometry identity, content, endotoxin and heavy…">
@@ -82,7 +82,7 @@
 <meta name="theme-color" content="#0b0a08">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=EB+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root{
     --bg:#0b0b0c; --panel:#141416; --line:#2a2a2e; --text:#ece8df; --muted:#9a968d;
@@ -106,7 +106,6 @@
       linear-gradient(rgba(11,11,12,.12),rgba(11,11,12,.5)),
       url("images/bg-temple.jpg") center top / auto 100% no-repeat}
   /* The poster's own logo is the page title; the header just leaves room for it */
-  header.site.over{padding-top:52px}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
   /* ===== Disclaimer gate ===== */
@@ -133,15 +132,11 @@
 
   /* ===== Shell ===== */
   .wrap{max-width:720px;margin:0 auto;padding:24px 16px 150px}
-  header.site{text-align:center;margin-bottom:18px}
   .site-logo{font-size:34px}
   h1{font-family:Cinzel,serif;letter-spacing:.12em;color:var(--gold);font-size:26px}
   .tag{color:var(--muted);font-size:12px;letter-spacing:.25em;text-transform:uppercase;margin-top:6px}
   .quick{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:14px}
   .quick a{font-size:13px;text-decoration:none;color:var(--gold-hi);border:1px solid rgba(212,175,55,.5);border-radius:999px;padding:6px 14px}
-  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:5px;margin:18px 0 6px;position:sticky;top:8px;z-index:10}
-  .tabs a{padding:11px;border-radius:8px;text-align:center;text-decoration:none;color:var(--muted);font:600 14px Inter,sans-serif;letter-spacing:.05em}
-  .tabs a.active{background:var(--gold);color:#111}
   .panel{display:none}
   .panel.active{display:block}
   h2{font-family:Cinzel,serif;font-size:15px;letter-spacing:.1em;color:var(--gold);margin:26px 0 10px;border-bottom:1px solid var(--line);padding-bottom:6px}
@@ -256,7 +251,6 @@
   .tabs,.card,.prod,.pd,.sum,.pay label,input,textarea,.qty button,.quick a{background:var(--glass);backdrop-filter:none;-webkit-backdrop-filter:none}
   /* Keep text crisp over the clear boxes */
   .card .cn,.card .cs,.card .cd,.card .cp,.pd .cat,.pd h3,.pd h1.pd-name,.pd .spec,.pd .bigprice,.pd .desc,.facts,.pd .ruo-note,.prod .pinfo,.prod .price,.sum,.pay label,.tabs a:not(.active),.quick a,.f label,.ruo,.hint{text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 10px rgba(0,0,0,.7)}
-  .tabs a.active{background:var(--gold)}
   .pay label:has(input:checked){background:rgba(40,32,12,.78)}
   .card .ph,.pd .ph{background:#0f0f10}
   header.site h1,header.site .tag,header.site .site-logo,h2,.note{text-shadow:0 1px 6px rgba(0,0,0,.9)}
@@ -265,9 +259,6 @@
   .quick a{background:rgba(12,12,13,.85);border:1.5px solid var(--gold);color:var(--gold-hi);font-weight:600;padding:8px 16px;box-shadow:0 0 12px rgba(212,175,55,.25)}
   .quick a.on{background:var(--gold);color:#111;text-shadow:none}
   .quick a:active,.quick a:hover{background:var(--gold);color:#111;text-shadow:none}
-  .tabs{background:rgba(12,12,13,.85);border:1.5px solid rgba(212,175,55,.55)}
-  .tabs a:not(.active){color:var(--gold-hi)}
-  .tabs a.active{box-shadow:0 0 14px rgba(212,175,55,.45)}
   .card{border:1.5px solid rgba(212,175,55,.35)}
   .card .more{display:inline-block;background:var(--gold);color:#111;font-weight:700;padding:5px 12px;border-radius:999px;text-shadow:none;box-shadow:0 0 10px rgba(212,175,55,.35)}
   .qty button{background:rgba(12,12,13,.9);border:1.5px solid var(--gold);color:var(--gold-hi);font-weight:700}
@@ -407,9 +398,6 @@
 
   /* ===== Hero header (mockup layout) ===== */
   .wrap{position:relative}
-  .wa-corner{position:absolute;top:10px;right:16px;z-index:5;display:flex;align-items:center;gap:8px;padding:7px 12px 7px 14px;border-left:1px solid rgba(212,175,55,.55);background:rgba(8,8,9,.55);color:#efe9dc;font:500 13px Inter,system-ui,sans-serif;text-decoration:none;text-shadow:0 1px 3px #000}
-  .wa-corner svg{width:22px;height:22px;color:#fff}
-  .wa-corner:hover,.wa-corner:focus-visible{color:var(--gold-hi)}
   .hero-cta{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:6px}
   .cta{flex:1 1 0;max-width:240px;min-width:150px;display:flex;align-items:center;justify-content:center;gap:10px;padding:14px 18px;border-radius:6px;font:700 15.5px Inter,system-ui,sans-serif;text-decoration:none;text-shadow:none;border:1.5px solid var(--gold);background:rgba(8,8,9,.82);color:#f3ecdc;box-shadow:0 6px 20px rgba(0,0,0,.45)}
   .cta svg{width:22px;height:22px;flex:none}
@@ -427,11 +415,6 @@
   @media (max-width:420px){ .social-line a{padding:4px 11px;font-size:13px} .cta{min-width:0;padding:13px 8px;gap:7px;font-size:14px} .cta svg{width:19px;height:19px} .wa-corner span{font-size:12px} }
 
   /* ===== Underline tabs ===== */
-  nav.tabs{display:flex;justify-content:center;align-items:center;gap:0;background:linear-gradient(rgba(10,10,11,.9),rgba(10,10,11,.78));border:none;border-top:1px solid rgba(212,175,55,.22);border-bottom:1px solid rgba(212,175,55,.22);border-radius:0;padding:4px 0;margin:22px -16px 6px;box-shadow:none}
-  nav.tabs a{flex:0 0 auto;min-width:120px;background:none !important;box-shadow:none !important;border-radius:0;padding:10px 18px 9px;font:600 22px Cinzel,Georgia,serif;letter-spacing:.04em;color:#8f887a !important;border-bottom:2px solid transparent;text-align:center}
-  nav.tabs a.active{color:#f3ecdc !important;border-bottom-color:var(--gold)}
-  nav.tabs .tdiv{width:1px;height:26px;background:rgba(212,175,55,.5);margin:0 22px}
-  @media (max-width:420px){ nav.tabs a{font-size:19px;min-width:104px} nav.tabs .tdiv{margin:0 10px} }
 
   /* ===== Catalog section headings: gold rule ===== */
   h2.sect{display:flex;align-items:center;gap:14px;width:100%;background:none;border:none;border-radius:0;padding:0;margin:30px 0 14px;font:600 24px Cinzel,Georgia,serif;letter-spacing:.03em;color:#f3ecdc;text-shadow:0 2px 8px #000}
@@ -439,11 +422,7 @@
   h2.sect::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--gold),rgba(212,175,55,.15))}
 
   /* ===== Brand logo ===== */
-  h1.brand{margin:0 auto;line-height:0}
-  h1.brand img{width:min(58vw,230px);height:auto;filter:drop-shadow(0 6px 18px rgba(0,0,0,.7))}
-  .brand-tag{margin:10px 0 18px;color:#f1ead9;font:600 12px Inter,system-ui,sans-serif;letter-spacing:.32em;text-transform:uppercase;text-shadow:0 1px 4px #000}
   .gate-logo{width:150px;height:auto;display:block;margin:0 auto 4px}
-  @media (max-width:420px){ .brand-tag{font-size:10.5px;letter-spacing:.24em} }
   @media (max-width:600px){
     .modal{padding:22px}
     .brand-name{font-size:20px}
@@ -452,10 +431,6 @@
   @media (max-width:360px){ .grid{grid-template-columns:1fr} }
 
   /* ===== Home page ===== */
-  nav.tabs a{min-width:0;flex:0 1 auto;font-size:18px;padding:10px 12px 9px}
-  nav.tabs .tdiv{margin:0 8px}
-  @media (max-width:520px){ nav.tabs a{font-size:15px;min-width:0;padding:9px 6px 8px;letter-spacing:.01em} nav.tabs .tdiv{margin:0 3px;height:20px} }
-  @media (max-width:350px){ nav.tabs a{font-size:13.5px;padding:9px 4px 8px} }
   .home-intro{text-align:center;margin:22px 0 8px}
   .home-intro .lead{font:600 19px/1.35 Cinzel,Georgia,serif;color:#f3ecdc;letter-spacing:.02em;text-shadow:0 2px 8px #000;margin-bottom:16px}
   .cta.home-shop{margin:0 auto;max-width:340px;font-size:17px;padding:16px 22px}
@@ -465,6 +440,7 @@
   .feat-grid.one .feat{grid-template-columns:minmax(0,320px) 1fr}
   .feat-ph{display:block;background:#0f0f10;line-height:0;position:relative;min-height:220px}
   .feat-ph .ph{position:absolute;inset:0;aspect-ratio:auto;border-radius:0;margin:0}
+  .feat-ph .vp{position:absolute;inset:0;height:auto}
   .feat-ph .ph img{width:100%;height:100%;object-fit:cover}
   .feat-body{padding:14px;display:flex;flex-direction:column;gap:6px;min-width:0}
   .feat-cat{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-hi)}
@@ -479,7 +455,7 @@
   .feat-acts{display:flex;gap:8px;flex-wrap:wrap}
   .feat-acts .cta{flex:1 1 110px;min-width:0;max-width:none;padding:11px 10px;font-size:14px}
   button.cta{cursor:pointer;font-family:Inter,system-ui,sans-serif}
-  @media (max-width:430px){ .feat,.feat-grid.one .feat{grid-template-columns:1fr} .feat-ph{min-height:0} .feat-ph .ph{position:static;aspect-ratio:4/3} }
+  @media (max-width:430px){ .feat,.feat-grid.one .feat{grid-template-columns:1fr} .feat-ph{min-height:0} .feat-ph .ph{position:static;aspect-ratio:4/3} .feat-ph .vp{position:relative;aspect-ratio:4/3} .feat-ph .vp.raw .ph{height:100%;aspect-ratio:auto} }
   .coa-hero{margin:22px 0 8px;padding:26px 18px 22px;text-align:center;border-radius:14px;border:2px solid var(--gold);
     background:radial-gradient(120% 90% at 50% 0%,rgba(212,175,55,.22),rgba(12,12,13,.9) 60%);box-shadow:0 0 30px rgba(212,175,55,.25)}
   .coa-hero-ic{width:58px;height:58px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#f0d487,#c39a38);color:#15110a;box-shadow:0 0 18px rgba(212,175,55,.45)}
@@ -531,7 +507,6 @@
     .bgart::before{display:none}
     .bgart::after{background:radial-gradient(75% 85% at 50% 35%,rgba(11,11,12,.35),rgba(11,11,12,.82)),url("images/bg-temple.jpg") center 30% / cover no-repeat}
     .wrap{max-width:1100px;padding-left:28px;padding-right:28px}
-    nav.tabs{margin-left:-28px;margin-right:-28px}
     .grid{grid-template-columns:repeat(auto-fit,minmax(230px,300px));justify-content:center;gap:16px}
     #panel-product,#panel-order,#panel-coa{max-width:760px;margin-left:auto;margin-right:auto}
     #panel-catalog > .note{text-align:center}
@@ -539,25 +514,7 @@
     .feat-grid,.why,.home-contact{max-width:1000px;margin-left:auto;margin-right:auto}
   }
 
-  /* ===== Product photo gallery ===== */
-  .gal-one{display:block;width:100%;max-width:420px;margin:0 auto;padding:0;border:0;background:none;cursor:zoom-in}
-  .gal-one .ph{margin-bottom:8px}
-  .gal{max-width:420px;margin:0 auto 14px}
-  .gal-view{position:relative}
-  .gal-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:10px;border:1px solid var(--line)}
-  .gal-track::-webkit-scrollbar{display:none}
-  .gal-slide{flex:0 0 100%;scroll-snap-align:center;padding:0;border:0;background:#0f0f10;cursor:zoom-in}
-  .gal-slide .ph,.pd .gal .ph{max-width:none;margin:0;border:0;border-radius:0}
-  .gal-nav{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:1.5px solid var(--gold);background:rgba(8,8,9,.75);color:var(--gold-hi);font:700 24px/1 Inter,sans-serif;cursor:pointer;display:grid;place-items:center;padding:0 0 3px}
-  .gal-nav.prev{left:8px} .gal-nav.next{right:8px}
-  .gal-cap{text-align:center;font-size:13px;color:var(--gold-hi);letter-spacing:.06em;text-transform:uppercase;margin:8px 0 6px}
-  .gal-cap:empty{margin:4px 0}
-  .gal-thumbs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-  .gal-th{width:84px;padding:0;border:1.5px solid var(--line);border-radius:8px;background:rgba(8,8,9,.8);overflow:hidden;cursor:pointer;color:var(--muted)}
-  .gal-th.on{border-color:var(--gold);color:var(--gold-hi)}
-  .gal-th .ph{aspect-ratio:1/1;margin:0;border:0;border-radius:0;max-width:none}
-  .gal-th .ph .none span{display:none}
-  .gal-th > span{display:block;font-size:10.5px;line-height:1.2;padding:4px 3px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* ===== Full-size photo ===== */
   .zoom{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 8px 0}
   .zoom img{max-width:100%;max-height:calc(100% - 64px);object-fit:contain}
   .zoom-bar{display:flex;align-items:center;gap:12px;justify-content:space-between;width:100%;max-width:720px;padding:12px 8px calc(12px + env(safe-area-inset-bottom,0px));color:#efe9dc;font-size:14px}
@@ -567,18 +524,13 @@
      Clean warm-white background, white cards, dark text, Spartan gold for buttons and accents.
      To go back to the dark poster look, delete this whole block. */
   :root{
-    --bg:#f6f4ef; --panel:#ffffff; --line:#e4ddcc; --text:#1d1b17; --muted:#6b6558;
+    --bg:#f7efe3; --panel:#ffffff; --line:#e4ddcc; --text:#1d1b17; --muted:#6b6558;
     --gold:#c19a35; --gold-hi:#8a6a1c; --good:#1e7a46; --warn:#a35c0b; --glass:#ffffff;
   }
   html,body{background:var(--bg)}
-  .bgart{background:radial-gradient(90% 55% at 50% 0%,rgba(212,175,55,.16),rgba(212,175,55,0) 70%),linear-gradient(#fbfaf6,var(--bg) 60%)}
+  .bgart{background:var(--bg)}
   .bgart::before,.bgart::after{display:none !important}
   *{text-shadow:none !important}
-  header.site.over{padding-top:44px}
-  h1.brand img{filter:drop-shadow(0 4px 10px rgba(138,106,28,.18))}
-  .brand-tag{color:var(--gold-hi)}
-  .wa-corner{background:#fff;border:1px solid var(--line);border-radius:999px;color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.06)}
-  .wa-corner svg{color:#1e7a46}
 
   /* Cards, panels and inputs: white with a soft shadow */
   .tabs,.card,.prod,.pd,.sum,.pay label,input,textarea,.qty button,.quick a,
@@ -599,10 +551,6 @@
   .card .soldout,.feat-price .soldout{color:#5b5547;border-color:#cfc6b0;background:#f3f0e8}
 
   /* Tabs */
-  nav.tabs{background:rgba(255,255,255,.85);border-top:1px solid var(--line);border-bottom:1px solid var(--line);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-  nav.tabs a{color:#7d7666 !important}
-  nav.tabs a.active{color:var(--text) !important;border-bottom-color:var(--gold)}
-  nav.tabs .tdiv{background:#d9d1bd}
 
   /* Outline buttons: white with gold border, dark-gold text */
   .cta{background:#fff;color:var(--text);border-color:var(--gold);box-shadow:0 2px 8px rgba(28,24,16,.08)}
@@ -637,23 +585,65 @@
   .btn-agree:disabled{background:#e4ddcc;color:#9a937f}
   .btn-decline{color:var(--gold-hi)}
 
-  /* ===== Top tabs (all pages): one row that swipes sideways on phones, Order button on the right ===== */
-  nav.tabs{display:flex !important;align-items:center;justify-content:space-between;gap:10px;padding:6px 12px !important;position:sticky;top:0;z-index:30;margin-top:14px}
-  nav.tabs .tabs-row{display:flex;align-items:center;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1 1 auto;min-width:0;scroll-behavior:smooth}
-  nav.tabs .tabs-row::-webkit-scrollbar{display:none}
-  nav.tabs .tabs-row > a:first-child{margin-left:auto}
-  nav.tabs .tabs-row > a:last-child{margin-right:auto}
-  nav.tabs .tabs-row a{flex:0 0 auto;min-width:0 !important;padding:10px 12px 8px !important;font:600 17px Cinzel,Georgia,serif !important;letter-spacing:.03em !important;white-space:nowrap;border-bottom:2px solid transparent}
-  nav.tabs .tabs-row a.active{border-bottom-color:var(--gold)}
-  nav.tabs a.tab-order{flex:0 0 auto;min-width:0 !important;display:inline-flex;align-items:center;gap:6px;padding:9px 16px !important;border-radius:999px !important;border:none !important;background:var(--gold) !important;color:#16130a !important;font:700 14px Inter,system-ui,sans-serif !important;letter-spacing:.02em !important;white-space:nowrap;box-shadow:0 4px 14px rgba(193,154,53,.35) !important}
-  nav.tabs a.tab-order::before{content:"";width:16px;height:16px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='20' r='1.5'/%3E%3Ccircle cx='18' cy='20' r='1.5'/%3E%3Cpath d='M2 3h3l2.6 12.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.6L21.5 7H6'/%3E%3C/svg%3E") center / contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='20' r='1.5'/%3E%3Ccircle cx='18' cy='20' r='1.5'/%3E%3Cpath d='M2 3h3l2.6 12.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.6L21.5 7H6'/%3E%3C/svg%3E") center / contain no-repeat}
-  nav.tabs a.tab-order.active{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--gold) !important}
-  @media (max-width:760px){
-    nav.tabs{padding:4px 8px !important;gap:6px}
-    nav.tabs .tabs-row{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);padding-right:18px}
-    nav.tabs .tabs-row a{font-size:15px !important;padding:10px 9px 8px !important}
-    nav.tabs a.tab-order{padding:8px 12px !important;font-size:13px !important}
-    nav.tabs .t-long{display:none}
+  /* ===== Ivory header and dark footer (all pages) ===== */
+  :root{--blk:#24211d;--gold-lt:#e0bd6c;--gold-ln:#b3924a;--gut:16px;--sand:#f2e6d5;--sand2:#e8d5ba;--disp:"EB Garamond",Georgia,serif;--metal:linear-gradient(180deg,#ddb958,#c79c33 60%,#b3872a)}
+  @media (min-width:980px){ :root{--gut:max(28px,calc(50vw - 640px))} }
+  .wrap{padding-top:0;padding-bottom:0}
+  .top{position:sticky;top:0;z-index:30;margin:0 calc(50% - 50vw);padding:8px var(--gut) 7px;background:#f8f1e7;color:var(--text);display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:2px 10px;border-bottom:1px solid #d9c7a8}
+  .top h1.brand{line-height:1}
+  .lockup{display:inline-flex;align-items:center;gap:9px;text-decoration:none;color:#8a6516;font:700 17px/1.08 Cinzel,Georgia,serif;letter-spacing:.05em}
+  .lockup img{width:auto;height:40px}
+  .lockup small{display:block;font-size:.82em;font-weight:600;letter-spacing:.06em}
+  .lockup .full{display:none}
+  .top-tag{grid-column:1 / -1;text-align:center;font:600 10.5px/1.5 Inter,system-ui,sans-serif;letter-spacing:.26em;text-transform:uppercase;color:#8a6516}
+  .top-wa{display:none}
+  .nav{display:contents}
+  .nav .tab-order{grid-row:1;grid-column:2;display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 16px;border-radius:14px;background:var(--metal);color:#15110a;font:700 14.5px Inter,system-ui,sans-serif;text-decoration:none;white-space:nowrap}
+  .nav .tab-order::before{content:"";width:17px;height:17px;background:currentColor;-webkit-mask:var(--cart) center / contain no-repeat;mask:var(--cart) center / contain no-repeat;--cart:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='20' r='1.5'/%3E%3Ccircle cx='18' cy='20' r='1.5'/%3E%3Cpath d='M2 3h3l2.6 12.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.6L21.5 7H6'/%3E%3C/svg%3E")}
+  .burger{grid-row:1;grid-column:3;width:44px;height:44px;margin-right:-8px;border:0;background:none;color:var(--text);cursor:pointer;display:grid;place-items:center}
+  .burger i,.burger i::before,.burger i::after{display:block;width:23px;height:2px;background:currentColor;transition:transform .2s}
+  .burger i{position:relative} .burger i::before,.burger i::after{content:"";position:absolute;left:0} .burger i::before{top:-7px} .burger i::after{top:7px}
+  .top.open .burger i{background:transparent} .top.open .burger i::before{transform:translateY(7px) rotate(45deg);background:var(--text)} .top.open .burger i::after{transform:translateY(-7px) rotate(-45deg);background:var(--text)}
+  .tabs-row a{color:var(--text);text-decoration:none;font:600 13px Inter,system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase}
+  .top :focus-visible{outline:2px solid #8a6516;outline-offset:3px}
+  footer.site :focus-visible{outline:2px solid var(--gold-lt);outline-offset:3px}
+  @media (max-width:979px){
+    .tabs-row{display:none;position:absolute;left:0;right:0;top:100%;background:#f8f1e7;padding:4px var(--gut) 14px;border-bottom:1px solid var(--gold-ln);box-shadow:0 14px 24px rgba(60,42,16,.16);max-height:calc(100dvh - 90px);overflow:auto}
+    .top.open .tabs-row{display:block}
+    .tabs-row a{display:block;padding:15px 2px;font-size:15px;border-top:1px solid #e3d5bd}
+    .tabs-row a:first-child{border-top:0}
+    .tabs-row a.active{color:#8a6516}
+  }
+  @media (min-width:980px){
+    .top{top:-155px;grid-template-columns:1fr auto;padding-top:0;padding-bottom:0;gap:0 24px;border:0}
+    .top h1.brand{grid-row:1;grid-column:1 / -1;height:122px;display:flex;align-items:flex-end;justify-content:center}
+    .top .lockup > *{display:none} .top .lockup .full{display:block;height:108px;width:auto}
+    .top-tag{grid-row:2;height:33px;padding-top:6px;font-size:12px}
+    .top-wa{position:absolute;top:18px;right:var(--gut);display:inline-flex;align-items:center;gap:7px;color:var(--text);font:600 14px Inter,system-ui,sans-serif;text-decoration:none}
+    .top-wa svg{width:20px;height:20px;color:#8a6516} .top-wa:hover{text-decoration:underline}
+    .nav{grid-row:3;grid-column:1 / -1;display:grid;grid-template-columns:1fr auto;align-items:center;gap:24px;border-top:1px solid #a99a80;border-bottom:1px solid #a99a80}
+    .burger,.tabs-row .m-only{display:none}
+    .tabs-row{padding-left:90px;display:flex;justify-content:center;gap:clamp(18px,2.7vw,40px)}
+    .tabs-row a{padding:16px 0 12px;border-bottom:3px solid transparent;white-space:nowrap}
+    .tabs-row a:hover{color:#8a6516} .tabs-row a.active{border-bottom-color:#a37b22}
+    .nav .tab-order{grid-row:auto;grid-column:auto;min-height:38px;padding:0 20px;margin:6px 0}
+  }
+  .panel:not(#panel-home):not(#panel-product){padding-top:12px}
+  footer.site{margin:64px calc(50% - 50vw) 0;padding:30px var(--gut) 34px;border:0;background:var(--blk);color:#d9d2c3;font-size:13.5px;line-height:1.55;text-align:left;display:grid;gap:20px}
+  body:has(.bar:not(.hidden)) footer.site{padding-bottom:120px}
+  footer.site p{margin:0}
+  footer.site a{color:#f4efe4}
+  footer.site .lockup{color:var(--gold-lt)}
+  .foot-links{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:4px 22px;margin:0}
+  footer.site .foot-links a{font:600 13px Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;padding:7px 0}
+  footer.site .foot-links a:hover{color:var(--gold-lt)}
+  footer.site .social-line.foot{justify-content:flex-start;margin:0 0 0 -16px}
+  footer.site .social-line a{border-color:#4a4030} footer.site .social-line svg{color:var(--gold-lt)}
+  .foot-end{display:grid;gap:4px;border-top:1px solid var(--gold-ln);padding-top:18px}
+  @media (min-width:980px){
+    footer.site{grid-template-columns:auto 1fr auto;align-items:center;gap:22px 44px}
+    .foot-links{justify-content:center}
+    .foot-end{grid-column:1 / -1;grid-template-columns:1fr auto auto;gap:32px}
   }
 
   /* ===== COA previews (page 1 of each certificate, made by tools/build-pages.mjs) ===== */
@@ -759,14 +749,10 @@
 
   /* ===== Home page ===== */
   body{overflow-x:clip}
-  header.site.over{padding-top:0;margin-bottom:0}
-  h1.brand img{width:auto;height:118px}
-  nav.tabs{margin-top:10px}
-  @media (max-width:760px){ .wrap{padding-top:12px} h1.brand img{height:96px} .wa-corner span{display:none} .wa-corner{padding:8px} }
   /* full-width stripe whose content still lines up with the page */
   .band{margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);padding-left:calc(50vw - 50%);padding-right:calc(50vw - 50%)}
   .h-notice{background:var(--text);color:#fff;text-align:center;font-weight:600;font-size:14.5px;padding-top:10px;padding-bottom:10px}
-  .hero{display:grid;background:#e9e5dd;overflow:hidden}
+  .hero{display:grid;background:#e8d5ba;overflow:hidden}
   .hero-txt{display:grid;justify-items:start;align-content:center;gap:16px;padding:26px 0 30px}
   .hero h2,.h-coa h2,.h-end h2{display:block;background:none;border:0;padding:0;margin:0;color:var(--text);font:700 30px/1.15 Cinzel,Georgia,serif;letter-spacing:.005em;text-wrap:balance}
   .hero h2{font-size:clamp(31px,3.7vw,50px);line-height:1.08}
@@ -783,6 +769,7 @@
   .hero-pics .ph img{transition:transform .5s}
   .hero-pics .ph .none img{object-fit:contain;width:56px;height:auto}
   .hero-pics a:hover .ph img{transform:scale(1.03)}
+  .hero-pics .vp > span,.feat-ph .vp > span,.area .vp > span,.deal-pics .vp > span{transition:transform .5s cubic-bezier(.2,.7,.2,1)} .hero-pics a:hover .vp > span,.feat-ph:hover .vp > span,.area:hover .vp > span{transform:translateX(-50%) scale(1.03)}
   .h-sec{margin-top:44px}
   .h-sec h2.sect{margin-top:0}
   .h-lead{color:#4f4a3f;font-size:15.5px;margin:-4px 0 14px;max-width:65ch}
@@ -798,6 +785,7 @@
   .deal{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 1px 2px rgba(28,24,16,.05),0 6px 18px rgba(28,24,16,.06)}
   .deal-pics{display:flex;gap:2px;height:170px;position:relative;background:#cfcacb}
   .deal-pics .ph{flex:1;min-width:0;aspect-ratio:auto;height:100%}
+  .deal-pics .vp{flex:1;min-width:0}
   .deal-pics .off-tag{position:absolute;left:12px;top:12px}
   .deal-b{display:flex;flex-direction:column;gap:6px;padding:14px 16px 16px;flex:1}
   .deal-b h3{font:700 18px/1.25 Inter,system-ui,sans-serif;color:var(--text)}
@@ -817,7 +805,8 @@
   .areas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .area{display:block;border-radius:12px;overflow:hidden;text-decoration:none;color:var(--text);background:#fff;border:1px solid var(--line)}
   .area .ph{aspect-ratio:3/2}
-  .area > span{display:block;padding:10px 12px 12px;font-weight:600;font-size:15px;line-height:1.3}
+  .area .vp{aspect-ratio:3/2;height:auto}
+  .area > span:not(.vp){display:block;padding:10px 12px 12px;font-weight:600;font-size:15px;line-height:1.3}
   .area small{display:block;font-weight:400;font-size:13.5px;color:var(--muted)}
   .area .ph .none span{display:none}
   .area:hover{border-color:var(--gold)}
@@ -877,7 +866,156 @@
     .feat-grid,.why{max-width:none}
   }
   @media (max-width:430px){ .hero-btns .cta{flex:1 1 auto;padding:14px 12px} }
-  @media (prefers-reduced-motion:reduce){ .hero-pics .ph img{transition:none} }
+  @media (prefers-reduced-motion:reduce){ .hero-pics .ph img,.vp > span{transition:none !important} }
+
+  /* ===== Product page (owner's second concept, "Ivory Edition", 2026-12-23) =====
+     Name band, then three panels: price and Add to order, the vial, the lot. */
+  @media (min-width:980px){ #panel-product{max-width:none} }
+  html:has(#panel-product.active),body:has(#panel-product.active),body:has(#panel-product.active) .bgart{background:var(--sand)}
+  .sp{margin:0 calc(50% - 50vw)}
+  .sp-band{container-type:inline-size;background:var(--sand2);padding:12px var(--gut) 14px}
+  .sp-name{margin:0;text-align:center;color:#191713;font:600 58px/1.05 var(--disp);font-size:min(62px,calc(91cqw / var(--w)));font-variant-numeric:lining-nums;letter-spacing:.005em;white-space:nowrap}
+  .sp-spec{display:flex;align-items:center;gap:14px;margin:4px 0 0;font:italic 500 20px/1.3 var(--disp);font-variant-numeric:lining-nums;letter-spacing:.02em}
+  .sp-spec::before,.sp-spec::after{content:"";flex:1;height:1px;background:#4a4234}
+  .sp-photo{position:relative;height:290px}
+  .sp-photo > button{display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:zoom-in}
+  /* the vial: cut out and set on one warm studio backdrop (.vp), or, until a new photo is cut out, the photo itself warmed to match (.vp.raw) */
+  .vp{position:relative;isolation:isolate;display:block;width:100%;height:100%;overflow:hidden;background:
+    radial-gradient(70% 90% at 26% 30%,rgba(255,240,220,.3),rgba(255,240,220,0)),linear-gradient(180deg,rgba(60,42,28,.2),rgba(60,42,28,0) 45%),linear-gradient(180deg,#a99683 0 58%,#b5a28f 74%,#c4b29e)}
+  .vp > span{position:absolute;left:50%;bottom:5%;height:86%;transform:translateX(-50%)}
+  .vp > span img{position:relative;display:block;height:100%;width:auto;max-width:none}
+  .vp > span::before{content:"";position:absolute;left:38%;bottom:1.5%;width:235%;height:34%;transform-origin:0 100%;transform:skewX(-62deg);background:linear-gradient(90deg,rgba(48,32,20,.62),rgba(48,32,20,.3) 45%,rgba(48,32,20,0));filter:blur(9px)}
+  .vp > span::after{content:"";position:absolute;z-index:-1;left:-3%;right:-6%;bottom:-1.5%;height:5%;border-radius:50%;background:rgba(40,26,16,.6);filter:blur(4px)}
+  .vp.raw .ph{aspect-ratio:auto;height:100%;border-radius:0} .vp.raw::after{content:"";position:absolute;inset:0;background:#ecd8bd;mix-blend-mode:multiply}
+  .sp-more{position:absolute;left:var(--gut);bottom:14px;display:grid;gap:8px}
+  .sp-more button{width:44px;height:56px;padding:0;border:1px solid #e8d5ba;border-radius:4px;background:#fff;overflow:hidden;cursor:zoom-in}
+  .sp-more .ph{aspect-ratio:auto;height:100%} .sp-more .ph .none span{display:none}
+  .sp :focus-visible{outline:3px solid #8a6516;outline-offset:3px} .sp-photo > button:focus-visible{outline-offset:-5px}
+  .sp-buy{padding:16px var(--gut) 18px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 16px}
+  .sp-buy .prate.big{margin:0;font-size:16px;color:var(--text);gap:7px} .sp-buy .prate.big svg{width:22px;height:22px;color:#a37b22}
+  .sp-buy .p{font:600 42px/1 var(--disp);font-variant-numeric:lining-nums;color:#191713} .sp-buy .p .was{font-size:.55em;color:#5b5140}
+  .sp-buy .b{grid-column:1 / -1;margin-top:14px}
+  .sp-buy .addrow{margin:0;align-items:stretch}
+  .sp-buy .qty{background:#fbf6ed;color:#191713;border:1px solid #c5b18d;border-radius:10px;gap:0}
+  .sp-buy .qty button{width:44px;height:50px;border:0;background:none;color:#191713;font-size:21px}
+  .sp-buy .qty span{font-size:17px;font-variant-numeric:tabular-nums}
+  .sp-buy .addbtn{min-height:50px;border-radius:10px;background:var(--metal);color:#15110a;font-size:17px;font-weight:700;box-shadow:0 2px 6px rgba(90,62,12,.28)}
+  .sp-buy .addbtn:not(:disabled):hover{filter:brightness(1.06)}
+  .sp-buy .addbtn:disabled{background:none;border:1.5px solid #6b6152;color:var(--text);opacity:1;box-shadow:none}
+  .sp-buy .ruo-note{font-size:13px;color:#4a4234;text-align:center;margin:10px 0 0}
+  .sp-lot{background:var(--blk);color:#f3eadb;padding:14px var(--gut);display:grid;grid-template-columns:auto 1fr;gap:3px 20px;align-items:center}
+  .sp-lot h2{display:none}
+  .sp-lot strong{font:500 40px/1 var(--disp);font-variant-numeric:lining-nums}
+  .sp-lot strong + em{grid-column:1;font-style:normal;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;text-align:center}
+  .sp-lot > div{grid-column:2;grid-row:1 / 3;border-left:1px solid var(--gold-ln);padding-left:20px;font-size:15px;line-height:1.6}
+  .sp-lot.none{display:block} .sp-lot.none > div{border:0;padding:0}
+  .sp-link{color:inherit;font-weight:500;text-decoration:none;border-bottom:1.5px solid currentColor;white-space:nowrap}
+  .sp-link:hover{border-bottom-width:2.5px}
+  .sp-deal{display:block;margin:14px var(--gut) 0;padding:12px 16px;border-radius:6px;background:#ecd6a4;color:var(--text);font-weight:600;font-size:14.5px;line-height:1.5;text-decoration:none}
+  .sp-deal:hover{text-decoration:underline}
+  .sp-h{border-radius:0 !important;display:flex;align-items:center;gap:18px;background:none;border:0;padding:0;margin:0;font:600 19px/1.25 Cinzel,Georgia,serif;letter-spacing:.14em;text-transform:uppercase;text-align:center;color:var(--text)}
+  .sp-h::before,.sp-h::after{content:"";flex:1;height:1px;background:var(--gold-ln)}
+  .sp-in{padding:0 var(--gut)}
+  .sp-glance{padding-top:24px;padding-bottom:22px}
+  .sp-glance .nm{font:600 24px/1.2 var(--disp);font-variant-numeric:lining-nums;margin:10px 0 6px}
+  .sp-items{display:grid;grid-template-columns:1fr 1fr;margin:0;border-top:1px solid #cdb892;border-bottom:1px solid #cdb892}
+  .sp-items div{padding:11px 8px;text-align:center;font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+  .sp-items div:nth-child(even){border-left:1px solid #cdb892} .sp-items div:nth-child(n+3){border-top:1px solid #cdb892}
+  .sp-items div:last-child:nth-child(odd){grid-column:1 / -1}
+  .sp-items dt,.sp-items dd{display:inline;margin:0} .sp-items dt{font-weight:700}
+  .sp-test{text-align:center;font-size:14.5px;line-height:1.9;margin-top:10px}
+  .sp-test .sp-link{display:inline-block;line-height:1.35}
+  .sp-form{font-size:15px;color:#5b5140;margin-top:10px}
+  .sp-about{border-top:1px solid #cdb892;padding:26px 0 8px;display:grid;gap:18px}
+  .sp-about .pd-lead{font-size:18px;line-height:1.6;color:var(--text);max-width:62ch}
+  .sp .pd-brief a,.sp .pd-more a,.sp .pd-lot{color:#6d4f0e}
+  .sp-about .pd-brief{margin:0;padding:0;border:0;background:none;max-width:62ch}
+  .sp-about .pd-brief p{font-size:16px;line-height:1.65;color:#3d3930;margin:0 0 8px}
+  .sp-about .pd-brief a{font-size:15px}
+  .sp-about .pd-research{max-width:62ch;margin:0;align-self:start}
+  .sp-more-t{display:grid;gap:26px;padding:10px 0 6px}
+  .sp-more-t:empty{display:none}
+  .sp-more-t .pd-more{margin:0;font-size:16px;line-height:1.65;max-width:680px;min-width:0}
+  .sp-more-t .pd-more h2{font-size:19px;margin:26px 0 8px}
+  .sp-more-t .pd-aka{font-size:14.5px}
+  .sp-more-t .pd-faq{border-top:1px solid var(--gold-ln)}
+  .sp-more-t .pd-faq details{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;margin:0;padding:0}
+  .sp-more-t .pd-faq summary{list-style:none;display:flex;justify-content:space-between;gap:16px;padding:15px 0}
+  .sp-more-t .pd-faq summary::-webkit-details-marker{display:none}
+  .sp-more-t .pd-faq summary::after{content:"+";font:400 24px/1 Inter,sans-serif;color:var(--gold-hi)}
+  .sp-more-t .pd-faq details[open] summary::after{content:"\2212"}
+  .sp-more-t .pd-faq details p{margin:0 0 16px;color:#4f4a3f}
+  .pd-cert{align-self:start;min-width:0} .pd-cert:empty{display:none}
+  .pd-cert .pd-lots-k{font:600 19px/1.3 Inter,system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--text);margin-bottom:10px}
+  .pd-cert .pd-lot{margin-top:8px;padding:12px 14px;border-color:#d9cdb4}
+  .pd-also{padding-top:34px}
+  .pd-also .pcs{margin-top:20px}
+  @media (max-width:699px){
+    .pd-also .pcs{gap:0 14px} .pd-also .pc{display:grid;grid-template-columns:54px minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:0 10px;padding:14px 0;border-top:1px solid #dccfae}
+    .pd-also .pc:nth-child(-n+2){border-top:0}
+    .pd-also .pc-ph{grid-row:1 / 4;align-self:start} .pd-also .pc-n{margin:0;font-size:15px} .pd-also .pc-b{padding-top:6px;min-height:0;gap:4px} .pd-also .pc-pr{font-size:18px} .pd-also .pc-add{padding:0 12px;min-height:40px} .pd-also .pc-tag{display:none}
+  }
+  @media (min-width:700px){ .sp-photo{height:400px} }
+  @media (min-width:980px){
+    .sp-band{display:flex;align-items:center;gap:clamp(28px,4vw,60px);padding-top:16px;padding-bottom:16px}
+    .sp-name{flex:none;font-size:min(116px,calc(64cqw / var(--w)))}
+    .sp-spec{flex:1;margin:0;font-size:29px;gap:32px;white-space:nowrap;align-self:stretch}
+    .sp-spec::before{flex:none;width:1px;height:76%;margin-right:8px}
+    .sp-three{display:grid;grid-template-columns:calc(var(--gut) + min(390px,27vw)) minmax(0,1fr) calc(var(--gut) + min(310px,25vw));height:clamp(400px,calc(100vh - 470px),520px)}
+    .sp-photo{height:auto;min-height:0} .sp-more{left:16px}
+    .sp-buy{order:-1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:24px clamp(16px,2.2vw,32px) 24px var(--gut);background:linear-gradient(90deg,#ecdcc3,#f0e3cf);border-right:3px solid #f6ecdc}
+    .sp-buy .v:empty{display:none} .sp-buy .prate.big{font-size:19px} .sp-buy .prate.big svg{width:27px;height:27px} .sp-buy .prate.big span{font-size:15px}
+    .sp-buy .p{font-size:76px;margin:22px 0 26px} .sp-buy .b{width:100%;max-width:440px;margin:0}
+    .sp-buy .addbtn{white-space:nowrap;padding:14px 10px} .sp-buy .qty button{height:56px;width:clamp(34px,3.2vw,44px)} .sp-buy .addbtn{min-height:56px;font-size:18px} .sp-buy .ruo-note{text-align:left;margin-top:20px}
+    .sp-lot,.sp-lot.none{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:0;padding:24px var(--gut) 24px 28px}
+    .sp-lot h2{display:block;background:none;border:0;padding:0;margin:0 0 20px;color:inherit;font:500 16px Inter,system-ui,sans-serif;letter-spacing:.17em;text-transform:uppercase;white-space:nowrap}
+    .sp-lot strong{font-size:78px} .sp-lot strong + em{font-size:17px;margin-top:8px}
+    .sp-lot > div,.sp-lot.none > div{border:0;border-top:1px solid var(--gold-ln);margin-top:22px;padding:20px 8px 0;font-size:18.5px;line-height:1.5;min-width:220px;max-width:320px} .sp-lot > div .sp-link{display:inline-block;margin-top:12px}
+    .sp-lot.none > div{margin-top:0}
+    .sp-deal{margin:16px var(--gut) 0;text-align:center}
+    .sp-glance{margin:16px var(--gut) 0;padding:16px 0;background:#ecdcc3;border:1px solid #dcc8a6;display:flex;flex-wrap:wrap;align-items:center;row-gap:10px}
+    .sp-glance{overflow:hidden} .sp-glance > *{padding:0 clamp(12px,1.25vw,18px);margin-left:-1px !important} .sp-glance > * + *{border-left:1px solid var(--gold-ln)}
+    .sp-glance .sp-h{font-size:18px;letter-spacing:.12em} .sp-glance .sp-h::before,.sp-glance .sp-h::after{display:none}
+    .sp-glance .nm{margin:0;font-size:26px;line-height:1.1}
+    .sp-items{display:flex;border-top:0;border-bottom:0;flex-wrap:wrap} .sp-items div,.sp-items div:nth-child(n){border:0;padding:0;font-size:14.5px} .sp-items div + div::before{content:"·";margin:0 7px;color:#8a6516}
+    .sp-test{margin:0;font-size:14.5px;line-height:1.5;text-align:left} .sp-test .sp-link{margin-left:12px}
+    .sp-about{border:0;grid-template-columns:1fr 1fr;gap:64px;padding:36px 0 16px} .sp-about .pd-lead{font-size:20px}
+    .sp-more-t{grid-template-columns:minmax(0,1fr) 400px;gap:64px}
+    .pd-also .pc-ph .vp{aspect-ratio:5/3}
+    .pd-also{padding-top:44px} .sp-h{font-size:25px}
+  }
+
+  /* ===== Shop cards ===== */
+  .shop-h{font:700 clamp(30px,3.6vw,46px)/1.1 Cinzel,Georgia,serif;letter-spacing:.005em;color:var(--text);background:none;border:0;padding:0;margin:26px 0 6px}
+  .shop-x{color:#4f4a3f;font-size:16px;max-width:60ch}
+  .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:18px -16px 18px;padding:2px 16px}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none;min-height:42px;padding:0 16px;border-radius:999px;border:1px solid #d9d1bd;background:#fff;color:var(--text);font:600 14.5px Inter,system-ui,sans-serif;cursor:pointer}
+  .chip:hover{border-color:var(--gold)}
+  .chip[aria-pressed=true]{background:var(--text);border-color:var(--text);color:#fff}
+  .chip:focus-visible,.pc a:focus-visible,.pc button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .pcs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 12px}
+  .pc{display:flex;flex-direction:column;min-width:0;position:relative}
+  .pc-ph{display:block;border-radius:3px;overflow:hidden;position:relative}
+  .pc-ph .vp{aspect-ratio:4/5} .pc-ph .vp > span{height:74%;bottom:8%;transition:transform .5s cubic-bezier(.2,.7,.2,1)} .pd-also .pc-ph .vp > span{height:87%;bottom:6%}
+  .pc-ph .ph{aspect-ratio:4/5;background:none}
+  .pc-ph .ph img{transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+  .pc-ph .ph .none img{object-fit:contain;width:56px;height:auto}
+  .pc:hover .pc-ph .ph img{transform:scale(1.045)} .pc:hover .vp > span{transform:translateX(-50%) scale(1.03)}
+  .pc-tag{position:absolute;left:10px;top:10px;font:600 12.5px/1 Inter,system-ui,sans-serif;padding:7px 11px;border-radius:999px;background:var(--text);color:#fff}
+  .pc-tag.sale{background:#9a2f1c} .pc-tag.in{background:var(--gold);color:#16130a}
+  .pc-n{font:600 20px/1.15 var(--disp);color:var(--text);text-decoration:none;margin-top:12px;overflow-wrap:break-word}
+  .pc-n::after{content:"";position:absolute;inset:0}
+  .pc-n span{display:block;font:400 14px/1.4 Inter,system-ui,sans-serif;color:var(--muted);margin-top:2px}
+  .pc .prate{margin:5px 0 0}
+  .pc-b{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:10px;min-height:52px}
+  .pc-pr{font:600 22px var(--disp);color:var(--text);font-variant-numeric:lining-nums}
+  .pc-add{position:relative;z-index:1;min-height:42px;padding:0 22px;border-radius:999px;border:1.5px solid #a37b22;background:#fbf5ea;color:var(--text);font:600 14.5px Inter,system-ui,sans-serif;cursor:pointer;transition:background .15s}
+  .pc-add:hover{background:var(--blk);color:#fff}
+  @media (min-width:700px){ .pcs{grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 20px} .pc-n{font-size:24px} .pc-pr{font-size:27px} }
+  @media (min-width:980px){ .chips{margin-left:0;margin-right:0;padding-left:0;padding-right:0;flex-wrap:wrap} .pcs{grid-template-columns:repeat(4,minmax(0,1fr))} }
+  @media (max-width:979px) and (min-width:700px){ .pd-also .pc:nth-child(4){display:none} }
+  @media (prefers-reduced-motion:reduce){ .pc-ph .ph img,.pc-ph .vp > span{transition:none} }
 
   /* ===== Customer ratings (home) =====
      Stars only, no written comments. Customers rate packaging, shipping and service;
@@ -997,25 +1135,26 @@
 <div class="bgart" aria-hidden="true"></div>
 
 <div class="wrap">
-  <a class="wa-corner wa-link" href="https://wa.me/12089571737" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.8a8.5 8.5 0 0 1-12.7 7.4L3.5 20.5l1.4-4.1A8.5 8.5 0 1 1 20.5 11.8z"/><path d="M9 8.6c.2-.4.5-.4.8-.4h.4c.2 0 .4 0 .5.4l.6 1.4c.1.2 0 .4-.1.6l-.5.6c-.1.1-.1.3 0 .5.6 1 1.4 1.8 2.4 2.3.2.1.4.1.5 0l.6-.7c.2-.2.4-.2.6-.1l1.4.7c.2.1.3.3.3.5v.4c0 .5-.3 1-.8 1.2-.6.2-1.4.3-2.6-.2-1.6-.7-3-2.1-3.8-3.6-.5-1-.6-1.8-.4-2.6z" fill="currentColor" stroke="none"/></svg><span>WhatsApp Support</span></a>
-  <header class="site over">
-    <h1 class="brand"><img src="images/logo.png" alt="Spartan Biolabs" width="640" height="647"></h1>
-    <div class="brand-tag">Precision. Verification. Research.</div>
+  <header class="top" id="top">
+    <h1 class="brand"><a class="lockup" href="/" aria-label="Spartan Biolabs home"><img class="full" src="images/logo.png" alt="" width="640" height="647"><img src="images/helmet-192.png" alt="" width="192" height="192"><span>Spartan<small>Biolabs</small></span></a></h1>
+    <div class="top-tag">Precision. Verification. Research.</div>
+    <a class="top-wa wa-link" href="https://wa.me/12089571737" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.8a8.5 8.5 0 0 1-12.7 7.4L3.5 20.5l1.4-4.1A8.5 8.5 0 1 1 20.5 11.8z"/><path d="M9 8.6c.2-.4.5-.4.8-.4h.4c.2 0 .4 0 .5.4l.6 1.4c.1.2 0 .4-.1.6l-.5.6c-.1.1-.1.3 0 .5.6 1 1.4 1.8 2.4 2.3.2.1.4.1.5 0l.6-.7c.2-.2.4-.2.6-.1l1.4.7c.2.1.3.3.3.5v.4c0 .5-.3 1-.8 1.2-.6.2-1.4.3-2.6-.2-1.6-.7-3-2.1-3.8-3.6-.5-1-.6-1.8-.4-2.6z" fill="currentColor" stroke="none"/></svg>WhatsApp</a>
+    <button type="button" class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="tabsRow"><i></i></button>
+    <nav class="nav" aria-label="Store pages">
+      <div class="tabs-row" id="tabsRow">
+        <a href="#home" data-tab="home" class="active">Home</a>
+        <a href="/products/" data-tab="catalog">Shop</a>
+        <a href="#coa" data-tab="coa">COA Library</a>
+        <a href="/research/" data-tab="research">Research</a>
+        <a href="#reviews" data-tab="reviews">Reviews</a>
+        <a href="/about/" data-tab="about">About</a>
+        <a href="/faq/" data-tab="faq">FAQ</a>
+        <a href="/shipping/" data-tab="shipping">Shipping &amp; Payment</a>
+        <a class="wa-link m-only" href="https://wa.me/12089571737" target="_blank" rel="noopener">WhatsApp us</a>
+      </div>
+      <a href="#order" data-tab="order" id="orderTab" class="tab-order">Order</a>
+    </nav>
   </header>
-
-  <nav class="tabs" aria-label="Store pages">
-    <div class="tabs-row" id="tabsRow">
-      <a href="#home" data-tab="home" class="active">Home</a>
-      <a href="/products/" data-tab="catalog">Shop</a>
-      <a href="#coa" data-tab="coa">COA Library</a>
-      <a href="/research/" data-tab="research">Research</a>
-      <a href="#reviews" data-tab="reviews">Reviews</a>
-      <a href="/about/" data-tab="about">About</a>
-      <a href="/faq/" data-tab="faq">FAQ</a>
-      <a href="/shipping/" data-tab="shipping">Shipping<span class="t-long"> &amp; Payment</span></a>
-    </div>
-    <a href="#order" data-tab="order" id="orderTab" class="tab-order">Order</a>
-  </nav>
 
   <!-- ===== HOME =====
        data-h marks wording the owner can change in Admin > Home (what's here is the original);
@@ -1367,14 +1506,14 @@
 
   <!-- ===== CATALOG (Shop) ===== -->
   <section class="panel" id="panel-catalog">
-    <p class="note" style="margin-top:14px">Every peptide lot is third-party tested. COA included with each order. Tap any product for details.</p>
+    <h2 class="shop-h" data-h="shopT">The catalog</h2>
+    <p class="shop-x" data-h="shopX">Every peptide lot is third-party tested, and its COA comes with your order.</p>
     <a class="deal-link" id="shopDeals" href="/#deals" hidden>Deals are on right now. See them →</a>
     <div id="catalog"></div>
   </section>
 
   <!-- ===== PRODUCT PAGE ===== -->
   <section class="panel" id="panel-product">
-    <a href="/products/" class="back">← Back to shop</a>
     <div id="productView"></div>
   </section>
 
@@ -1458,11 +1597,12 @@
   </section>
 
   <footer class="site">
-    <p>Every Spartan Biolabs peptide lot is independently verified by a third-party laboratory.</p>
-    <p><a class="wa-link" href="https://wa.me/12089571737" target="_blank" rel="noopener">WhatsApp: <span class="wa-num">+1 (208) 957-1737</span></a></p>
+    <a class="lockup" href="/" aria-label="Spartan Biolabs home"><img src="images/helmet-192.png" alt="" width="192" height="192"><span>Spartan<small>Biolabs</small></span></a>
+    <nav class="foot-links" aria-label="More pages"><a href="/products/">Shop</a><a href="/#coa">COA Library</a><a href="/research/">Research</a><a href="/#reviews">Reviews</a><a href="/about/">About</a><a href="/faq/">FAQ</a><a href="/shipping/">Shipping &amp; payment</a></nav>
     <div class="social-line foot"><a href="https://www.instagram.com/Spartan.bio.labs" target="_blank" rel="noopener" aria-label="Spartan Biolabs on Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg><span>Instagram</span></a><a href="https://www.tiktok.com/@spartanblabs" target="_blank" rel="noopener" aria-label="Spartan Biolabs on TikTok"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 3c.3 2.3 1.7 3.9 4 4.1v3.1c-1.5.1-2.9-.4-4-1.2v6.3c0 3.4-2.6 5.7-5.8 5.7-3.1 0-5.6-2.5-5.6-5.6 0-3.5 3.1-6 6.6-5.4v3.3c-1.6-.4-3.3.7-3.3 2.2 0 1.3 1 2.3 2.3 2.3 1.4 0 2.4-1 2.4-2.6V3h3.4z"/></svg><span>TikTok</span></a><a href="https://linktr.ee/spartanbiolabs.info" target="_blank" rel="noopener" aria-label="All Spartan Biolabs links on Linktree"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 13.5V21"/><path d="M12 3v7"/><path d="M5.5 5.5 12 10l6.5-4.5"/><path d="M4 11h16"/><path d="M5.5 16.5 12 12l6.5 4.5"/></svg><span>Linktree</span></a></div>
-    <nav class="foot-links" aria-label="More pages"><a href="/products/">Shop</a><a href="/research/">Research</a><a href="/about/">About</a><a href="/faq/">FAQ</a><a href="/shipping/">Shipping &amp; payment</a></nav>
-    <p style="font-size:11px;color:#555;margin-top:10px">Research Use Only. Not for human or veterinary use.</p>
+    <div class="foot-end"><p>Every Spartan Biolabs peptide lot is independently verified by a third-party laboratory.</p>
+      <p><a class="wa-link" href="https://wa.me/12089571737" target="_blank" rel="noopener">WhatsApp: <span class="wa-num">+1 (208) 957-1737</span></a></p>
+      <p>Research use only. Not for human or veterinary use.</p></div>
   </footer>
 </div>
 
@@ -1722,31 +1862,50 @@ function rateTag(id, big){
     ? `<a class="prate big" href="#reviews" aria-label="${label}">${star}<b>${r.avg.toFixed(1)}</b><span>${r.n} verified review${r.n === 1 ? "" : "s"}</span></a>`
     : `<div class="prate" aria-label="${label}">${star}<b>${r.avg.toFixed(1)}</b><span>(${r.n})</span></div>`;
 }
-function renderCatalog(){
-  $("catalog").innerHTML = CATEGORIES.map(cat => {
-    const items = PRODUCTS.filter(p => p.cat === cat);
-    if (!items.length) return "";
-    return `<h2 class="sect">${esc(cat)}</h2><div class="grid">` + items.map(p => `
-      <a class="card ${qty[p.id] ? "in" : ""}" href="${pUrl(p.id)}">
-        ${photo(p)}
-        <div class="cn">${esc(p.name)}</div>
-        <div class="cs">${esc(p.spec)}</div>
-        ${rateTag(p.id)}
-        <div class="cd">${esc(p.desc)}</div>
-        <div class="cp"><span class="price">${priceHtml(p)}</span>${p.soon ? `<span class="soldout soon">Coming soon</span>` : p.soldOut ? `<span class="soldout">Sold out</span>` : qty[p.id] ? `<span class="badge">${qty[p.id]} in order</span>` : `<span class="more">View →</span>`}</div>
-      </a>`).join("") + `</div>`;
-  }).join("");
+// one product in the shop grid and under "More from the catalog" (static copy: card() in tools/build-pages.mjs)
+function prodCard(p){
+  const tag = p.soon ? ["", "Coming soon"] : p.soldOut ? ["", "Sold out"] : qty[p.id] ? ["in", `${qty[p.id]} in order`] : p.price < p.list ? ["sale", `Save ${money(cents(p.list - p.price))}`] : null;
+  return `<article class="pc">
+    <a class="pc-ph" href="${pUrl(p.id)}" tabindex="-1" aria-hidden="true">${vialPic(p)}${tag ? `<span class="pc-tag ${tag[0]}">${tag[1]}</span>` : ""}</a>
+    <a class="pc-n" href="${pUrl(p.id)}">${esc(p.name)}<span>${esc(p.spec)}</span></a>
+    ${rateTag(p.id)}
+    <div class="pc-b"><span class="pc-pr">${priceHtml(p)}</span>${canBuy(p) ? `<button type="button" class="pc-add" data-add="${esc(p.id)}" aria-label="Add ${esc(p.name + " " + p.spec)} to order">Add</button>` : ""}</div>
+  </article>`;
 }
+let shopCat = "";                                    // research area picked in the shop ("" = all)
+function renderCatalog(){
+  const cats = CATEGORIES.filter(c => PRODUCTS.some(p => p.cat === c));
+  if (!cats.includes(shopCat)) shopCat = "";
+  setHtml($("catalog"), `<div class="chips" role="group" aria-label="Research area">${["", ...cats].map(c => `<button type="button" class="chip" data-cat="${esc(c)}" aria-pressed="${c === shopCat}">${c ? esc(c) : "All"}</button>`).join("")}</div>
+    <div class="pcs">${cats.filter(c => !shopCat || c === shopCat).flatMap(c => PRODUCTS.filter(p => p.cat === c)).map(prodCard).join("")}</div>`);
+}
+// Add buttons on product cards (shop, and "More from the catalog" on a product page)
+function cardAdd(e){
+  const b = e.target.closest(".pc-add"); if (!b || !canBuy(byId[b.dataset.add])) return;
+  const id = b.dataset.add, sel = `#${e.currentTarget.id} .pc-add[data-add="${CSS.escape(id)}"]`;
+  Stats.hit("c-add"); Stats.hit("a-" + id);
+  qty[id] = Math.min(99, (qty[id] || 0) + 1); refreshAll();
+  if (view === "product") fillAlso(byId[curPid()]);
+  flashAdded(sel, "Add");
+  const n = document.querySelector(sel); if (n) n.focus({ preventScroll: true });
+}
+$("catalog").addEventListener("click", e => {
+  const c = e.target.closest("[data-cat]"); if (!c) return cardAdd(e);
+  const x = c.parentNode.scrollLeft; shopCat = c.dataset.cat; renderCatalog();
+  const row = $("catalog").querySelector(".chips"), on = row.querySelector("[aria-pressed=true]");
+  row.scrollLeft = x; on.focus({ preventScroll: true });
+});
+$("productView").addEventListener("click", cardAdd);
 
 // ----- Home page -----
 // Wording and hidden sections come from Admin > Home (store/settings.home); anything not changed there stays as written in this page.
 let HOME = {};
 const HOME_ORIG = {};
-document.querySelectorAll("#panel-home [data-h]").forEach(e => HOME_ORIG[e.dataset.h] = e.textContent);
+document.querySelectorAll("[data-h]").forEach(e => HOME_ORIG[e.dataset.h] = e.textContent);
 function setHtml(el, html){ if (el.__html !== html) { el.__html = html; el.innerHTML = html; } }      // no flicker when nothing changed
 function applyHome(){
   const t = HOME.text || {}, off = arr(HOME.off);
-  document.querySelectorAll("#panel-home [data-h]").forEach(e => {
+  document.querySelectorAll("[data-h]").forEach(e => {
     const v = String(t[e.dataset.h] || HOME_ORIG[e.dataset.h]).replace(/\{shipping\}/g, money(SHIPPING));
     if (e.textContent !== v) e.textContent = v;
     if (!HOME_ORIG[e.dataset.h]) e.hidden = !v;
@@ -1762,13 +1921,13 @@ function renderHome(){
     const pics = feat.filter(p => canBuy(p) && photosOf(p).length).slice(0, 3), more = PRODUCTS.filter(p => canBuy(p) && photosOf(p).length && p.cat !== "Supplies" && !pics.includes(p));
     while (pics.length < 3 && more.length) pics.push(more.splice(Math.max(0, more.findIndex(p => !pics.some(x => x.cat === p.cat))), 1)[0]);
     $("heroPics").dataset.n = pics.length;
-    setHtml($("heroPics"), pics.map(p => `<a href="${pUrl(p.id)}" aria-label="${esc(p.name + " " + p.spec)}">${photo(p, "", true)}</a>`).join(""));
+    setHtml($("heroPics"), pics.map(p => `<a href="${pUrl(p.id)}" aria-label="${esc(p.name + " " + p.spec)}">${vialPic(p, true)}</a>`).join(""));
   }
   $("homeFeatured").hidden = !feat.length;
   $("featList").className = "feat-grid " + (feat.length === 1 ? "one" : feat.length > 2 ? "many" : "");
   setHtml($("featList"), feat.map(p => `
     <article class="feat">
-      <a class="feat-ph" href="${pUrl(p.id)}">${photo(p, "", true)}</a>
+      <a class="feat-ph" href="${pUrl(p.id)}">${vialPic(p, true)}</a>
       <div class="feat-body">
         ${rateTag(p.id)}
         <a class="feat-name" href="${pUrl(p.id)}">${esc(p.name)} <span>${esc(p.spec)}</span></a>
@@ -1780,7 +1939,7 @@ function renderHome(){
   setHtml($("areaList"), CATEGORIES.map(c => {
     const l = PRODUCTS.filter(p => p.cat === c); if (!l.length) return "";
     const p = l.find(x => canBuy(x) && photosOf(x).length) || l[0];
-    return `<a class="area" href="/products/" data-area="${esc(c)}">${photo(p)}<span>${esc(c)}<small>${l.length} product${l.length === 1 ? "" : "s"}</small></span></a>`;
+    return `<a class="area" href="/products/" data-area="${esc(c)}">${vialPic(p)}<span>${esc(c)}<small>${l.length} product${l.length === 1 ? "" : "s"}</small></span></a>`;
   }).join(""));
   renderDeals(); renderVideos();
   loadCoas().then(renderHomeCoa);
@@ -1797,12 +1956,12 @@ function renderDeals(){
   const end = d => endsText(d) ? `<div class="deal-end">${endsText(d)}</div>` : "";
   const cards = [
     ...DEALS.bundles.filter(b => b.items.every(i => canBuy(byId[i.pid]))).map(b => `<article class="deal">
-      <div class="deal-pics">${b.items.slice(0, 3).map(i => photo(byId[i.pid])).join("")}<span class="off-tag">Save ${money(b.save)}</span></div>
+      <div class="deal-pics">${b.items.slice(0, 3).map(i => vialPic(byId[i.pid])).join("")}<span class="off-tag">Save ${money(b.save)}</span></div>
       <div class="deal-b"><h3>${esc(b.name)}</h3><p>${esc(bundleText(b))}</p>${end(b)}
         <div class="deal-pr"><s class="was" aria-label="Separately ${money(b.reg)}">${money(b.reg)}</s>${money(b.price)}</div>
         <button type="button" class="cta gold" data-bundle="${DEALS.bundles.indexOf(b)}">Add bundle to order</button></div></article>`),
     ...PRODUCTS.filter(p => DEALS.sales[p.id] && canBuy(p)).map(p => `<article class="deal">
-      <a class="deal-pics" href="${pUrl(p.id)}" aria-label="${esc(p.name + " " + p.spec)}">${photo(p)}<span class="off-tag">Save ${money(cents(p.list - p.price))}</span></a>
+      <a class="deal-pics" href="${pUrl(p.id)}" aria-label="${esc(p.name + " " + p.spec)}">${vialPic(p)}<span class="off-tag">Save ${money(cents(p.list - p.price))}</span></a>
       <div class="deal-b"><h3>${esc(p.name)} <span>${esc(p.spec)}</span></h3>${end(DEALS.sales[p.id])}
         <div class="deal-pr">${priceHtml(p)}</div>${addBtn(p)}</div></article>`),
     ...(DEALS.volume ? [`<article class="deal deal-vol"><div class="deal-b"><h3>Buy more, save more</h3><p>Mix any vials${DEALS.volume.skip && PRODUCTS.some(p => p.cat === DEALS.volume.skip) ? ` (${esc(DEALS.volume.skip.toLowerCase())} not counted)` : ""}. It comes off your order by itself. Vials in a bundle or on sale keep that price instead.</p>
@@ -1819,7 +1978,8 @@ function dealNote(p){
   if (s && endsText(s)) l.push("Sale price. " + endsText(s) + ".");
   DEALS.bundles.filter(b => b.items.some(i => i.pid === p.id)).forEach(b => l.push(`${b.name}: ${bundleText(b)} for ${money(b.price)}. ${endsText(b)}`));
   if (!s && countsForVolume(p)) l.push(DEALS.volume.tiers.map(t => `${t.pct}% off at ${t.n}+ vials`).join(", ") + ". " + endsText(DEALS.volume));
-  return l.length ? `<a class="deal-link" href="/#deals" style="margin:0 0 14px">${l.map(x => esc(x.trim())).join("<br>")}</a>` : "";
+  const show = l.length > 3 ? [...l.slice(0, 2), `See ${l.length - 2} more deals with this vial`] : l;
+  return show.map(x => esc(x.trim())).join("<br>");
 }
 function renderHomeCoa(){
   const l = (coaList || []).filter(c => c.lot && c.result === "pass").sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
@@ -1848,12 +2008,15 @@ $("panel-home").addEventListener("click", e => {
     Stats.hit("c-add"); b.items.forEach(i => { Stats.hit("a-" + i.pid); qty[i.pid] = Math.min(99, (qty[i.pid] || 0) + i.q); });
     refreshAll(); flashAdded(`[data-bundle="${+bun.dataset.bundle}"]`, "Add bundle to order");
   }
-  if (area) {                                      // a research area opens the shop at that heading
-    e.preventDefault(); nav("/products/");
-    const h = [...document.querySelectorAll("#catalog h2")].find(x => x.textContent === area.dataset.area);
-    if (h) window.scrollTo(0, h.getBoundingClientRect().top + scrollY - 70);
+  if (area) {                                      // a research area opens the shop showing just that area
+    e.preventDefault(); openArea(area.dataset.area);
   }
 });
+function openArea(c){
+  nav("/products/"); shopCat = c; renderCatalog();
+  const row = $("catalog").querySelector(".chips"), on = row.querySelector("[aria-pressed=true]");
+  row.scrollLeft = on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2;
+}
 $("homeCoa").addEventListener("submit", async e => {
   e.preventDefault();
   const q = $("homeLot").value.trim();
@@ -1864,34 +2027,8 @@ $("homeCoa").addEventListener("submit", async e => {
   $("coaQ").value = q; location.hash = "#coa";
 });
 
-// ----- Product photo gallery (swipe, arrows, thumbnails; tap to see full size) -----
-function gallery(p){
-  const list = photosOf(p);
-  if (list.length < 2) return `<button type="button" class="gal-one" data-zoom="0" aria-label="See photo full size">${photo(p, "", true)}</button>` + (list[0] && list[0].label && list.length ? `<div class="gal-cap">${esc(list[0].label)}</div>` : "");
-  return `<div class="gal" data-n="${list.length}">
-    <div class="gal-view">
-      <div class="gal-track" id="galTrack">${list.map((e, i) => `<button type="button" class="gal-slide" data-zoom="${i}" aria-label="Photo ${i + 1} of ${list.length}${e.label ? ": " + esc(e.label) : ""}. See full size">${photo(p, "", i === 0, i)}</button>`).join("")}</div>
-      <button type="button" class="gal-nav prev" data-gstep="-1" aria-label="Previous photo">‹</button>
-      <button type="button" class="gal-nav next" data-gstep="1" aria-label="Next photo">›</button>
-    </div>
-    <div class="gal-cap" id="galCap">${esc(list[0].label || "")}</div>
-    <div class="gal-thumbs">${list.map((e, i) => `<button type="button" class="gal-th ${i ? "" : "on"}" data-gto="${i}" aria-label="Show ${esc(e.label || "photo " + (i + 1))}">${photo(p, "", false, i)}${e.label ? `<span>${esc(e.label)}</span>` : ""}</button>`).join("")}</div>
-  </div>`;
-}
-function galIndex(){ const t = $("galTrack"); return t ? Math.round(t.scrollLeft / Math.max(1, t.clientWidth)) : 0; }
-function galGo(i){ const t = $("galTrack"); if (!t) return; const n = t.children.length; i = (i + n) % n; t.scrollTo({ left: i * t.clientWidth, behavior: "smooth" }); }
-function galSync(p){
-  const i = galIndex(), list = photosOf(p);
-  if ($("galCap")) $("galCap").textContent = (list[i] && list[i].label) || "";
-  document.querySelectorAll(".gal-th").forEach((b, j) => b.classList.toggle("on", j === i));
-}
-$("productView").addEventListener("click", e => {
-  const p = byId[curPid()]; if (!p) return;
-  const st = e.target.closest("[data-gstep]"); if (st) { galGo(galIndex() + +st.dataset.gstep); return; }
-  const to = e.target.closest("[data-gto]"); if (to) { galGo(+to.dataset.gto); return; }
-  const z = e.target.closest("[data-zoom]"); if (z) openZoom(p, +z.dataset.zoom);
-});
-$("productView").addEventListener("scroll", e => { if (e.target.id === "galTrack") { clearTimeout(window.__galT); window.__galT = setTimeout(() => { const p = byId[curPid()]; if (p) galSync(p); }, 60); } }, true);
+// ----- Product photos: tap to see full size -----
+$("productView").addEventListener("click", e => { const p = byId[curPid()], z = e.target.closest("[data-zoom]"); if (p && z) openZoom(p, +z.dataset.zoom); });
 // Full-size photo (pinch to zoom on phones)
 function openZoom(p, i){
   const e = photosOf(p)[i]; const src = imgSrc(e); if (!src) return;
@@ -1904,33 +2041,69 @@ function openZoom(p, i){
 }
 
 // ----- Product page -----
+// Cut-out vials (images/cut, made with tools/cutout.py), found by the photo they came from. A new photo has none until it's cut.
+const cutOf = p => { const e = photosOf(p)[0]; return e && (window.CUTS || {})[e.repo || e.k + "@" + (e.v || 0)]; };
+// rough width of a name in em, so the CSS can make it as large as the page allows (same in tools/build-pages.mjs)
+const nameEm = n => Math.max(3.4, [...n].reduce((s, c) => s + (/[MW]/.test(c) ? .95 : /[A-Z]/.test(c) ? .7 : /[0-9]/.test(c) ? .52 : /[mw]/.test(c) ? .78 : /[a-z]/.test(c) ? .47 : .33), 0)).toFixed(2);
+// a product's vial on the studio backdrop
+function vialPic(p, eager){
+  const c = cutOf(p);
+  return c ? `<span class="vp"><span><img src="${esc(c[0])}" width="${c[1]}" height="${c[2]}" alt="${esc(p.name + " " + p.spec)} vial" ${eager ? "" : 'loading="lazy"'} decoding="async"></span></span>`
+    : `<span class="vp raw">${photo(p, "", eager)}</span>`;
+}
+// "GHK-Cu 50mg + BPC-157 10mg" becomes one column per peptide; anything else shows the product's facts
+function glanceItems(p){
+  const c = String((p.facts || {}).Contents || "").split(/\s*\+\s*/).map(x => /^(.+?)\s+([\d.,]+\s*(?:mg|mcg|g|iu|ml))$/i.exec(x.trim()));
+  if (c.length > 1 && c.every(Boolean)) return c.map(m => [m[1], m[2]]);
+  return Object.entries(p.facts || {}).filter(([k, v]) => v && v.toLowerCase() !== p.name.toLowerCase());
+}
+$("productView").addEventListener("click", e => {
+  const a = e.target.closest("[data-area]"); if (a && !(e.metaKey || e.ctrlKey || e.shiftKey)) { e.preventDefault(); openArea(a.dataset.area); }
+});
+// other products: same research area first
+function fillAlso(p){
+  const box = $("pdAlso"); if (!box || !p) return;
+  const l = PRODUCTS.filter(x => x.id !== p.id && canBuy(x)).sort((a, b) => (b.cat === p.cat) - (a.cat === p.cat)).slice(0, 4);
+  setHtml(box, l.length ? `<h2 class="sp-h">Related products</h2><div class="pcs">${l.map(prodCard).join("")}</div>` : "");
+}
 function renderProduct(id){
   const p = byId[id];
   if (!p) { if (!window.__storeLoaded) return; nav("/products/"); return; }
-  const facts = { ...(p.facts || {}), "Form": p.form || DEFAULT_FORM, "Verification": p.tested || DEFAULT_TESTED };
+  const facts = { Form: p.form || DEFAULT_FORM, Verification: p.tested || DEFAULT_TESTED };
+  const note = dealNote(p), more = photosOf(p).slice(1);
   $("productView").innerHTML = `
-    <div class="pd">
-      ${gallery(p)}
-      <div class="cat">${esc(p.cat)}</div>
-      <h1 class="pd-name">${esc(p.name)}</h1>
-      <div class="spec">${esc(p.spec)}</div>
-      ${rateTag(p.id, true)}
-      <div class="bigprice">${priceHtml(p)}</div>${dealNote(p)}
-      <p class="desc">${esc(p.desc)}</p>
-      ${researchLink(p)}
-      <div class="facts">${Object.entries(facts).map(([k,v]) => `<div><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join("")}</div>
-      ${(PRODUCT_PAGE[p.id] || {}).html || ""}
-      ${p.soldOut || p.soon ? `<div class="addrow"><button class="addbtn" disabled>${p.soon ? "Coming soon" : "Sold out"}</button></div>` : `<div class="addrow">
-        <div class="qty">
-          <button data-step="-1" aria-label="Remove one">−</button>
-          <span id="pdQty">${qty[p.id]}</span>
-          <button data-step="1" aria-label="Add one">+</button>
+    <div class="sp">
+      <div class="sp-band"><h1 class="pd-name sp-name" style="--w:${nameEm(p.name)}">${esc(p.name)}</h1><p class="sp-spec">${esc(p.spec)}</p></div>
+      <div class="sp-three">
+        <div class="sp-photo"><button type="button" data-zoom="0" aria-label="See the photo full size">${vialPic(p, true)}</button>
+          ${more.length ? `<div class="sp-more">${more.slice(0, 3).map((e, i) => `<button type="button" data-zoom="${i + 1}" aria-label="See ${esc(e.label || "photo " + (i + 2))} full size">${photo(p, "", false, i + 1)}</button>`).join("")}</div>` : ""}</div>
+        <div class="sp-buy">
+          <div class="v">${rateTag(p.id, true)}</div>
+          <div class="p">${priceHtml(p)}</div>
+          <div class="b"><div class="addrow">${canBuy(p) ? `<div class="qty">
+              <button data-step="-1" aria-label="Remove one">−</button>
+              <span id="pdQty">${qty[p.id]}</span>
+              <button data-step="1" aria-label="Add one">+</button>
+            </div>
+            <button class="addbtn" id="pdAdd">${qty[p.id] ? "Update order" : "Add to order"}</button>` : `<button class="addbtn" disabled>${p.soon ? "Coming soon" : "Sold out"}</button>`}</div>
+            <div class="ruo-note">Research use only. Not for human or veterinary use.</div></div>
         </div>
-        <button class="addbtn" id="pdAdd">${qty[p.id] ? "Update Order" : "Add to Order"}</button>
-      </div>`}
-      <div class="pd-lots" id="pdLots"></div>
-      <div class="ruo-note">Research use only · Not for human or veterinary use</div>
+        <div class="sp-lot none" id="pdTopLot"></div>
+      </div>
+    </div>
+    <div class="sp">
+      ${note ? `<a class="sp-deal" href="/#deals">${note}</a>` : ""}
+      <section class="sp-glance sp-in"><h2 class="sp-h">At a glance</h2>
+        <p class="nm">${esc(p.name)}</p>
+        <dl class="sp-items">${glanceItems(p).map(([a, b]) => `<div><dt>${esc(a)}</dt> <dd>${esc(b)}</dd></div>`).join("")}</dl>
+        <div class="sp-test" id="pdTest"></div></section>
+      <div class="sp-in">
+        <div class="sp-about"><div><p class="pd-lead">${esc(p.desc)}</p><p class="sp-form">${esc(facts.Form)} · ${esc(facts.Verification)}</p></div>${researchLink(p)}</div>
+        <div class="sp-more-t">${(PRODUCT_PAGE[p.id] || {}).html || ""}<aside class="pd-cert" id="pdLots"></aside></div>
+        <section class="pd-also" id="pdAlso"></section>
+      </div>
     </div>`;
+  fillAlso(p);
   fillProductLots(p);
   if (p.soldOut || p.soon) return;
   let local = Math.max(qty[p.id], 1);
@@ -1942,7 +2115,7 @@ function renderProduct(id){
     if (local > (qty[p.id] || 0)) { Stats.hit("c-add"); Stats.hit("a-" + p.id); }
     qty[p.id] = local; refreshAll();
     $("pdAdd").textContent = local ? "Added ✓" : "Removed";
-    setTimeout(() => { if ($("pdAdd")) $("pdAdd").textContent = qty[p.id] ? "Update Order" : "Add to Order"; }, 1200);
+    setTimeout(() => { if ($("pdAdd")) $("pdAdd").textContent = qty[p.id] ? "Update order" : "Add to order"; }, 1200);
   };
 }
 
@@ -1952,7 +2125,7 @@ function renderOrderList(){
   if (!chosen.length) { $("products").innerHTML = '<div class="note">Nothing added yet. Browse the <a href="#catalog">catalog</a> to get started.</div>'; return; }
   $("products").innerHTML = chosen.map(p => `
     <div class="prod on">
-      ${photo(p, "thumb")}
+      <div class="ph thumb">${vialPic(p)}</div>
       <div class="pinfo"><a href="${pUrl(p.id)}"><div class="pname">${esc(p.name)}</div><div class="pspec">${esc(p.spec)}</div></a></div>
       <div class="price">${priceHtml(p)}</div>
       <div class="qty">
@@ -2079,18 +2252,22 @@ function route(){
   }
   else { view = "home"; loadCoas().then(renderHomeCoa); }
   document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + view));
+  if (view === "catalog" && prevView !== "product" && shopCat) { shopCat = ""; renderCatalog(); }   // the shop opens on all products (kept when coming back from one)
   Stats.page(view === "catalog" ? "shop" : view);
   if (view === "product") Stats.product(curPid());
   { const p = view === "product" && byId[curPid()]; document.title = p ? productTitle(p) : view === "research" ? researchTitle() : TITLES[view] || HOME_TITLE; }
   const tabFor = { home: "home", catalog: "catalog", product: "catalog", coa: "coa", reviews: "reviews", order: "order", about: "about", faq: "faq", shipping: "shipping", research: "research" }[view];
-  document.querySelectorAll(".tabs a").forEach(a => a.classList.toggle("active", a.dataset.tab === tabFor));
-  { const row = $("tabsRow"), a = row && row.querySelector("a.active");      // keep the current tab in sight on phones
-    if (a && row.scrollWidth > row.clientWidth) row.scrollLeft = Math.max(0, a.offsetLeft - (row.clientWidth - a.offsetWidth) / 2); }
+  document.querySelectorAll(".nav a").forEach(a => a.classList.toggle("active", a.dataset.tab === tabFor));
+  setMenu(false);
   updateBars();
   if (!(view === "coa" && prevView === "coa")) window.scrollTo(0, 0);
   if (h === "deals") toDeals();
   routedOnce = true;
 }
+function setMenu(on){ $("top").classList.toggle("open", on); $("burger").setAttribute("aria-expanded", on); }
+$("burger").onclick = () => setMenu(!$("top").classList.contains("open"));
+document.addEventListener("click", e => { if (!e.target.closest("#burger")) setMenu(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") setMenu(false); });
 let wantDeals = false;                               // #deals opened before the deals have loaded: go there once they have
 function toDeals(){ const el = $("homeDeals"); wantDeals = el.hidden && !window.__storeLoaded; if (!el.hidden) window.scrollTo(0, el.getBoundingClientRect().top + scrollY - 70); }
 function updateBars(){
@@ -2613,13 +2790,20 @@ async function fillProductLots(p){
   const box = $("pdLots"); if (!box) return;
   await loadCoas();
   if ($("pdLots") !== box) return;
-  box.innerHTML = lotsHtml(p);
+  const lots = lotsOf(p), top = lots.find(c => c.result === "pass" && c.purity) || lots[0], tp = $("pdTopLot");
+  const link = top && `<a class="sp-link" href="#coa/${encodeURIComponent(top.lot)}">View lab certificate</a>`;
+  tp.classList.toggle("none", !(top && top.purity));
+  tp.innerHTML = `<h2>Lot verification</h2>` + (top
+    ? `${top.purity ? `<strong>${esc(top.purity)}%</strong><em>Purity</em>` : ""}<div>Lot ${esc(top.lot)}<br>${link}</div>`
+    : `<div>${/test/i.test(p.tested || "") ? esc(p.tested) : "This lot's certificate will be posted here."}<br><a class="sp-link" href="#coa">Browse the COA Library</a></div>`);
+  $("pdTest").innerHTML = top ? `<span>${top.purity ? `Testing: ${esc(top.purity)}% purity` : "Tested"}</span> · <span>Lot ${esc(top.lot)}</span> ${link}` : `<a class="sp-link" href="#coa" style="margin:0">COA Library</a>`;
+  box.innerHTML = lots.length > 1 || (lots.length && PRODUCT_PAGE[p.id]) ? `<div class="pd-lots-k">Certificates of analysis</div>` + lots.map(lotRow).join("") : "";
 }
+const lotsOf = p => (coaList || []).filter(c => c.productId === p.id).sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+const lotRow = c => `<a class="pd-lot" href="#coa/${encodeURIComponent(c.lot)}"><span class="pd-lot-l">${(window.COA_THUMBS || {})[c.lot] ? `<img class="pd-lot-th" src="${esc(window.COA_THUMBS[c.lot])}" alt="" loading="lazy" width="360" height="466">` : ""}${esc(c.lot)}</span><span>${c.purity ? esc(c.purity) + "% · " : ""}View COA →</span></a>`;
 function lotsHtml(p){
-  const lots = (coaList || []).filter(c => c.productId === p.id).sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
-  return lots.length
-    ? `<div class="pd-lots-k">Verified lots</div>` + lots.map(c => `<a class="pd-lot" href="#coa/${encodeURIComponent(c.lot)}"><span class="pd-lot-l">${(window.COA_THUMBS || {})[c.lot] ? `<img class="pd-lot-th" src="${esc(window.COA_THUMBS[c.lot])}" alt="" loading="lazy" width="360" height="466">` : ""}${esc(c.lot)}</span><span>${c.purity ? esc(c.purity) + "% · " : ""}View COA →</span></a>`).join("")
-    : `<div class="pd-lots-k">Verified lots</div><div class="pd-lot-none">The COA for this product's current lot will be posted here.</div>`;
+  const lots = lotsOf(p);
+  return `<div class="pd-lots-k">Verified lots</div>` + (lots.length ? lots.map(lotRow).join("") : `<div class="pd-lot-none">The COA for this product's current lot will be posted here.</div>`);
 }
 
 // ----- Research articles: /research/ and /research/<slug>/ (pages made by tools/build-pages.mjs) -----
@@ -2629,7 +2813,7 @@ const PRODUCT_PAGE = window.PRODUCT_PAGE || {};
 function productTitle(p){ return p.seoTitle || (PRODUCT_PAGE[p.id] || {}).title || `${p.name} ${p.spec} | Research Peptide with COA | Spartan Biolabs`; }
 function researchLink(p){
   const s = (RESEARCH.byPid || {})[p.id], b = (RESEARCH.brief || {})[p.id];
-  if (s && b) return `<div class="pd-brief"><div class="pd-lots-k">In plain terms</div><p>${esc(b)}</p><a href="/research/${s}/">Read the full research profile →</a></div>`;
+  if (s && b) return `<div class="pd-brief"><p>${esc(b)}</p><a href="/research/${s}/">Read the full research profile →</a></div>`;
   return s ? `<a class="pd-research" href="/research/${s}/"><b>Read the ${esc(p.name)} research article</b><span>→</span></a>` : "";
 }
 async function renderResearch(slug){
@@ -2663,7 +2847,7 @@ async function fillResearchProds(){
     const p = byId[el.dataset.pid]; if (!p || !el.isConnected) continue;
     const st = p.soon ? "Coming soon" : p.soldOut ? "Sold out" : "";
     el.innerHTML = `<div class="pd-lots-k">From our catalog</div>
-      <a class="ra-prod-top" href="${pUrl(p.id)}"><div class="ra-prod-ph">${photo(p)}</div><div class="ra-prod-t"><b>${esc(p.name)}</b><span>${esc(p.spec)}</span><em>${priceHtml(p)}${st ? `<small>${st}</small>` : ""}</em></div><span class="ra-prod-go">View product →</span></a>
+      <a class="ra-prod-top" href="${pUrl(p.id)}"><div class="ra-prod-ph"><div class="ph">${vialPic(p)}</div></div><div class="ra-prod-t"><b>${esc(p.name)}</b><span>${esc(p.spec)}</span><em>${priceHtml(p)}${st ? `<small>${st}</small>` : ""}</em></div><span class="ra-prod-go">View product →</span></a>
       <div class="pd-lots">${lotsHtml(p)}</div>`;
   }
 }

@@ -17,7 +17,7 @@ export default {
     ["How it compares", `
 <p>KLOW80 holds the same BPC-157 and TB-500 as <a href="/products/wolverine10-10mg-blend/">WOLVERINE10</a>, plus GHK-Cu and KPV. GHK-Cu is also sold on its own as <a href="/products/ghk-cu-50mg/">GHK-Cu 50mg</a>.</p>`],
     ["Certificates and storage", `
-<p>Each KLOW80 lot is tested by an independent lab, and its COA is listed below and in the <a href="/#coa">COA Library</a>. Keep sealed vials at −20 °C long term, or 2–8 °C for a few weeks, away from light.</p>`],
+<p>Each KLOW80 lot is tested by an independent lab, and its COA is on this page and in the <a href="/#coa">COA Library</a>. Keep sealed vials at −20 °C long term, or 2–8 °C for a few weeks, away from light.</p>`],
   ],
   faq: [
     ["Is KLOW80 the same as a GLOW blend?", "No. KLOW80 has the three peptides found in GLOW blends (GHK-Cu, BPC-157 and TB-500), plus KPV."],

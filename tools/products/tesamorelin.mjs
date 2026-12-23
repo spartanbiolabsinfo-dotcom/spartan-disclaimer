@@ -8,7 +8,7 @@ export default {
 <p>Tesamorelin is a synthetic 44-amino-acid peptide based on the full sequence of human GHRH, with a trans-3-hexenoyl group added at one end. It is listed under the code <b>TH9507</b> and CAS number 218949-48-5.</p>
 <p>Each vial holds 10 mg as a white lyophilized powder.</p>`],
     ["Lots and certificates", `
-<p>Tesamorelin lots are tested by an independent lab before they ship. The current lots and their purity results are listed below, and each certificate is in the <a href="/#coa">COA Library</a> under the lot number on the label.</p>`],
+<p>Tesamorelin lots are tested by an independent lab before they ship. The current lots and their purity results are on this page, and each certificate is in the <a href="/#coa">COA Library</a> under the lot number on the label.</p>`],
     ["Keeping it stable", `
 <p>Unopened vials keep best at −20 °C. For short periods, 2–8 °C is fine. Keep the vial sealed and away from light. The <a href="/research/storing-research-peptides/">storage guide</a> has the details.</p>`],
   ],

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <base href="/">
-<script src="/products/slugs.js?v=4ab13e314a"></script>
+<script src="/products/slugs.js?v=0122331ccf"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Spartan Biolabs | Third-Party Tested Research Peptides</title>
 <meta name="description" content="Research-use-only peptides with an independent certificate of analysis (COA) for every lot. Look up any COA by lot number. Flat-rate UPS shipping.">
@@ -414,6 +414,7 @@
   .feat-grid.one .feat{grid-template-columns:minmax(0,320px) 1fr}
   .feat-ph{display:block;background:#0f0f10;line-height:0;position:relative;min-height:220px}
   .feat-ph .ph{position:absolute;inset:0;aspect-ratio:auto;border-radius:0;margin:0}
+  .feat-ph .vp{position:absolute;inset:0;height:auto}
   .feat-ph .ph img{width:100%;height:100%;object-fit:cover}
   .feat-body{padding:14px;display:flex;flex-direction:column;gap:6px;min-width:0}
   .feat-cat{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-hi)}
@@ -428,7 +429,7 @@
   .feat-acts{display:flex;gap:8px;flex-wrap:wrap}
   .feat-acts .cta{flex:1 1 110px;min-width:0;max-width:none;padding:11px 10px;font-size:14px}
   button.cta{cursor:pointer;font-family:Inter,system-ui,sans-serif}
-  @media (max-width:430px){ .feat,.feat-grid.one .feat{grid-template-columns:1fr} .feat-ph{min-height:0} .feat-ph .ph{position:static;aspect-ratio:4/3} }
+  @media (max-width:430px){ .feat,.feat-grid.one .feat{grid-template-columns:1fr} .feat-ph{min-height:0} .feat-ph .ph{position:static;aspect-ratio:4/3} .feat-ph .vp{position:relative;aspect-ratio:4/3} .feat-ph .vp.raw .ph{height:100%;aspect-ratio:auto} }
   .coa-hero{margin:22px 0 8px;padding:26px 18px 22px;text-align:center;border-radius:14px;border:2px solid var(--gold);
     background:radial-gradient(120% 90% at 50% 0%,rgba(212,175,55,.22),rgba(12,12,13,.9) 60%);box-shadow:0 0 30px rgba(212,175,55,.25)}
   .coa-hero-ic{width:58px;height:58px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#f0d487,#c39a38);color:#15110a;box-shadow:0 0 18px rgba(212,175,55,.45)}
@@ -725,7 +726,7 @@
   /* full-width stripe whose content still lines up with the page */
   .band{margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);padding-left:calc(50vw - 50%);padding-right:calc(50vw - 50%)}
   .h-notice{background:var(--text);color:#fff;text-align:center;font-weight:600;font-size:14.5px;padding-top:10px;padding-bottom:10px}
-  .hero{display:grid;background:#e9e5dd;overflow:hidden}
+  .hero{display:grid;background:#e8d5ba;overflow:hidden}
   .hero-txt{display:grid;justify-items:start;align-content:center;gap:16px;padding:26px 0 30px}
   .hero h2,.h-coa h2,.h-end h2{display:block;background:none;border:0;padding:0;margin:0;color:var(--text);font:700 30px/1.15 Cinzel,Georgia,serif;letter-spacing:.005em;text-wrap:balance}
   .hero h2{font-size:clamp(31px,3.7vw,50px);line-height:1.08}
@@ -742,6 +743,7 @@
   .hero-pics .ph img{transition:transform .5s}
   .hero-pics .ph .none img{object-fit:contain;width:56px;height:auto}
   .hero-pics a:hover .ph img{transform:scale(1.03)}
+  .hero-pics .vp > span,.feat-ph .vp > span,.area .vp > span,.deal-pics .vp > span{transition:transform .5s cubic-bezier(.2,.7,.2,1)} .hero-pics a:hover .vp > span,.feat-ph:hover .vp > span,.area:hover .vp > span{transform:translateX(-50%) scale(1.03)}
   .h-sec{margin-top:44px}
   .h-sec h2.sect{margin-top:0}
   .h-lead{color:#4f4a3f;font-size:15.5px;margin:-4px 0 14px;max-width:65ch}
@@ -757,6 +759,7 @@
   .deal{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 1px 2px rgba(28,24,16,.05),0 6px 18px rgba(28,24,16,.06)}
   .deal-pics{display:flex;gap:2px;height:170px;position:relative;background:#cfcacb}
   .deal-pics .ph{flex:1;min-width:0;aspect-ratio:auto;height:100%}
+  .deal-pics .vp{flex:1;min-width:0}
   .deal-pics .off-tag{position:absolute;left:12px;top:12px}
   .deal-b{display:flex;flex-direction:column;gap:6px;padding:14px 16px 16px;flex:1}
   .deal-b h3{font:700 18px/1.25 Inter,system-ui,sans-serif;color:var(--text)}
@@ -776,7 +779,8 @@
   .areas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .area{display:block;border-radius:12px;overflow:hidden;text-decoration:none;color:var(--text);background:#fff;border:1px solid var(--line)}
   .area .ph{aspect-ratio:3/2}
-  .area > span{display:block;padding:10px 12px 12px;font-weight:600;font-size:15px;line-height:1.3}
+  .area .vp{aspect-ratio:3/2;height:auto}
+  .area > span:not(.vp){display:block;padding:10px 12px 12px;font-weight:600;font-size:15px;line-height:1.3}
   .area small{display:block;font-weight:400;font-size:13.5px;color:var(--muted)}
   .area .ph .none span{display:none}
   .area:hover{border-color:var(--gold)}
@@ -836,7 +840,7 @@
     .feat-grid,.why{max-width:none}
   }
   @media (max-width:430px){ .hero-btns .cta{flex:1 1 auto;padding:14px 12px} }
-  @media (prefers-reduced-motion:reduce){ .hero-pics .ph img{transition:none} }
+  @media (prefers-reduced-motion:reduce){ .hero-pics .ph img,.vp > span{transition:none !important} }
 
   /* ===== Product page (owner's second concept, "Ivory Edition", 2026-12-23) =====
      Name band, then three panels: price and Add to order, the vial, the lot. */
@@ -1801,13 +1805,13 @@ function renderHome(){
     const pics = feat.filter(p => canBuy(p) && photosOf(p).length).slice(0, 3), more = PRODUCTS.filter(p => canBuy(p) && photosOf(p).length && p.cat !== "Supplies" && !pics.includes(p));
     while (pics.length < 3 && more.length) pics.push(more.splice(Math.max(0, more.findIndex(p => !pics.some(x => x.cat === p.cat))), 1)[0]);
     $("heroPics").dataset.n = pics.length;
-    setHtml($("heroPics"), pics.map(p => `<a href="${pUrl(p.id)}" aria-label="${esc(p.name + " " + p.spec)}">${photo(p, "", true)}</a>`).join(""));
+    setHtml($("heroPics"), pics.map(p => `<a href="${pUrl(p.id)}" aria-label="${esc(p.name + " " + p.spec)}">${vialPic(p, true)}</a>`).join(""));
   }
   $("homeFeatured").hidden = !feat.length;
   $("featList").className = "feat-grid " + (feat.length === 1 ? "one" : feat.length > 2 ? "many" : "");
   setHtml($("featList"), feat.map(p => `
     <article class="feat">
-      <a class="feat-ph" href="${pUrl(p.id)}">${photo(p, "", true)}</a>
+      <a class="feat-ph" href="${pUrl(p.id)}">${vialPic(p, true)}</a>
       <div class="feat-body">
         ${rateTag(p.id)}
         <a class="feat-name" href="${pUrl(p.id)}">${esc(p.name)} <span>${esc(p.spec)}</span></a>
@@ -1819,7 +1823,7 @@ function renderHome(){
   setHtml($("areaList"), CATEGORIES.map(c => {
     const l = PRODUCTS.filter(p => p.cat === c); if (!l.length) return "";
     const p = l.find(x => canBuy(x) && photosOf(x).length) || l[0];
-    return `<a class="area" href="/products/" data-area="${esc(c)}">${photo(p)}<span>${esc(c)}<small>${l.length} product${l.length === 1 ? "" : "s"}</small></span></a>`;
+    return `<a class="area" href="/products/" data-area="${esc(c)}">${vialPic(p)}<span>${esc(c)}<small>${l.length} product${l.length === 1 ? "" : "s"}</small></span></a>`;
   }).join(""));
   renderDeals(); renderVideos();
   loadCoas().then(renderHomeCoa);
@@ -1836,12 +1840,12 @@ function renderDeals(){
   const end = d => endsText(d) ? `<div class="deal-end">${endsText(d)}</div>` : "";
   const cards = [
     ...DEALS.bundles.filter(b => b.items.every(i => canBuy(byId[i.pid]))).map(b => `<article class="deal">
-      <div class="deal-pics">${b.items.slice(0, 3).map(i => photo(byId[i.pid])).join("")}<span class="off-tag">Save ${money(b.save)}</span></div>
+      <div class="deal-pics">${b.items.slice(0, 3).map(i => vialPic(byId[i.pid])).join("")}<span class="off-tag">Save ${money(b.save)}</span></div>
       <div class="deal-b"><h3>${esc(b.name)}</h3><p>${esc(bundleText(b))}</p>${end(b)}
         <div class="deal-pr"><s class="was" aria-label="Separately ${money(b.reg)}">${money(b.reg)}</s>${money(b.price)}</div>
         <button type="button" class="cta gold" data-bundle="${DEALS.bundles.indexOf(b)}">Add bundle to order</button></div></article>`),
     ...PRODUCTS.filter(p => DEALS.sales[p.id] && canBuy(p)).map(p => `<article class="deal">
-      <a class="deal-pics" href="${pUrl(p.id)}" aria-label="${esc(p.name + " " + p.spec)}">${photo(p)}<span class="off-tag">Save ${money(cents(p.list - p.price))}</span></a>
+      <a class="deal-pics" href="${pUrl(p.id)}" aria-label="${esc(p.name + " " + p.spec)}">${vialPic(p)}<span class="off-tag">Save ${money(cents(p.list - p.price))}</span></a>
       <div class="deal-b"><h3>${esc(p.name)} <span>${esc(p.spec)}</span></h3>${end(DEALS.sales[p.id])}
         <div class="deal-pr">${priceHtml(p)}</div>${addBtn(p)}</div></article>`),
     ...(DEALS.volume ? [`<article class="deal deal-vol"><div class="deal-b"><h3>Buy more, save more</h3><p>Mix any vials${DEALS.volume.skip && PRODUCTS.some(p => p.cat === DEALS.volume.skip) ? ` (${esc(DEALS.volume.skip.toLowerCase())} not counted)` : ""}. It comes off your order by itself. Vials in a bundle or on sale keep that price instead.</p>
@@ -2005,7 +2009,7 @@ function renderOrderList(){
   if (!chosen.length) { $("products").innerHTML = '<div class="note">Nothing added yet. Browse the <a href="#catalog">catalog</a> to get started.</div>'; return; }
   $("products").innerHTML = chosen.map(p => `
     <div class="prod on">
-      ${photo(p, "thumb")}
+      <div class="ph thumb">${vialPic(p)}</div>
       <div class="pinfo"><a href="${pUrl(p.id)}"><div class="pname">${esc(p.name)}</div><div class="pspec">${esc(p.spec)}</div></a></div>
       <div class="price">${priceHtml(p)}</div>
       <div class="qty">
@@ -2727,7 +2731,7 @@ async function fillResearchProds(){
     const p = byId[el.dataset.pid]; if (!p || !el.isConnected) continue;
     const st = p.soon ? "Coming soon" : p.soldOut ? "Sold out" : "";
     el.innerHTML = `<div class="pd-lots-k">From our catalog</div>
-      <a class="ra-prod-top" href="${pUrl(p.id)}"><div class="ra-prod-ph">${photo(p)}</div><div class="ra-prod-t"><b>${esc(p.name)}</b><span>${esc(p.spec)}</span><em>${priceHtml(p)}${st ? `<small>${st}</small>` : ""}</em></div><span class="ra-prod-go">View product →</span></a>
+      <a class="ra-prod-top" href="${pUrl(p.id)}"><div class="ra-prod-ph"><div class="ph">${vialPic(p)}</div></div><div class="ra-prod-t"><b>${esc(p.name)}</b><span>${esc(p.spec)}</span><em>${priceHtml(p)}${st ? `<small>${st}</small>` : ""}</em></div><span class="ra-prod-go">View product →</span></a>
       <div class="pd-lots">${lotsHtml(p)}</div>`;
   }
 }

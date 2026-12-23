@@ -433,7 +433,7 @@ write("products/seo.json", JSON.stringify(Object.fromEntries(products.map(p => [
   const cardHtml = a => `<a class="ra-card" href="/research/${a.slug}/"><span class="ra-kind">${kindName(a.kind)}</span><b>${esc(a.title)}</b><span>${esc(clip(a.description, 170))}</span><em>Read →</em></a>`;
   // same markup the store fills in live (fillResearchProds in index.html)
   const prodBox = p => `<div class="ra-prod" data-pid="${esc(p.id)}"><div class="pd-lots-k">From our catalog</div>
-      <a class="ra-prod-top" href="/products/${p.slug}/"><div class="ra-prod-ph"><div class="ph">${p.img ? `<img src="/${p.img}" alt="${esc(fullName(p))}" loading="lazy">` : ""}</div></div><div class="ra-prod-t"><b>${esc(p.name)}</b><span>${esc(p.spec)}</span><em>${money(p.price)}${p.status === "soldout" ? "<small>Sold out</small>" : p.status === "soon" ? "<small>Coming soon</small>" : ""}</em></div><span class="ra-prod-go">View product →</span></a>
+      <a class="ra-prod-top" href="/products/${p.slug}/"><div class="ra-prod-ph"><div class="ph">${vialPic(p)}</div></div><div class="ra-prod-t"><b>${esc(p.name)}</b><span>${esc(p.spec)}</span><em>${money(p.price)}${p.status === "soldout" ? "<small>Sold out</small>" : p.status === "soon" ? "<small>Coming soon</small>" : ""}</em></div><span class="ra-prod-go">View product →</span></a>
       <div class="pd-lots">${lotsHtml(p)}</div></div>`;
   const articleHtml = a => `
     <article class="ra" data-title="${esc(fullTitle(a))}">
