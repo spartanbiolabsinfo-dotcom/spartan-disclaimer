@@ -1,16 +1,16 @@
 export default {
   id: "reta30",
-  seoTitle: "Retatrutide 30mg (GLP-3 RT) for Sale | Spartan Biolabs",
-  seoDescription: "Retatrutide (GLP-3 RT, LY3437943) research peptide, 30mg vial. Every lot third-party tested, with its COA posted by lot number. Research use only.",
+  seoTitle: "GLP-3 (RT) 30mg, also known as Retatrutide | Spartan Biolabs",
+  seoDescription: "GLP-3 (RT) 30mg, also known as retatrutide (LY3437943). Every lot third-party tested, with its COA posted by lot number. Research use only.",
   aka: ["Retatrutide", "LY3437943", "GLP-3 RT", "Reta"],
   sections: [
     ["What GLP-3 (RT) is", `
 <p>GLP-3 (RT) is our label for <b>retatrutide</b>, a synthetic peptide also known by its development code <b>LY3437943</b> (CAS 2381089-83-2).</p>
-<p>This vial holds 30 mg of retatrutide as a white lyophilized (freeze-dried) powder, in a single sealed vial.</p>`],
+<p>This vial holds 30 mg as a white lyophilized (freeze-dried) powder, in a single sealed vial.</p>`],
     ["30mg or 10mg", `
-<p>The 30mg vial is our larger size. The same compound also comes in a <a href="/products/glp-3-rt-10mg/">10mg retatrutide vial</a>. Each size has its own lots and its own certificates of analysis.</p>`],
+<p>The 30mg vial is our larger size. The same compound also comes in a <a href="/products/glp-3-rt-10mg/">GLP-3 (RT) 10mg vial</a>. Each size has its own lots and its own certificates of analysis.</p>`],
     ["Lot testing", `
-<p>Every retatrutide lot is tested by an independent lab for identity and purity before it ships. The verified lots for this vial are listed below with their purity results. You can also search the lot number from your vial label in the <a href="/#coa">COA Library</a>.</p>`],
+<p>Every GLP-3 (RT) lot is tested by an independent lab for identity and purity before it ships. The verified lots for this vial are listed below with their purity results. You can also search the lot number from your vial label in the <a href="/#coa">COA Library</a>.</p>`],
     ["Storage", `
 <p>Store sealed vials at −20 °C for the long term, or at 2–8 °C for a few weeks, away from light and moisture. More in our <a href="/research/storing-research-peptides/">peptide storage guide</a>.</p>`],
   ],
