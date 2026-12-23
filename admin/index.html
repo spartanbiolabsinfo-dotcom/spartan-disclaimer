@@ -730,7 +730,7 @@ $("mFields").addEventListener("focusin", e => { if (e.target.dataset.f) mField =
 $("mFields").addEventListener("input", () => { $("mErr").textContent = ""; mDraw(); });
 $("mVars").addEventListener("click", e => {
   const b = e.target.closest("[data-var]"); if (!b) return;
-  const f = mField || $("mFields").querySelector('[data-f="intro"],[data-f="subject"]'); f.focus(); f.setRangeText("{" + b.dataset.var + "}", f.selectionStart, f.selectionEnd, "end"); mDraw();
+  const f = mField || $("mFields").querySelector('[data-f="intro"],[data-f="subject"]'); f.focus(); f.setRangeText("{" + b.dataset.var + "}", f.selectionStart, f.selectionEnd, "end"); $("mErr").textContent = ""; mDraw();
 });
 // the same email with a made-up order
 function mDraw(){
