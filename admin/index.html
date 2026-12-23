@@ -127,9 +127,19 @@
   .anote{font-size:12.5px;color:var(--muted);margin:4px 0 16px}
   .tabs button{position:relative}
   .rv-badge{position:absolute;top:-7px;right:-5px;min-width:18px;height:18px;line-height:18px;padding:0 5px;border-radius:999px;background:#b42318;color:#fff;font-size:11px;font-weight:700}
-  @media (max-width:520px){ .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px} .tabs button{font-size:13px;padding:0 2px;min-height:38px} }
+  @media (max-width:520px){ .tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px} .tabs button{font-size:12.5px;padding:0 2px;min-height:38px} }
   #spotRows fieldset{border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:10px;min-width:0}
   .spot-top{display:flex;gap:10px;align-items:end} .spot-top label{flex:1;min-width:0}
+  .savebar{position:sticky;bottom:0;display:flex;gap:10px;padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg)} .savebar .gold{flex:1}
+  .dl{display:grid;gap:12px;margin-bottom:12px} .dl:empty{display:none} .dl-lead{margin:-4px 0 12px}
+  .dl fieldset{border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:12px;min-width:0}
+  .dl .f{gap:12px} .dl-top{display:flex;align-items:center;gap:10px;justify-content:space-between}
+  .dl-on{display:flex !important;grid-template-columns:none;align-items:center;gap:8px;font-size:14.5px !important;color:var(--text) !important;cursor:pointer} .dl-on input{width:20px;height:20px;accent-color:var(--acc)}
+  .dl-it{display:grid;grid-template-columns:minmax(0,1fr) 76px 38px;gap:8px;align-items:end} .dl-ti{display:grid;grid-template-columns:1fr 1fr 38px;gap:8px;align-items:end}
+  .dl-note{font-size:13.5px;color:var(--muted)} .dl-note.bad{color:var(--bad)}
+  .dl label{grid-template-columns:minmax(0,1fr)} .dl input,.dl select{min-width:0} .dl input[type=date]{padding-right:6px} .dl .two{align-items:end}
+  .f label.tog{display:flex}
+  details.acard > summary{cursor:pointer;font-weight:700;font-size:15px;min-height:28px} details.acard[open] > summary{margin-bottom:12px}
   .mrow{width:100%;text-align:left} .mrow .go{color:var(--muted);font-size:18px}
   .rv{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:12px 14px;margin-bottom:10px}
   .rv-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
@@ -272,6 +282,8 @@
         <button type="button" data-tab="products" class="on">Products</button>
         <button type="button" data-tab="coas"><span class="lg">COA Library</span><span class="sm">COAs</span></button>
         <button type="button" data-tab="reviews"><span class="lg">Reviews</span><span class="sm">Revs</span><b class="rv-badge" id="rvBadge" hidden></b></button>
+        <button type="button" data-tab="home">Home</button>
+        <button type="button" data-tab="deals">Deals</button>
         <button type="button" data-tab="emails">Emails</button>
         <button type="button" data-tab="settings">Settings</button>
         <button type="button" data-tab="team">Team</button>
@@ -338,6 +350,26 @@
         <button type="button" data-range="1">Today</button><button type="button" data-range="7">7 days</button><button type="button" data-range="30">30 days</button><button type="button" data-range="90">90 days</button>
       </div>
       <div id="anaBox"><div class="empty">Loading…</div></div>
+    </section>
+
+    <section id="tab-home" hidden>
+      <div class="bar"><h2>Home page <span class="muted">What the store's front page says. Leave a box empty to go back to the original wording.</span></h2></div>
+      <form id="homeForm" autocomplete="off" novalidate>
+        <div id="homeGroups"><div class="empty">Loading…</div></div>
+        <p class="muted" id="homeMsg" role="alert" style="color:var(--bad);margin-bottom:8px"></p>
+        <div class="savebar"><button class="btn gold" type="submit" id="homeSave">Save home page</button><a class="btn" href="../" target="_blank" rel="noopener">See it</a></div>
+      </form>
+    </section>
+
+    <section id="tab-deals" hidden>
+      <div class="bar"><h2>Deals <span class="muted">These show on the home page and come off the order by themselves, on the store and in Ops. Each vial gets one deal: vials in a bundle or on sale don't also get the volume discount.</span></h2></div>
+      <form id="dealForm" autocomplete="off" novalidate>
+        <div class="acard"><h3>Bundles</h3><p class="muted dl-lead">A set of vials for one price.</p><div id="dBundles" class="dl"></div><button class="btn sm" type="button" data-dadd="bundles">+ Add a bundle</button></div>
+        <div class="acard"><h3>Volume discount</h3><p class="muted dl-lead">Percent off once an order has enough vials. An order that got this can't also get the volume discount you tick by hand in Ops.</p><div id="dVolume" class="dl"></div></div>
+        <div class="acard"><h3>Sale prices</h3><p class="muted dl-lead">One product at a lower price. The regular price shows crossed out.</p><div id="dSales" class="dl"></div><button class="btn sm" type="button" data-dadd="sales">+ Add a sale price</button></div>
+        <p class="muted" id="dealMsg" role="alert" style="color:var(--bad);margin-bottom:8px"></p>
+        <div class="savebar"><button class="btn gold" type="submit" id="dealSave">Save deals</button><a class="btn" href="../#deals" target="_blank" rel="noopener">See them</a></div>
+      </form>
     </section>
 
     <section id="tab-emails" hidden>
@@ -428,7 +460,7 @@
       <label>Verification <span class="hint" id="pTestedHint"></span><input type="text" id="pTested" maxlength="120"></label>
       <div class="toggles">
         <label class="tog"><input type="checkbox" id="pShow"><span>Show on the store<small>Turn off to hide it without deleting it.</small></span></label>
-        <label class="tog"><input type="checkbox" id="pFeat"><span>Feature on the home page<small>Up to 2 products show as Featured on the store's home page.</small></span></label>
+        <label class="tog"><input type="checkbox" id="pFeat"><span>Feature on the home page<small>Up to 4. The first 3 are also the big pictures at the top of the home page.</small></span></label>
         <label>Availability <select id="pStatus"><option value="available">Available</option><option value="soldout">Sold out</option><option value="soon">Coming soon</option></select>
           <span class="hint">Sold out and Coming soon stay listed on the store but can't be added to an order.</span></label>
       </div>
@@ -628,7 +660,7 @@ onAuthStateChanged(auth, async user => {
 
 // ---------- tabs ----------
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { tab = b.dataset.tab; try { history.replaceState(null, "", "#" + tab); localStorage.setItem("sp_last", "admin:" + tab); } catch (e) {} render(); window.scrollTo(0, 0); });
-{ const h = location.hash.slice(1); if (["products", "coas", "reviews", "emails", "settings", "team", "stats"].includes(h)) tab = h; }
+{ const h = location.hash.slice(1); if (["products", "coas", "reviews", "home", "deals", "emails", "settings", "team", "stats"].includes(h)) tab = h; }
 try { localStorage.setItem("sp_last", "admin:" + tab); } catch (e) {}
 if ("serviceWorker" in navigator && location.hostname !== "localhost") addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
 
@@ -638,10 +670,12 @@ function render(){
   $("loading").hidden = ready;
   $("setup").hidden = !ready || imported;
   document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
-  ["products", "coas", "reviews", "emails", "settings", "team", "stats"].forEach(t => $("tab-" + t).hidden = !ready || !imported || t !== tab);
+  ["products", "coas", "reviews", "home", "deals", "emails", "settings", "team", "stats"].forEach(t => $("tab-" + t).hidden = !ready || !imported || t !== tab);
   if (!ready || !imported) return;
   if (tab === "stats") loadAnalytics(false);
   if (tab === "team") renderTeam();
+  if (tab === "home" && !homeDirty) drawHome();
+  if (tab === "deals" && !dealsDirty) drawDeals(true);
   if (tab === "emails") renderMails();
   if (tab === "reviews") renderReviews();
   if (tab === "products") renderProducts();
@@ -743,6 +777,151 @@ $("mSave").onclick = async () => {
     closeSheet("mSheet"); toast("Saved. The next email uses it.");
   } catch (err) { $("mErr").textContent = failMsg(err); }
   $("mSave").disabled = false;
+};
+
+// ---------- Home: what the store's home page says (store/settings.home). The original wording is in the store page itself (data-h) ----------
+let homeDirty = false, homeOrig = null, homeVids = [];
+const H = { t: ["Heading", 1, 60], x: ["Text", 3, 300] };
+const HOME_GROUPS = [
+  ["Top of the page", { fields: { notice: ["Announcement bar (empty: no bar)", 1, 120], headline: ["Headline", 1, 80], sub: ["Text under it", 3, 240], button: ["Main button", 1, 30] }, open: true }],
+  ["Three promises", { sec: "why", note: "{shipping} fills in your shipping price.", fields: { why1t: ["First", 1, 40], why1x: ["Text", 2, 160], why2t: ["Second", 1, 40], why2x: ["Text", 2, 160], why3t: ["Third", 1, 40], why3x: ["Text", 2, 160] } }],
+  ["Deals", { note: "The deals themselves are on the Deals tab. This section only shows while one is on.", fields: { dealsT: H.t, dealsX: ["Line under it (optional)", 2, 200] } }],
+  ["Featured products", { note: "Pick them under Products: open a product and turn on Feature on the home page. Up to 4.", fields: { featT: H.t } }],
+  ["Research areas", { sec: "areas", note: "One picture per category, filled in from your products.", fields: { areasT: H.t } }],
+  ["Certificate lookup", { sec: "coa", fields: { coaT: H.t, coaX: H.x } }],
+  ["How ordering works", { sec: "steps", fields: { stepsT: H.t, step1t: ["Step 1", 1, 40], step1x: ["Text", 2, 160], step2t: ["Step 2", 1, 40], step2x: ["Text", 2, 160], step3t: ["Step 3", 1, 40], step3x: ["Text", 2, 160], step4t: ["Step 4", 1, 40], step4x: ["Text", 2, 160] } }],
+  ["YouTube videos", { videos: true, note: "Paste a YouTube link and it plays on your home page. Up to 6. The section hides when there are none. Watch a video all the way through first: anything about dosing or human use goes against your research-use-only wording.", fields: { vidT: H.t, vidX: ["Line under it (optional)", 2, 200] } }],
+  ["Research guides", { sec: "research", fields: { resT: H.t } }],
+  ["About", { sec: "about", fields: { aboutT: H.t, aboutX: ["Text", 4, 500] } }],
+  ["Questions", { fields: { helpT: H.t, helpX: H.x } }]
+];
+const ytId = t => { t = String(t || "").trim(); const m = /(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})(?![\w-])/.exec(t); return m ? m[1] : ""; };
+async function drawHome(){
+  if (!homeOrig) {
+    try {
+      const d = new DOMParser().parseFromString(await (await fetch(SITE + "index.html", { cache: "no-cache" })).text(), "text/html");
+      homeOrig = Object.fromEntries([...d.querySelectorAll("#panel-home [data-h]")].map(e => [e.dataset.h, e.textContent]));
+    } catch (e) { $("homeGroups").innerHTML = `<div class="empty">Can't load the home page's wording right now. Check your connection and reload.</div>`; return; }
+    if (homeDirty) return;
+  }
+  const h = settings.home || {}, t = h.text || {}, off = h.off || [], open = [...document.querySelectorAll("#homeGroups details")].map(x => x.open);
+  homeVids = (h.videos || []).map(v => ({ url: "https://youtu.be/" + v.id, title: v.title || "" }));
+  $("homeGroups").innerHTML = HOME_GROUPS.map(([name, g], i) => `<details class="acard"${(open.length ? open[i] : g.open) ? " open" : ""}><summary>${name}${off.includes(g.sec) ? '<span class="chip">Hidden</span>' : ""}</summary><div class="f">
+    ${g.note ? `<p class="muted">${g.note}</p>` : ""}
+    ${g.sec ? `<label class="tog"><input type="checkbox" data-hsec="${g.sec}"${off.includes(g.sec) ? "" : " checked"}><span>Show this section</span></label>` : ""}
+    ${Object.entries(g.fields).map(([k, [l, rows, max]]) => { const v = esc(t[k] || homeOrig[k] || ""), a = `data-hf="${k}" maxlength="${max}" placeholder="${esc(homeOrig[k] || "")}"`;
+      return `<label>${l}${rows > 1 ? `<textarea ${a} rows="${rows}" style="min-height:0">${v}</textarea>` : `<input type="text" ${a} value="${v}">`}</label>`; }).join("")}
+    ${g.videos ? `<div id="vidRows" class="dl"></div><button class="btn sm" type="button" id="vidAdd" style="justify-self:start">+ Add a video</button>` : ""}</div></details>`).join("");
+  drawVids();
+}
+function drawVids(){
+  $("vidRows").innerHTML = homeVids.map((v, i) => `<fieldset aria-label="Video ${i + 1}"><label>YouTube link<input type="text" inputmode="url" data-vi="${i}" data-vk="url" value="${esc(v.url)}" placeholder="https://youtu.be/…"></label>
+    <label>Title shown under it<input type="text" maxlength="90" data-vi="${i}" data-vk="title" value="${esc(v.title)}"></label>
+    <div class="albtns" style="margin:0"><button class="btn sm" type="button" data-vup="${i}"${i ? "" : " disabled"}>Move up</button><button class="btn sm danger" type="button" data-vdel="${i}">Remove</button></div></fieldset>`).join("");
+  $("vidAdd").hidden = homeVids.length >= 6;
+}
+$("homeForm").addEventListener("input", e => { homeDirty = true; $("homeMsg").textContent = ""; const d = e.target.dataset; if (d.vi) homeVids[+d.vi][d.vk] = e.target.value; });
+$("homeForm").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.id === "vidAdd") homeVids.push({ url: "", title: "" });
+  else if (b.dataset.vdel) homeVids.splice(+b.dataset.vdel, 1);
+  else if (b.dataset.vup) { const i = +b.dataset.vup; [homeVids[i - 1], homeVids[i]] = [homeVids[i], homeVids[i - 1]]; }
+  else return;
+  homeDirty = true; drawVids();
+});
+$("homeForm").onsubmit = async e => {
+  e.preventDefault(); if (!homeOrig) return;
+  const text = {}; document.querySelectorAll("[data-hf]").forEach(x => { const k = x.dataset.hf, v = x.value.replace(/\s+/g, " ").trim(); if (v && v !== homeOrig[k]) text[k] = v; });   // only what's different is kept
+  const vids = homeVids.filter(v => v.url.trim() || v.title.trim()), bad = vids.findIndex(v => !ytId(v.url));
+  if (bad >= 0) { $("homeMsg").textContent = `Video ${bad + 1} needs a YouTube link, like https://youtu.be/…`; return; }
+  $("homeSave").disabled = true;
+  try {
+    await updateDoc(doc(db, "store", "settings"), { home: { text, off: [...document.querySelectorAll("[data-hsec]")].filter(x => !x.checked).map(x => x.dataset.hsec), videos: vids.map(v => ({ id: ytId(v.url), title: v.title.trim() })) }, updated: Date.now() });
+    homeDirty = false; drawHome(); toast("Saved. The home page shows it now.");
+  } catch (err) { $("homeMsg").textContent = failMsg(err); }
+  $("homeSave").disabled = false;
+};
+
+// ---------- Deals (store/settings.deals). The store works out the savings; see "Deals" in the store's index.html ----------
+let dealsDirty = false, dw = { sales: [], bundles: [], volume: {} };
+const cents = n => Math.round(n * 100) / 100, num = v => { const n = parseFloat(v); return Number.isFinite(n) ? n : 0; };
+const dealOver = d => !!d.ends && Date.parse(d.ends + "T23:59:59-07:00") < Date.now();
+const prodOf = id => products.find(p => p.id === id && !p.hidden);
+const salePrice = id => { const p = prodOf(id), s = dw.sales.find(d => d.pid === id && d.on !== false && !dealOver(d) && num(d.price) > 0); return p ? s && num(s.price) < p.price ? num(s.price) : +p.price || 0 : 0; };
+const prodOpts = sel => `<option value="">Choose a product</option>` + sortedProducts().filter(p => !p.hidden || p.id === sel).map(p => `<option value="${esc(p.id)}"${p.id === sel ? " selected" : ""}>${esc(prodLabel(p))} · ${money(p.price)}${p.hidden ? " (hidden)" : ""}</option>`).join("");
+// [message, is it a mistake that stops saving]
+function bundleNote(b){
+  const its = b.items.filter(i => i.pid), reg = cents(its.reduce((s, i) => s + salePrice(i.pid) * num(i.q), 0)), gone = its.find(i => !prodOf(i.pid)), out = its.map(i => prodOf(i.pid)).find(p => p && statusOf(p) !== "available");
+  if (!b.name.trim()) return ["Give it a name.", true];
+  if (!its.length || its.reduce((s, i) => s + num(i.q), 0) < 2) return ["Add at least 2 vials.", true];
+  if (its.some(i => !(num(i.q) >= 1))) return ["Every product needs a quantity.", true];
+  if (gone) return ["One of its products is hidden, so the bundle won't show.", false];
+  if (!(num(b.price) > 0)) return [`Separately ${money(reg)}. Type a bundle price.`, true];
+  if (num(b.price) >= reg) return [`Separately they cost ${money(reg)}. The bundle price has to be lower.`, true];
+  return [`Separately ${money(reg)}, saves ${money(cents(reg - num(b.price)))}.${out ? ` ${prodLabel(out)} isn't available, so this hides until it is.` : ""}`, false];
+}
+function saleNote(d){
+  const p = prodOf(d.pid); if (!d.pid) return ["Choose a product.", true]; if (!p) return ["This product is hidden, so the sale won't show.", false];
+  if (dw.sales.some(x => x !== d && x.pid === d.pid && x.on !== false && d.on !== false)) return ["This product already has a sale price above or below.", true];
+  if (!(num(d.price) > 0)) return [`Regular price ${money(p.price)}. Type a sale price.`, true];
+  if (num(d.price) >= p.price) return [`The regular price is ${money(p.price)}. The sale price has to be lower.`, true];
+  return [`Regular price ${money(p.price)}, saves ${money(cents(p.price - num(d.price)))}.`, false];
+}
+function volNote(v){
+  const t = v.tiers.filter(x => x.n !== "" || x.pct !== "");
+  if (!t.length) return ["Add at least one step to turn this on.", true];
+  if (t.some(x => !(num(x.n) >= 1) || !(num(x.pct) > 0 && num(x.pct) <= 90))) return ["Every step needs a number of vials and a percent from 1 to 90.", true];
+  if (new Set(t.map(x => Math.floor(num(x.n)))).size < t.length) return ["Two steps have the same number of vials.", true];
+  return ["Only the highest step reached counts.", false];
+}
+const dOn = (d, key) => `<div class="dl-top"><label class="dl-on"><input type="checkbox" data-d="${key}" data-k="on"${d.on !== false ? " checked" : ""}>${dealOver(d) ? "Ended" : "On"}</label>${key === "volume" ? "" : `<button class="btn sm danger" type="button" data-ddel="${key}">Remove</button>`}</div>`;
+const dEnds = (d, key) => `<label>Last day (optional)<input type="date" data-d="${key}" data-k="ends" value="${esc(d.ends || "")}"></label>`;
+const dMoney = (d, key, l) => `<label>${l}<span class="money"><input type="number" inputmode="decimal" min="0" step="0.01" data-d="${key}" data-k="price" value="${esc(d.price ?? "")}"></span></label>`;
+function drawDeals(fresh){
+  if (fresh) { const d = JSON.parse(JSON.stringify(settings.deals || {})); dw = { sales: d.sales || [], bundles: d.bundles || [], volume: d.volume || { on: false, skip: catsList().includes("Supplies") ? "Supplies" : "", tiers: [] } }; dw.volume.tiers = dw.volume.tiers || []; }
+  $("dBundles").innerHTML = dw.bundles.map((b, i) => { const k = "bundles." + i; return `<fieldset class="f" aria-label="Bundle ${i + 1}">${dOn(b, k)}
+    <label>Name<input type="text" maxlength="40" data-d="${k}" data-k="name" value="${esc(b.name)}"></label>
+    ${b.items.map((it, j) => `<div class="dl-it"><label>Product<select data-d="${k}.items.${j}" data-k="pid">${prodOpts(it.pid)}</select></label><label>Vials<input type="number" inputmode="numeric" min="1" max="99" step="1" data-d="${k}.items.${j}" data-k="q" value="${esc(it.q)}"></label><button class="icon" type="button" data-ddel="${k}.items.${j}" aria-label="Remove this product"${b.items.length > 1 ? "" : " disabled"}>✕</button></div>`).join("")}
+    ${b.items.length < 6 ? `<button class="btn sm" type="button" data-dadd="${k}.items" style="justify-self:start">+ Add a product</button>` : ""}
+    <div class="two">${dMoney(b, k, "Bundle price")}${dEnds(b, k)}</div><p class="dl-note" data-note="${k}"></p></fieldset>`; }).join("");
+  $("dSales").innerHTML = dw.sales.map((d, i) => { const k = "sales." + i; return `<fieldset class="f" aria-label="Sale price ${i + 1}">${dOn(d, k)}
+    <label>Product<select data-d="${k}" data-k="pid">${prodOpts(d.pid)}</select></label><div class="two">${dMoney(d, k, "Sale price")}${dEnds(d, k)}</div><p class="dl-note" data-note="${k}"></p></fieldset>`; }).join("");
+  const v = dw.volume;
+  $("dVolume").innerHTML = `<fieldset class="f" aria-label="Volume discount">${dOn(v, "volume")}
+    ${v.tiers.map((t, i) => `<div class="dl-ti"><label>Vials or more<input type="number" inputmode="numeric" min="1" step="1" data-d="volume.tiers.${i}" data-k="n" value="${esc(t.n)}"></label><label>Percent off<span class="pct"><input type="number" inputmode="decimal" min="0" max="90" step="0.5" data-d="volume.tiers.${i}" data-k="pct" value="${esc(t.pct)}"></span></label><button class="icon" type="button" data-ddel="volume.tiers.${i}" aria-label="Remove this step">✕</button></div>`).join("")}
+    ${v.tiers.length < 5 ? `<button class="btn sm" type="button" data-dadd="volume.tiers" style="justify-self:start">+ Add a step</button>` : ""}
+    <div class="two"><label>Category that doesn't count<select data-d="volume" data-k="skip"><option value="">None, count everything</option>${catsList().map(c => `<option${c === v.skip ? " selected" : ""}>${esc(c)}</option>`).join("")}</select></label>${dEnds(v, "volume")}</div><p class="dl-note" data-note="volume"></p></fieldset>`;
+  dealNotes();
+}
+const dAt = key => key.split(".").reduce((o, k) => o[k], dw);
+const dNote = key => key === "volume" ? volNote(dw.volume) : key.startsWith("sales") ? saleNote(dAt(key)) : bundleNote(dAt(key));
+function dealNotes(){ document.querySelectorAll("[data-note]").forEach(p => { const d = dAt(p.dataset.note), [m, bad] = dNote(p.dataset.note); p.textContent = (dealOver(d) ? "The last day has passed, so this isn't showing. " : "") + m; p.classList.toggle("bad", bad && d.on !== false); }); }
+$("dealForm").addEventListener("input", e => { const d = e.target.dataset; if (!d.d) return; dAt(d.d)[d.k] = e.target.type === "checkbox" ? e.target.checked : e.target.value; dealsDirty = true; $("dealMsg").textContent = ""; dealNotes(); });
+$("dealForm").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.dadd) {
+    const k = b.dataset.dadd, l = dAt(k); if (l.length >= 10) return;
+    l.push(k === "bundles" ? { on: true, name: "", price: "", ends: "", items: [{ pid: "", q: 1 }, { pid: "", q: 1 }] } : k === "sales" ? { on: true, pid: "", price: "", ends: "" } : k === "volume.tiers" ? { n: "", pct: "" } : { pid: "", q: 1 });
+  }
+  else if (b.dataset.ddel) { const p = b.dataset.ddel.split("."), i = +p.pop(); dAt(p.join(".")).splice(i, 1); }
+  else return;
+  dealsDirty = true; drawDeals();
+});
+$("dealForm").onsubmit = async e => {
+  e.preventDefault();
+  // a deal that's switched off may be unfinished; one that's on has to make sense
+  const keys = [...dw.bundles.map((_, i) => "bundles." + i), "volume", ...dw.sales.map((_, i) => "sales." + i)], bad = keys.find(k => dAt(k).on !== false && dNote(k)[1]);
+  if (bad) { $("dealMsg").textContent = (bad === "volume" ? "Volume discount: " : bad.startsWith("bundles") ? `Bundle ${+bad.split(".")[1] + 1}: ` : `Sale price ${+bad.split(".")[1] + 1}: `) + dNote(bad)[0]; return; }
+  const base = d => ({ on: d.on !== false, ends: d.ends || "" });
+  const deals = {
+    bundles: dw.bundles.map(b => ({ ...base(b), name: b.name.trim(), price: cents(num(b.price)), items: b.items.filter(i => i.pid).map(i => ({ pid: i.pid, q: Math.max(1, Math.floor(num(i.q))) })) })),
+    sales: dw.sales.map(d => ({ ...base(d), pid: d.pid, price: cents(num(d.price)) })),
+    volume: { ...base(dw.volume), skip: dw.volume.skip || "", tiers: dw.volume.tiers.filter(t => num(t.n) >= 1 && num(t.pct) > 0).map(t => ({ n: Math.floor(num(t.n)), pct: num(t.pct) })).sort((a, b) => a.n - b.n) }
+  };
+  $("dealSave").disabled = true;
+  try { await updateDoc(doc(db, "store", "settings"), { deals, updated: Date.now() }); settings.deals = deals; dealsDirty = false; drawDeals(true); toast("Deals saved. The store uses them now."); }
+  catch (err) { $("dealMsg").textContent = failMsg(err); }
+  $("dealSave").disabled = false;
 };
 
 // ---------- Reviews: customers' star ratings (reviews/<order number>), shown on the store only once approved ----------
@@ -1222,7 +1401,7 @@ $("pSave").onclick = async () => {
   const id = idFor();
   if (!id) return err("The name needs at least one letter or number.");
   const others = products.filter(p => p.featured && p.id !== id);
-  if ($("pFeat").checked && others.length >= 2) return err(`Only 2 products can be featured. Turn off ${others.map(p => p.name + " " + p.spec).join(" or ")} first.`);
+  if ($("pFeat").checked && others.length >= 4) return err(`Only 4 products can be featured. Turn off ${others.map(p => p.name + " " + p.spec).join(" or ")} first.`);
   if (ed.isNew && products.some(p => p.id === id)) return err("A product with this name and size already exists. Change one of them.");
   syncAmount();
   const facts = [...$("pFacts").querySelectorAll(".r")].map(r => { const [k, v] = r.querySelectorAll("input"); return { k: k.value.trim(), v: v.value.trim() }; }).filter(f => f.k);
@@ -1457,6 +1636,8 @@ $("setForm").onsubmit = async e => {
   if (new Set(cats.map(c => c.name.toLowerCase())).size !== cats.length) return toast("Two categories have the same name.", true);
   const ops = [["set", doc(db, "store", "settings"), { ...settings, imported: true, whatsapp: wa, shipping: ship, pickup: $("sPickup").checked, pickupArea: $("sPickArea").value.trim(), payDiscount: {}, categories: cats.map(c => c.name),
     defaultForm: $("sForm").value.trim(), defaultTested: $("sTested").value.trim(), updated: Date.now() }]];
+  const skip = settings.deals && settings.deals.volume && settings.deals.volume.skip, moved = skip && cats.find(c => c.from === skip && c.name !== skip);
+  if (moved) ops[0][2].deals = { ...settings.deals, volume: { ...settings.deals.volume, skip: moved.name } };      // the volume discount leaves this category out
   for (const c of cats) if (c.from && c.from !== c.name)                                 // renamed: move its products along
     products.filter(p => p.cat === c.from).forEach(p => ops.push(["set", doc(db, "storeProducts", p.id), { ...strip(p), cat: c.name, updated: Date.now() }]));
   busy(true, "Saving…");

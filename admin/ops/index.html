@@ -523,6 +523,9 @@
         </div>
         <label class="toggle"><input type="checkbox" id="dPickup"><span>Local pickup<small>No shipping charge and no address needed.</small></span></label>
         <div class="discs">
+          <label class="toggle" id="dDealsBox" hidden><input type="checkbox" id="dDeals">
+            <span>Website deals<small id="dDealsTxt"></small></span>
+          </label>
           <label class="toggle"><input type="checkbox" id="dVol5">
             <span>Volume discount, 5% off<small>Usually for $200+ orders.</small></span>
           </label>
@@ -749,6 +752,8 @@ $("hdrLogo").src = LOGO;
 
 // ----- State -----
 let items = [];            // {pid, qty, msgPrice?}  pid = catalog id or "" (custom)
+let webDeals = [];         // bundle and volume savings the website already took off this order: [{ t, name, off }]
+let webDealsFor = "";      // the items those savings were worked out for
 let oldPayDisc = false;    // the reopened order was saved with the old Zelle/Crypto 10%
 let msgDiscounts = null;   // discounts the customer's message listed, shown as a hint only
 
@@ -782,7 +787,7 @@ function rowExtras(i){
     const custom = p && it.price != null;
     const mismatch = p && it.msgPrice != null && Math.abs(it.msgPrice - amt) > 0.009
       ? `<div class="warn">The message said ${money(it.msgPrice)} for this line. Using ${money(amt)}.<button type="button" class="linkbtn" data-usemsg="${i}">Use ${money(it.msgPrice)}</button></div>` : "";
-    const note = custom ? `<div class="pnote">Changed for this order. Price list: ${money(p.price)} each.<button type="button" class="linkbtn" data-reset="${i}">Use price list</button></div>` : "";
+    const note = custom ? `<div class="pnote">Not the regular price. Price list: ${money(p.price)} each.<button type="button" class="linkbtn" data-reset="${i}">Use price list</button></div>` : "";
     return mismatch + note;
 }
 // qty / price edits update their own row in place, so tapping from one box to the next keeps working
@@ -904,16 +909,31 @@ $("clearBtn").onclick = () => {
 function totalsFor(list, pay, disc, ship){
   const lines = list.filter(it => byId[it.pid]).map(it => ({ ...byId[it.pid], qty:it.qty, price: unitPrice(it), amount: unitPrice(it) * it.qty }));
   const subtotal = lines.reduce((s, l) => s + l.amount, 0);
-  const volPct = disc.vol10 ? VOL10_PCT : disc.vol5 ? VOL5_PCT : 0;
+  // Deals from the website are fixed amounts. An order that got the website's volume discount can't get the hand-ticked one too.
+  const deals = lines.length && Array.isArray(disc.deals) ? disc.deals.filter(x => x && +x.off > 0) : [], dealAmt = Math.min(subtotal, deals.reduce((s, x) => s + +x.off, 0));
+  const volPct = deals.some(x => x.t === "volume") ? 0 : disc.vol10 ? VOL10_PCT : disc.vol5 ? VOL5_PCT : 0;
   const payPct = disc.pay ? OLD_PAY_PCT : 0;
   const giftPct = disc.gift ? GIFT_PCT : 0;
   const payLabel = pay === "Card" ? "Zelle/Crypto" : pay;
   const volAmt = subtotal * volPct, payAmt = subtotal * payPct, giftAmt = subtotal * giftPct;
   const shipping = lines.length ? Math.max(0, parseFloat(ship) || 0) : 0;
-  const total = lines.length ? subtotal - volAmt - payAmt - giftAmt + shipping : 0;
-  return { lines, subtotal, pay, payLabel, volPct, payPct, giftPct, volAmt, payAmt, giftAmt, shipping, total };
+  const total = lines.length ? Math.max(0, subtotal - dealAmt - volAmt - payAmt - giftAmt) + shipping : 0;
+  return { lines, subtotal, deals, dealAmt, pay, payLabel, volPct, payPct, giftPct, volAmt, payAmt, giftAmt, shipping, total };
 }
-const calc = () => totalsFor(items, $("payMethod").value, { vol5: $("dVol5").checked, vol10: $("dVol10").checked, gift: $("dGift").checked, pay: oldPayDisc }, $("shipping").value);
+const calc = () => totalsFor(items, $("payMethod").value, { vol5: $("dVol5").checked, vol10: $("dVol10").checked, gift: $("dGift").checked, pay: oldPayDisc, deals: dealsOn() }, $("shipping").value);
+const dealsOn = () => $("dDeals").checked ? webDeals : [];
+const itemSig = l => l.map(it => it.pid + "x" + it.qty).sort().join();
+function setWebDeals(l){
+  webDeals = Array.isArray(l) ? l.filter(x => x && +x.off > 0) : []; webDealsFor = itemSig(items);
+  $("dDealsBox").hidden = !webDeals.length; $("dDeals").checked = !!webDeals.length; drawDealBoxes();
+}
+// the website's volume discount and the two hand-ticked ones are either/or
+function drawDealBoxes(){
+  const v = dealsOn().some(x => x.t === "volume");
+  ["dVol5","dVol10"].forEach(k => { if (v) $(k).checked = false; $(k).disabled = v; });
+  $("dDealsTxt").textContent = webDeals.map(x => `${x.name}: -${money2(+x.off)}`).join(". ") + (v ? ". Already includes a volume discount, so the boxes below are off." : ".");
+}
+$("dDeals").addEventListener("change", () => { drawDealBoxes(); update(); });
 // Old orders can carry a method that is no longer offered (Crypto); show it for that order only
 function setPayMethod(p){
   const sel = $("payMethod");
@@ -921,7 +941,7 @@ function setPayMethod(p){
   if (p && ![...sel.options].some(o => o.value === p)) { const o = document.createElement("option"); o.textContent = p; o.dataset.old = "1"; sel.appendChild(o); }
   sel.value = p || "Zelle";
 }
-function resetDiscounts(){ ["dVol5","dVol10","dGift"].forEach(k => $(k).checked = false); oldPayDisc = false; }
+function resetDiscounts(){ ["dVol5","dVol10","dGift"].forEach(k => $(k).checked = false); oldPayDisc = false; setWebDeals([]); }
 // The two volume boxes are either/or
 $("dVol5").addEventListener("change", () => { if ($("dVol5").checked) $("dVol10").checked = false; update(); });
 $("dVol10").addEventListener("change", () => { if ($("dVol10").checked) $("dVol5").checked = false; update(); });
@@ -947,7 +967,7 @@ function docData(){
 function renderPreview(){
   const d = docData();
   const isR = d.type === "receipt";
-  const disc = [];
+  const disc = d.deals.map(x => `<div class="disc"><span>${esc(x.name)}</span><span>-${money2(+x.off)}</span></div>`);
   if (d.volAmt) disc.push(`<div class="disc"><span>Volume discount (${d.volPct*100}%)</span><span>-${money2(d.volAmt)}</span></div>`);
   if (d.payAmt) disc.push(`<div class="disc"><span>${esc(d.payLabel)} discount (${d.payPct*100}%)</span><span>-${money2(d.payAmt)}</span></div>`);
   if (d.giftAmt) disc.push(`<div class="disc"><span>Thank-you gift (${d.giftPct*100}%)</span><span>-${money2(d.giftAmt)}</span></div>`);
@@ -986,7 +1006,7 @@ function renderPreview(){
   $("barTotal").textContent = money2(d.total);
   $("barTotal").previousSibling.textContent = isR ? "Total paid" : "Total due";
   const fromMsg = msgDiscounts && msgDiscounts.length ? ` The customer's message listed: ${msgDiscounts.join(", ")}.` : "";
-  $("discHint").textContent = `Subtotal ${money(d.subtotal)}. Only ticked discounts apply.${fromMsg}`;
+  $("discHint").textContent = `Subtotal ${money(d.subtotal)}. Only ticked discounts apply.${fromMsg}${d.deals.length && itemSig(items) !== webDealsFor ? " You changed the items, so check the website deals still fit." : ""}`;
 }
 
 function update(){
@@ -1093,6 +1113,7 @@ function buildPdf(d){
   // totals
   const tl = R - 210;
   const tot = [["Subtotal", money2(d.subtotal), INK]];
+  d.deals.forEach(x => tot.push([String(x.name).slice(0, 34), "-" + money2(+x.off), GREEN]));
   if (d.volAmt) tot.push([`Volume discount (${d.volPct*100}%)`, "-" + money2(d.volAmt), GREEN]);
   if (d.payAmt) tot.push([`${d.payLabel} discount (${d.payPct*100}%)`, "-" + money2(d.payAmt), GREEN]);
   if (d.giftAmt) tot.push([`Thank-you gift (${d.giftPct*100}%)`, "-" + money2(d.giftAmt), GREEN]);
@@ -1297,7 +1318,7 @@ function currentRecord(){
     id: d.orderId === "(no order #)" ? "" : d.orderId,
     date: d.date, name: d.name, email: d.email, phone: d.phone, addr: d.addr, notes: d.notes,
     pay: d.pay, items: items.filter(it => byId[it.pid]).map(it => it.price != null ? { pid: it.pid, qty: it.qty, price: it.price } : { pid: it.pid, qty: it.qty }),
-    disc: { pay: oldPayDisc, vol5: $("dVol5").checked, vol10: $("dVol10").checked, gift: $("dGift").checked },
+    disc: { pay: oldPayDisc, vol5: $("dVol5").checked, vol10: $("dVol10").checked, gift: $("dGift").checked, ...(dealsOn().length ? { deals: webDeals } : {}) },
     method: d.pickup ? "pickup" : undefined, shipping: d.shipping, subtotal: d.subtotal, total: d.total,
     paidDate: d.type === "receipt" ? d.paidDate : "", tracking: d.tracking
   };
@@ -1332,7 +1353,7 @@ function loadOrderIntoInvoice(o, asReceipt){
   setPayMethod(o.pay); $("shipping").value = o.shipping ?? DEFAULT_SHIPPING;
   items = (o.items || []).map(it => ({ ...it }));
   const d = o.disc || {};
-  oldPayDisc = !!d.pay; $("dVol5").checked = !!d.vol5; $("dVol10").checked = !!d.vol10; $("dGift").checked = !!d.gift;
+  oldPayDisc = !!d.pay; $("dVol5").checked = !!d.vol5; $("dVol10").checked = !!d.vol10; $("dGift").checked = !!d.gift; setWebDeals(d.deals);
   const receipt = asReceipt ?? docKind(o) === "receipt";
   document.querySelector(`input[name=docType][value=${receipt ? "receipt" : "invoice"}]`).checked = true;
   $("paidDate").value = o.paidDate || today(); $("tracking").value = o.tracking || "";
@@ -1563,7 +1584,7 @@ function mailKey(o){
   return st === "shipped" ? "shipped" : st === "delivered" ? pick ? "collected" : "delivered" : "cancelled";
 }
 function confirmEmail(o){
-  const c = orderSums(o), moved = pricesMoved(o), off = c.volAmt + c.payAmt + c.giftAmt, pick = isPick(o), id = o.id, st = o.status, short = ["shipped","delivered","cancelled"].includes(st);
+  const c = orderSums(o), moved = pricesMoved(o), off = c.dealAmt + c.volAmt + c.payAmt + c.giftAmt, pick = isPick(o), id = o.id, st = o.status, short = ["shipped","delivered","cancelled"].includes(st);
   const w = filledWords(mailKey(o), savedWords, { name: (o.name || "").trim().split(/\s+/)[0] || "there", order: id, total: orderTotals(o), payment: o.pay || "" });
   const m = { ...w, order: id, how: "", subject: filledWords("all", savedWords, { order: id }).subject,      // the same on every email, or mail apps split the conversation
     items: (o.items || []).map(it => { const p = byId[it.pid]; return { name: p ? p.name : it.pid, spec: p ? p.spec : "", qty: it.qty, amt: moved || short || !p ? "" : money2(unitPrice(it) * it.qty), img: emPics[it.pid] || "" }; }),
@@ -1738,7 +1759,7 @@ function renderOrder(){
     const txt = `<span class="od-q mono">${it.qty} ×</span><span class="od-p"><b>${esc(p ? p.name : it.pid)}</b><small>${esc(p ? p.spec : "")}${short ? ` <em>${have ? `only ${have} in stock` : "none in stock"}</em>` : ""}</small></span>${moved || !p ? "" : `<span class="mono">${money2(unitPrice(it) * it.qty)}</span>`}`;
     return o.status === "paid" || (o.status === "awaiting" && isPick(o) && isCash(o)) ? `<label class="od-item"><input type="checkbox" data-tick="${esc(k)}"${ticked.has(k) ? " checked" : ""}>${txt}</label>` : `<div class="od-item">${txt}</div>`;
   }).join("");
-  const off = c.volAmt + c.payAmt + c.giftAmt;
+  const off = c.dealAmt + c.volAmt + c.payAmt + c.giftAmt;
   const itemsCard = `<section class="od-card"><h3>${plural(vialCount(o), "item")}</h3>${itemRows}
     <div class="od-sum">${moved ? `<p class="hint">Your price list has changed since this order. It was placed at ${orderTotals(o)}.</p>`
       : `${off ? `<div><span>Discounts</span><span class="mono">-${money2(off)}</span></div>` : ""}<div><span>${isPick(o) ? "Local pickup" : "Shipping"}</span><span class="mono">${money2(c.shipping)}</span></div>`}
