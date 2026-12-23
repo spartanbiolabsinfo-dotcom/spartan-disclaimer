@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <base href="/">
-<script src="/products/slugs.js?v=0122331ccf"></script>
+<script src="/products/slugs.js?v=a96c7b2b69"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NAD+ Research Compound: Structure, Roles &amp; Storage</title>
 <meta name="description" content="NAD+ is a coenzyme found in every living cell, central to energy metabolism and a substrate for sirtuins and PARP enzymes. Its chemistry, identifiers,…">
@@ -866,7 +866,7 @@
   @media (prefers-reduced-motion:reduce){ .hero-pics .ph img,.vp > span{transition:none !important} }
 
   /* ===== Product page (owner's second concept, "Ivory Edition", 2026-12-23) =====
-     Name band, then three panels: price and Add to order, the vial, the lot. */
+     Name band, then three panels: price and Add to cart, the vial, the lot. */
   @media (min-width:980px){ #panel-product{max-width:none} }
   html:has(#panel-product.active),body:has(#panel-product.active),body:has(#panel-product.active) .bgart{background:var(--sand)}
   .sp{margin:0 calc(50% - 50vw)}
@@ -1149,7 +1149,7 @@
         <a href="/shipping/" data-tab="shipping">Shipping &amp; Payment</a>
         <a class="wa-link m-only" href="https://wa.me/12089571737" target="_blank" rel="noopener">WhatsApp us</a>
       </div>
-      <a href="#order" data-tab="order" id="orderTab" class="tab-order">Order</a>
+      <a href="#order" data-tab="order" id="orderTab" class="tab-order">Cart</a>
     </nav>
   </header>
 
@@ -1209,7 +1209,7 @@
     <section class="h-sec" data-sec="steps">
       <h2 class="sect" data-h="stepsT">How ordering works</h2>
       <ol class="h-steps">
-        <li><b data-h="step1t">Pick your products</b><span data-h="step1x">Add vials to your order. There is no account to make.</span></li>
+        <li><b data-h="step1t">Pick your products</b><span data-h="step1x">Add vials to your cart. There is no account to make.</span></li>
         <li><b data-h="step2t">Send your order</b><span data-h="step2x">Place it here on the site. You don't pay yet.</span></li>
         <li><b data-h="step3t">We confirm it</b><span data-h="step3x">You get your final total and payment details by email or phone.</span></li>
         <li><b data-h="step4t">It ships with its COA</b><span data-h="step4x">Orders ship within 1–2 business days after payment is confirmed.</span></li>
@@ -1260,7 +1260,7 @@
           <div class="g-mine" id="revMine" hidden></div>
           <label for="revOrder" id="revOrderL">Order number</label>
           <input id="revOrder" spellcheck="false" autocapitalize="characters" autocomplete="off" maxlength="20" placeholder="SB-261123-AB12">
-          <p class="g-hint" id="revHint">It's on your PDF copy and under My orders on the Order tab.</p>
+          <p class="g-hint" id="revHint">It's on your PDF copy and under My orders in the Cart.</p>
           <div class="g-prods" id="revProds" hidden></div>
           <div id="revPick"><label for="revProduct">Product</label><select id="revProduct"></select>
           <label for="revLot">Lot number (optional)</label><input id="revLot" spellcheck="false" autocapitalize="characters" maxlength="24" placeholder="From your vial label"></div>
@@ -1395,7 +1395,7 @@
       <h2 class="sect">FAQ</h2>
       <p class="info-lead">Can't find your answer? <a class="wa-link" href="https://wa.me/12089571737" target="_blank" rel="noopener">Message us on WhatsApp</a>.</p>
       <h3 class="info-sub">Ordering &amp; payment</h3>
-      <details class="qa"><summary>How do I place an order?</summary><div class="a"><p>Add products on the <a href="/#catalog">Shop</a> tab, tap <b>Review Order</b>, fill in your shipping details and tap <b>Place Order</b>. Your order is sent to us right on the site. We contact you by email or phone with a confirmed quote and payment details.</p></div></details>
+      <details class="qa"><summary>How do I place an order?</summary><div class="a"><p>Add products on the <a href="/#catalog">Shop</a> tab, tap <b>Cart</b>, fill in your shipping details and tap <b>Place Order</b>. Your order is sent to us right on the site. We contact you by email or phone with a confirmed quote and payment details.</p></div></details>
       <details class="qa"><summary>Do I need an account?</summary><div class="a"><p>No. There are no accounts and no passwords. Your order goes straight to us from the site, and a PDF copy stays on your device under <b>My orders</b>.</p></div></details>
       <details class="qa"><summary>Which payment methods do you take?</summary><div class="a"><p>Zelle and card, or cash if you pick up in person. Payment details come with your quote, by email or phone.</p></div></details>
       <details class="qa"><summary>Do you offer bulk pricing?</summary><div class="a"><p>Yes. Message us on WhatsApp with the products and amounts you need and we will quote you.</p></div></details>
@@ -1557,7 +1557,7 @@
 
 <!-- Bottom bars -->
 <div class="bar hidden" id="cartBar"><div class="in">
-  <a class="btn primary" href="#order" id="cartBtn">Review Order</a>
+  <a class="btn primary" href="#order" id="cartBtn">View Cart</a>
 </div></div>
 <div class="bar hidden" id="orderBar"><div class="in">
   <button class="btn primary place" id="send">PLACE ORDER</button>
@@ -1813,12 +1813,12 @@ function rateTag(id, big){
 }
 // one product in the shop grid and under "More from the catalog" (static copy: card() in tools/build-pages.mjs)
 function prodCard(p){
-  const tag = p.soon ? ["", "Coming soon"] : p.soldOut ? ["", "Sold out"] : qty[p.id] ? ["in", `${qty[p.id]} in order`] : p.price < p.list ? ["sale", `Save ${money(cents(p.list - p.price))}`] : null;
+  const tag = p.soon ? ["", "Coming soon"] : p.soldOut ? ["", "Sold out"] : qty[p.id] ? ["in", `${qty[p.id]} in cart`] : p.price < p.list ? ["sale", `Save ${money(cents(p.list - p.price))}`] : null;
   return `<article class="pc">
     <a class="pc-ph" href="${pUrl(p.id)}" tabindex="-1" aria-hidden="true">${vialPic(p)}${tag ? `<span class="pc-tag ${tag[0]}">${tag[1]}</span>` : ""}</a>
     <a class="pc-n" href="${pUrl(p.id)}">${esc(p.name)}<span>${esc(p.spec)}</span></a>
     ${rateTag(p.id)}
-    <div class="pc-b"><span class="pc-pr">${priceHtml(p)}</span>${canBuy(p) ? `<button type="button" class="pc-add" data-add="${esc(p.id)}" aria-label="Add ${esc(p.name + " " + p.spec)} to order">Add</button>` : ""}</div>
+    <div class="pc-b"><span class="pc-pr">${priceHtml(p)}</span>${canBuy(p) ? `<button type="button" class="pc-add" data-add="${esc(p.id)}" aria-label="Add ${esc(p.name + " " + p.spec)} to cart">Add</button>` : ""}</div>
   </article>`;
 }
 let shopCat = "";                                    // research area picked in the shop ("" = all)
@@ -1861,7 +1861,7 @@ function applyHome(){
   });
   document.querySelectorAll("#panel-home [data-sec]").forEach(e => e.hidden = off.includes(e.dataset.sec));
 }
-const addBtn = (p, cls = "cta gold") => canBuy(p) ? `<button type="button" class="${cls}" data-add="${esc(p.id)}">Add to order</button>` : `<a class="cta" href="${pUrl(p.id)}">${p.soon ? "Coming soon" : "Sold out"}</a>`;
+const addBtn = (p, cls = "cta gold") => canBuy(p) ? `<button type="button" class="${cls}" data-add="${esc(p.id)}">Add to cart</button>` : `<a class="cta" href="${pUrl(p.id)}">${p.soon ? "Coming soon" : "Sold out"}</a>`;
 function renderHome(){
   applyHome();
   const feat = PRODUCTS.filter(p => p.featured).slice(0, 4);
@@ -1881,7 +1881,7 @@ function renderHome(){
         ${rateTag(p.id)}
         <a class="feat-name" href="${pUrl(p.id)}">${esc(p.name)} <span>${esc(p.spec)}</span></a>
         <p class="feat-desc">${esc(p.desc)}</p>
-        <div class="feat-price">${priceHtml(p)}${qty[p.id] ? `<span class="badge">${qty[p.id]} in order</span>` : ""}</div>
+        <div class="feat-price">${priceHtml(p)}${qty[p.id] ? `<span class="badge">${qty[p.id]} in cart</span>` : ""}</div>
         <div class="feat-acts"><a class="cta" href="${pUrl(p.id)}">Details</a>${addBtn(p)}</div>
       </div>
     </article>`).join(""));
@@ -1908,7 +1908,7 @@ function renderDeals(){
       <div class="deal-pics">${b.items.slice(0, 3).map(i => vialPic(byId[i.pid])).join("")}<span class="off-tag">Save ${money(b.save)}</span></div>
       <div class="deal-b"><h3>${esc(b.name)}</h3><p>${esc(bundleText(b))}</p>${end(b)}
         <div class="deal-pr"><s class="was" aria-label="Separately ${money(b.reg)}">${money(b.reg)}</s>${money(b.price)}</div>
-        <button type="button" class="cta gold" data-bundle="${DEALS.bundles.indexOf(b)}">Add bundle to order</button></div></article>`),
+        <button type="button" class="cta gold" data-bundle="${DEALS.bundles.indexOf(b)}">Add bundle to cart</button></div></article>`),
     ...PRODUCTS.filter(p => DEALS.sales[p.id] && canBuy(p)).map(p => `<article class="deal">
       <a class="deal-pics" href="${pUrl(p.id)}" aria-label="${esc(p.name + " " + p.spec)}">${vialPic(p)}<span class="off-tag">Save ${money(cents(p.list - p.price))}</span></a>
       <div class="deal-b"><h3>${esc(p.name)} <span>${esc(p.spec)}</span></h3>${end(DEALS.sales[p.id])}
@@ -1950,12 +1950,12 @@ $("panel-home").addEventListener("click", e => {
   if (add && canBuy(byId[add.dataset.add])) {
     const id = add.dataset.add; Stats.hit("c-add"); Stats.hit("a-" + id);
     qty[id] = Math.min(99, (qty[id] || 0) + 1); refreshAll();
-    flashAdded(`${add.closest(".deal") ? ".deal" : ".feat"} [data-add="${CSS.escape(id)}"]`, "Add to order");
+    flashAdded(`${add.closest(".deal") ? ".deal" : ".feat"} [data-add="${CSS.escape(id)}"]`, "Add to cart");
   }
   if (bun) {
     const b = DEALS.bundles[+bun.dataset.bundle]; if (!b) return;
     Stats.hit("c-add"); b.items.forEach(i => { Stats.hit("a-" + i.pid); qty[i.pid] = Math.min(99, (qty[i.pid] || 0) + i.q); });
-    refreshAll(); flashAdded(`[data-bundle="${+bun.dataset.bundle}"]`, "Add bundle to order");
+    refreshAll(); flashAdded(`[data-bundle="${+bun.dataset.bundle}"]`, "Add bundle to cart");
   }
   if (area) {                                      // a research area opens the shop showing just that area
     e.preventDefault(); openArea(area.dataset.area);
@@ -1971,8 +1971,8 @@ $("homeCoa").addEventListener("submit", async e => {
   const q = $("homeLot").value.trim();
   if (!q) { location.hash = "#coa"; return; }
   await loadCoas();
-  const hit = (coaList || []).find(c => coaNorm(c.lot) === coaNorm(q));
-  if (hit) { location.hash = "#coa/" + encodeURIComponent(hit.lot); return; }
+  const hit = findCoa(q);
+  if (hit) { location.hash = "#coa/" + encodeURIComponent(q); return; }
   $("coaQ").value = q; location.hash = "#coa";
 });
 
@@ -2034,7 +2034,7 @@ function renderProduct(id){
               <span id="pdQty">${qty[p.id]}</span>
               <button data-step="1" aria-label="Add one">+</button>
             </div>
-            <button class="addbtn" id="pdAdd">${qty[p.id] ? "Update order" : "Add to order"}</button>` : `<button class="addbtn" disabled>${p.soon ? "Coming soon" : "Sold out"}</button>`}</div>
+            <button class="addbtn" id="pdAdd">${qty[p.id] ? "Update cart" : "Add to cart"}</button>` : `<button class="addbtn" disabled>${p.soon ? "Coming soon" : "Sold out"}</button>`}</div>
             <div class="ruo-note">Research use only. Not for human or veterinary use.</div></div>
         </div>
         <div class="sp-lot none" id="pdTopLot"></div>
@@ -2064,14 +2064,14 @@ function renderProduct(id){
     if (local > (qty[p.id] || 0)) { Stats.hit("c-add"); Stats.hit("a-" + p.id); }
     qty[p.id] = local; refreshAll();
     $("pdAdd").textContent = local ? "Added ✓" : "Removed";
-    setTimeout(() => { if ($("pdAdd")) $("pdAdd").textContent = qty[p.id] ? "Update order" : "Add to order"; }, 1200);
+    setTimeout(() => { if ($("pdAdd")) $("pdAdd").textContent = qty[p.id] ? "Update cart" : "Add to cart"; }, 1200);
   };
 }
 
 // ----- Order list -----
 function renderOrderList(){
   const chosen = PRODUCTS.filter(p => qty[p.id]);
-  if (!chosen.length) { $("products").innerHTML = '<div class="note">Nothing added yet. Browse the <a href="#catalog">catalog</a> to get started.</div>'; return; }
+  if (!chosen.length) { $("products").innerHTML = '<div class="note">Your cart is empty. Browse the <a href="#catalog">catalog</a> to get started.</div>'; return; }
   $("products").innerHTML = chosen.map(p => `
     <div class="prod on">
       <div class="ph thumb">${vialPic(p)}</div>
@@ -2131,8 +2131,8 @@ function renderSummary(){
 function refreshAll(){
   currentOrderId = null; if ($("sent")) $("sent").hidden = true; saveCart();
   const c = calc();
-  $("orderTab").textContent = c.count ? `Order (${c.count})` : "Order";
-  $("cartBtn").textContent = `Review Order · ${c.count} item${c.count === 1 ? "" : "s"} · ${money(cents(c.subtotal - c.dealAmt))}`;
+  $("orderTab").textContent = c.count ? `Cart (${c.count})` : "Cart";
+  $("cartBtn").textContent = `View Cart · ${c.count} item${c.count === 1 ? "" : "s"} · ${money(cents(c.subtotal - c.dealAmt))}`;
   renderCatalog(); renderHome(); renderOrderList(); renderSummary(); updateBars();
 }
 
@@ -2181,6 +2181,7 @@ function route(){
   const pv = pathView();
   const h = pv ? "" : location.hash.replace(/^#/, "");
   const prevView = view;
+  coaMissed = "";
   if (!h.startsWith("coa/") && !$("coaViewer").hidden) hideCoa();   // back button closes an open certificate
   if (pv) { view = pv.view; if (view === "product") renderProduct(pv.pid); if (view === "research") renderResearch(pv.slug); }
   else if (h.startsWith("p/")) { view = "product"; renderProduct(decodeURIComponent(h.slice(2))); }
@@ -2619,15 +2620,19 @@ document.addEventListener("click", async e => {
 });
 const coaDate = iso => { if (!iso) return ""; const [y,m,d] = iso.split("-").map(Number); return new Date(y, m-1, d).toLocaleDateString("en-US",{ month:"short", day:"numeric", year:"numeric" }); };
 const coaNorm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+// A lot number can be changed in Admin; the numbers it had before (oldLots) are on vials already labeled, so they still find it
+const oldLotOf = (c, q) => (c.oldLots || []).find(l => coaNorm(l) === coaNorm(q));
+const findCoa = lot => coaNorm(lot) ? (coaList || []).find(c => coaNorm(c.lot) === coaNorm(lot)) || (coaList || []).find(c => oldLotOf(c, lot)) : undefined;
+const coaThumb = c => (window.COA_THUMBS || {})[c._id || c.lot];   // filed by document id, which stays the same when a lot number changes
 function coaMatches(q){
   const toks = q.toLowerCase().split(/\s+/).filter(Boolean);
   const rows = coaList.map(c => {
-    const hay = [c.lot, c.product, c.purity && c.purity + "%", c.content, (c.tests || []).join(" ")].join(" ").toLowerCase();
+    const hay = [c.lot, ...(c.oldLots || []), c.product, c.purity && c.purity + "%", c.content, (c.tests || []).join(" ")].join(" ").toLowerCase();
     const lotN = coaNorm(c.lot);
     let s = toks.length ? 0 : 1;
     for (const t of toks) {
       const tn = coaNorm(t);
-      if (tn && lotN === tn) s += 100;
+      if (tn && (lotN === tn || oldLotOf(c, t))) s += 100;
       else if (tn && lotN.includes(tn)) s += 40;
       else if (hay.includes(t)) s += 5;
       else return { c, s: 0 };
@@ -2639,7 +2644,7 @@ function coaMatches(q){
 }
 function coaCard(c){
   const st = c.result === "fail" ? "fail" : c.result === "pending" ? "pending" : "pass";
-  const th = c.file && (window.COA_THUMBS || {})[c.lot];
+  const th = c.file && coaThumb(c);
   return `<article class="coa ${st}${th ? " has-th" : ""}">
     ${th ? `<a class="coa-th" href="#coa/${encodeURIComponent(c.lot)}" aria-label="View COA for lot ${esc(c.lot)}"><img src="${esc(th)}" alt="Certificate of analysis for lot ${esc(c.lot)}, page 1" loading="lazy" width="360" height="466"></a>` : ""}
     <div class="coa-main">
@@ -2657,13 +2662,14 @@ function coaCard(c){
     </div>
   </article>`;
 }
+let coaMissed = "";                                       // a scanned lot number that isn't in the library
 function renderCoaResults(){
   const q = $("coaQ").value.trim();
   if (coaLoadFailed) { $("coaResults").innerHTML = `<div class="coa-empty"><b>The COA list couldn't load</b>Refresh the page, or message us on WhatsApp for your lot's certificate.</div>`; $("coaCount").textContent = ""; return; }
   if (!coaList) { $("coaResults").innerHTML = `<div class="coa-empty">Loading certificates…</div>`; return; }
   const rows = coaMatches(q);
   $("coaCount").textContent = q ? `${rows.length} match${rows.length === 1 ? "" : "es"}` : `${coaList.length} verified lot${coaList.length === 1 ? "" : "s"}`;
-  $("coaResults").innerHTML = rows.length ? rows.map(coaCard).join("")
+  $("coaResults").innerHTML = rows.length ? (coaMissed && !q ? `<div class="coa-empty" role="status"><b>Lot ${esc(coaMissed)} isn't listed under that number</b>Find your product below and open its certificate, or message us on WhatsApp for help.</div>` : "") + rows.map(coaCard).join("")
     : `<div class="coa-empty"><b>No lot found for "${esc(q)}"</b>Check the lot number printed on your vial label (for example RT30-08-26). Still stuck? Message us on WhatsApp.</div>`;
 }
 let coaQT; $("coaQ").addEventListener("input", () => { clearTimeout(coaQT); coaQT = setTimeout(renderCoaResults, 80); });
@@ -2672,17 +2678,19 @@ let coaQT; $("coaQ").addEventListener("input", () => { clearTimeout(coaQT); coaQ
 let coaTok = 0;
 async function openCoa(lot){
   await loadCoas();
-  const c = coaList.find(x => coaNorm(x.lot) === coaNorm(lot));
+  const c = findCoa(lot), was = c && coaNorm(c.lot) !== coaNorm(lot) && oldLotOf(c, lot);
+  if (!c || !c.file) {                                   // no certificate under that number: show the COA Library so they can find theirs
+    if (!location.hash.startsWith("#coa/")) return;       // they moved on while the list was loading
+    hideCoa(); coaFromScan = false;
+    coaMissed = c ? "" : lot; $("coaQ").value = c ? c.lot : "";
+    try { history.replaceState(null, "", "#coa"); lastRouted = location.href; } catch (e) {}
+    renderCoaResults(); return;
+  }
   $("coaViewer").hidden = false; document.body.classList.add("locked");
   const my = ++coaTok;
-  if (!c || !c.file) {
-    $("cvLot").textContent = lot; $("cvSub").textContent = "";
-    $("cvPages").innerHTML = `<p class="cv-msg">We couldn't find a certificate for lot ${esc(lot)}. Check the lot number on your label, or message us on WhatsApp.</p>`;
-    $("cvDl").hidden = true; $("cvShop").hidden = true; return;
-  }
   Stats.hit("c-coa");
   $("cvLot").textContent = c.lot;
-  $("cvSub").textContent = [c.product, c.date && "Tested " + coaDate(c.date), c.purity && c.purity + "% purity"].filter(Boolean).join(" · ");
+  $("cvSub").textContent = [was && "Previously labeled " + was, c.product, c.date && "Tested " + coaDate(c.date), c.purity && c.purity + "% purity"].filter(Boolean).join(" · ");
   $("cvDl").hidden = true;
   const prod = byId[c.productId];
   $("cvShop").hidden = !prod;
@@ -2749,7 +2757,7 @@ async function fillProductLots(p){
   box.innerHTML = lots.length > 1 || (lots.length && PRODUCT_PAGE[p.id]) ? `<div class="pd-lots-k">Certificates of analysis</div>` + lots.map(lotRow).join("") : "";
 }
 const lotsOf = p => (coaList || []).filter(c => c.productId === p.id).sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
-const lotRow = c => `<a class="pd-lot" href="#coa/${encodeURIComponent(c.lot)}"><span class="pd-lot-l">${(window.COA_THUMBS || {})[c.lot] ? `<img class="pd-lot-th" src="${esc(window.COA_THUMBS[c.lot])}" alt="" loading="lazy" width="360" height="466">` : ""}${esc(c.lot)}</span><span>${c.purity ? esc(c.purity) + "% · " : ""}View COA →</span></a>`;
+const lotRow = c => `<a class="pd-lot" href="#coa/${encodeURIComponent(c.lot)}"><span class="pd-lot-l">${coaThumb(c) ? `<img class="pd-lot-th" src="${esc(coaThumb(c))}" alt="" loading="lazy" width="360" height="466">` : ""}${esc(c.lot)}</span><span>${c.purity ? esc(c.purity) + "% · " : ""}View COA →</span></a>`;
 function lotsHtml(p){
   const lots = lotsOf(p);
   return `<div class="pd-lots-k">Verified lots</div>` + (lots.length ? lots.map(lotRow).join("") : `<div class="pd-lot-none">The COA for this product's current lot will be posted here.</div>`);
@@ -3079,7 +3087,7 @@ var Reviews = (() => {
     if (!on){ linkProds = []; $("revPick").hidden = false; $("revProds").hidden = true; }
     $("revH1").textContent = on ? "Rate your order" : "Which order are you reviewing?";
     $("revOrderL").textContent = on ? "Your review link" : "Order number";
-    $("revHint").textContent = on ? "This link is just for you and works once." : "It's on your PDF copy and under My orders on the Order tab.";
+    $("revHint").textContent = on ? "This link is just for you and works once." : "It's on your PDF copy and under My orders in the Cart.";
     $("revLead1").textContent = on ? "Thanks for ordering with us. It takes about 30 seconds. No email or account needed." : "Only real orders can be reviewed, once each, after they ship. No email or account needed.";
   }
   function open(prefill, prod){
