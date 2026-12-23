@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <base href="/">
-<script src="/products/slugs.js?v=a96c7b2b69"></script>
+<script src="/products/slugs.js?v=8a397a014d"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PT-141 (Bremelanotide): Research Profile &amp; Storage</title>
 <meta name="description" content="PT-141, also known as bremelanotide, is a cyclic heptapeptide that activates melanocortin receptors. Its structure, identifiers, research history and storage.">
@@ -108,6 +108,7 @@
   /* ===== Disclaimer gate ===== */
   .gate{position:fixed;inset:0;background:linear-gradient(rgba(0,0,0,.72),rgba(0,0,0,.72)),url("images/bg-temple.jpg") center / cover no-repeat,#000;display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px}
   .gate.hidden{display:none}
+  .gate .modal:focus{outline:none}
   .modal{background:#0f0f0f;border:2px solid var(--gold);border-radius:8px;padding:32px;max-width:600px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 0 50px rgba(212,175,55,.3)}
   .modal-header{text-align:center;margin-bottom:24px;border-bottom:2px solid var(--gold);padding-bottom:18px}
   .logo{font-size:32px;margin-bottom:8px}
@@ -200,11 +201,14 @@
   .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .pay{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
   .pay label{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:10px 6px;border:1px solid var(--line);border-radius:8px;background:var(--panel);cursor:pointer;text-align:center}
-  .pay input{display:none}
+  .pay label{position:relative}
+  .pay input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0;margin:0}
+  .pay label:has(input:focus-visible){outline:3px solid var(--gold-hi);outline-offset:2px}
   .pay label[hidden]{display:none} #getBox{display:grid;gap:8px;margin-bottom:8px} #getBox[hidden]{display:none} #getBox .note{margin:0}
   .pay:has(#cashOpt:not([hidden])){grid-template-columns:repeat(3,1fr)}
   .pay label:has(input:checked){border-color:var(--gold);background:#1f1a10}
   .pay small{color:var(--good);font-size:11px}
+  .cart-empty{text-align:center;margin:26px 0 18px;font-size:17px}
   .sum{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
   .line{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
   .line.disc{color:var(--good)}
@@ -581,6 +585,20 @@
   .disclaimer-highlight,.modal-content h3,.brand-name{color:var(--gold-hi)}
   .btn-agree:disabled{background:#e4ddcc;color:#9a937f}
   .btn-decline{color:var(--gold-hi)}
+  /* small screens: the agreement box and buttons always stay in view; only the notice text scrolls, if it has to */
+  @media (max-width:600px),(max-height:820px){
+    .gate{padding:10px}
+    .modal{display:flex;flex-direction:column;max-height:100%;overflow:hidden;padding:14px 16px}
+    .modal-header{flex:none;margin-bottom:10px;padding-bottom:8px}
+    .gate-logo{width:56px;margin-bottom:0} .modal .subtext{display:none}
+    .modal-content{flex:0 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;margin-bottom:10px;font-size:13px;line-height:1.45}
+    .modal-content h3{order:-2;font-size:12.5px;margin-bottom:8px;letter-spacing:0}
+    .disclaimer-highlight{order:-1;margin:0 0 8px;padding:6px 10px;font-size:12.5px}
+    .modal-content p{margin-bottom:7px} .modal-content p:last-of-type{margin-bottom:0}
+    .checkbox-group{flex:none;margin-bottom:10px;padding:10px}
+    .button-group{flex:none}
+    .modal .footer-text{display:none}
+  }
 
   /* ===== Ivory header and dark footer (all pages) ===== */
   :root{--blk:#24211d;--gold-lt:#e0bd6c;--gold-ln:#b3924a;--gut:16px;--sand:#f2e6d5;--sand2:#e8d5ba;--disp:"EB Garamond",Georgia,serif;--metal:linear-gradient(180deg,#ddb958,#c79c33 60%,#b3872a)}
@@ -1104,14 +1122,14 @@
 <body class="locked">
 
 <!-- ===== DISCLAIMER GATE ===== -->
-<div class="gate" id="gate">
-  <div class="modal">
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <div class="modal" tabindex="-1">
     <div class="modal-header">
       <img class="gate-logo" src="images/logo.png" alt="Spartan Biolabs">
       <div class="subtext">RESEARCH PRODUCTS</div>
     </div>
     <div class="modal-content">
-      <h3>🧬 Research Use Only — Important Notice</h3>
+      <h3 id="gateTitle">🧬 Research Use Only — Important Notice</h3>
       <p>All products offered by Spartan Biolabs are intended strictly for laboratory research use only. Products are not intended for human or veterinary use, consumption, clinical use, diagnostic purposes, or therapeutic applications.</p>
       <p>By purchasing from Spartan Biolabs, the purchaser accepts responsibility for ensuring that all products are handled, stored, and used in accordance with applicable laws, regulations, and appropriate laboratory practices.</p>
       <p>Spartan Biolabs makes no representations regarding the suitability of its products for any purpose outside of laboratory research. The purchaser assumes responsibility for the handling, storage, use, and compliance associated with purchased products.</p>
@@ -1375,7 +1393,7 @@
 </ul></div>
       <div class="ra-prod" data-pid="pt141"><div class="pd-lots-k">From our catalog</div>
       <a class="ra-prod-top" href="/products/pt-141-10mg/"><div class="ra-prod-ph"><div class="ph"><span class="vp"><span><img src="/images/cut/pt141.webp" width="307" height="785" alt="PT-141 10mg research peptide vial"></span></span></div></div><div class="ra-prod-t"><b>PT-141</b><span>10mg</span><em>$50<small>Coming soon</small></em></div><span class="ra-prod-go">View product →</span></a>
-      <div class="pd-lots"><div class="pd-lots-k">Verified lots</div><div class="pd-lot-none">The COA for this product's current lot will be posted here.</div></div></div>
+      <div class="pd-lots"><div class="pd-lots-k">Verified lots</div><div class="pd-lot-none">The certificate for this product's current lot isn't posted yet.</div></div></div>
       <div class="ra-src"><h3>References</h3><ol><li><a href="https://pubmed.ncbi.nlm.nih.gov/15996790/" target="_blank" rel="noopener nofollow">Hadley ME. Discovery that a melanocortin regulates sexual functions in male and female humans. Peptides, 2005.</a></li><li><a href="https://pubmed.ncbi.nlm.nih.gov/17584130/" target="_blank" rel="noopener nofollow">King SH et al. Current Topics in Medicinal Chemistry, 2007 (review of melanocortin receptors and peptides).</a></li><li><a href="https://pubmed.ncbi.nlm.nih.gov/26519340/" target="_blank" rel="noopener nofollow">Kingsberg SA et al. CNS Drugs, 2015 (review of bremelanotide).</a></li></ol></div>
       <div class="ra-rel"><div class="pd-lots-k">Keep reading</div><div class="ra-cards"><a class="ra-card" href="/research/klow80/"><span class="ra-kind">Compound profile</span><b>KLOW80 Blend (GHK-Cu, BPC-157, TB-500, KPV): Research Profile</b><span>KLOW80 combines four research peptides in one vial: GHK-Cu, BPC-157, TB-500 and KPV. What each component is, what has been published on it, and how to store the blend.</span><em>Read →</em></a><a class="ra-card" href="/research/storing-research-peptides/"><span class="ra-kind">Guide</span><b>How to Store Research Peptides: Lyophilized and Reconstituted</b><span>Standard laboratory practice for storing peptides: lyophilized powder versus solutions, freezer and refrigerator temperatures, light and moisture, freeze-thaw cycles,…</span><em>Read →</em></a></div></div>
       <div class="ruo-note">Research use only · Not for human or veterinary use · Not medical advice</div>
@@ -1481,10 +1499,20 @@
       <div id="myList"></div>
       <p class="my-note">Saved on this device only. We can't see this list.</p>
     </details>
-    <h2 class="step"><span class="n">1</span>Your Products</h2>
-    <p class="note">Adjust quantities here, or add more from the <a href="#catalog">catalog</a>.</p>
+    <div class="sent" id="sent" hidden role="status">
+      <b>Order <span id="sentId"></span> received ✓</b>
+      <p>Thank you! There's nothing else to do right now. We'll contact you at <strong id="sentTo"></strong> with <span id="sentWhat">your final total and payment details</span>.</p>
+      <p id="sentSpam" hidden>Watch for our email. Don't see it in a few minutes? Check your <b>spam or junk folder</b> and mark it "Not spam" so the next one reaches your inbox.</p>
+      <div class="sent-actions">
+        <button type="button" class="linkbtn" id="sentPdf">Save my copy (PDF)</button>
+      </div>
+    </div>
+    <h2 class="step"><span class="n" id="cartN">1</span><span id="cartTitle">Your Products</span></h2>
+    <p class="note" id="cartNote">Adjust quantities here, or add more from the <a href="#catalog">catalog</a>.</p>
     <div id="products"></div>
 
+    <!-- everything needed to place an order; hidden while the cart is empty -->
+    <div id="checkout" hidden>
     <h2 class="step"><span class="n">2</span><span id="payTitle">Payment Method</span></h2>
     <div id="getBox" hidden>
       <div class="pay" role="radiogroup" aria-label="Delivery or pickup">
@@ -1529,15 +1557,8 @@
     <h2 class="step"><span class="n">5</span>Review &amp; Send</h2>
     <div class="sum" id="summary"></div>
     <div class="err" id="err"></div>
-    <div class="sent" id="sent" hidden role="status">
-      <b>Order <span id="sentId"></span> received ✓</b>
-      <p>Thank you! There's nothing else to do right now. We'll contact you at <strong id="sentTo"></strong> with <span id="sentWhat">your final total and payment details</span>.</p>
-      <p id="sentSpam" hidden>Watch for our email. Don't see it in a few minutes? Check your <b>spam or junk folder</b> and mark it "Not spam" so the next one reaches your inbox.</p>
-      <div class="sent-actions">
-        <button type="button" class="linkbtn" id="sentPdf">Save my copy (PDF)</button>
-      </div>
-    </div>
     <p class="note" style="margin-top:6px">Tap <b>Place Order</b> to review your order, then send it to us right here. We'll contact you by email or phone with a confirmed quote and payment details. See <a href="/shipping/">shipping &amp; payment</a>. Questions? <a class="wa-link" href="https://wa.me/12089571737" target="_blank" rel="noopener">Message us on WhatsApp</a>.</p>
+    </div>
   </section>
 
   <footer class="site">
@@ -1789,7 +1810,10 @@ function photo(p, cls = "", eager = false, idx = 0){
 
 // ----- Gate -----
 const GATE_KEY = "spartan_ruo_ok";
-function openSite(){ $("gate").classList.add("hidden"); document.body.classList.remove("locked"); }
+// While the notice is up, the page behind it can't be reached with the keyboard or a screen reader
+const behindGate = on => [...document.body.children].forEach(e => { if (e.id !== "gate") e.inert = on; });
+function openSite(){ $("gate").classList.add("hidden"); document.body.classList.remove("locked"); behindGate(false); }
+behindGate(true); document.querySelector("#gate .modal").focus({ preventScroll: true });
 try { if (sessionStorage.getItem(GATE_KEY) === "1") openSite(); } catch (e) {}
 $("agreeCheckbox").onchange = () => { $("agreeButton").disabled = !$("agreeCheckbox").checked; };
 $("agreeButton").onclick = () => { try { sessionStorage.setItem(GATE_KEY, "1"); } catch (e) {} Stats.hit("c-gate"); openSite(); };
@@ -2065,8 +2089,10 @@ function renderProduct(id){
 
 // ----- Order list -----
 function renderOrderList(){
-  const chosen = PRODUCTS.filter(p => qty[p.id]);
-  if (!chosen.length) { $("products").innerHTML = '<div class="note">Your cart is empty. Browse the <a href="#catalog">catalog</a> to get started.</div>'; return; }
+  const chosen = PRODUCTS.filter(p => qty[p.id]), empty = !chosen.length;
+  $("checkout").hidden = $("cartN").hidden = $("cartNote").hidden = empty;
+  $("cartTitle").textContent = empty ? "Your Cart" : "Your Products";
+  if (empty) { $("products").innerHTML = '<p class="cart-empty">Your cart is empty.</p><a class="cta gold home-shop" href="/products/">Browse the catalog</a>'; return; }
   $("products").innerHTML = chosen.map(p => `
     <div class="prod on">
       <div class="ph thumb">${vialPic(p)}</div>
@@ -2217,7 +2243,7 @@ let wantDeals = false;                               // #deals opened before the
 function toDeals(){ const el = $("homeDeals"); wantDeals = el.hidden && !window.__storeLoaded; if (!el.hidden) window.scrollTo(0, el.getBoundingClientRect().top + scrollY - 70); }
 function updateBars(){
   const has = calc().count > 0;
-  $("orderBar").classList.toggle("hidden", view !== "order");
+  $("orderBar").classList.toggle("hidden", view !== "order" || !has);
   $("cartBar").classList.toggle("hidden", view === "order" || !has);
 }
 window.addEventListener("hashchange", route);
@@ -2614,6 +2640,12 @@ document.addEventListener("click", async e => {
   a.textContent = was;
 });
 const coaDate = iso => { if (!iso) return ""; const [y,m,d] = iso.split("-").map(Number); return new Date(y, m-1, d).toLocaleDateString("en-US",{ month:"short", day:"numeric", year:"numeric" }); };
+// "11.43" typed without a unit in Admin shows as "11.43 mg" (or IU / ml, whatever the product's size is in)
+const coaContent = c => {
+  const t = String(c.content || "").trim(); if (!/^\d[\d.,]*$/.test(t)) return t;
+  const u = /(mg|mcg|iu|ml)\b/i.exec((byId[c.productId] || {}).spec || c.product || "");
+  return t + " " + (!u ? "mg" : /iu/i.test(u[1]) ? "IU" : u[1].toLowerCase());
+};
 const coaNorm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
 // A lot number can be changed in Admin; the numbers it had before (oldLots) are on vials already labeled, so they still find it
 const oldLotOf = (c, q) => (c.oldLots || []).find(l => coaNorm(l) === coaNorm(q));
@@ -2622,7 +2654,7 @@ const coaThumb = c => (window.COA_THUMBS || {})[c._id || c.lot];   // filed by d
 function coaMatches(q){
   const toks = q.toLowerCase().split(/\s+/).filter(Boolean);
   const rows = coaList.map(c => {
-    const hay = [c.lot, ...(c.oldLots || []), c.product, c.purity && c.purity + "%", c.content, (c.tests || []).join(" ")].join(" ").toLowerCase();
+    const hay = [c.lot, ...(c.oldLots || []), c.product, c.purity && c.purity + "%", coaContent(c), (c.tests || []).join(" ")].join(" ").toLowerCase();
     const lotN = coaNorm(c.lot);
     let s = toks.length ? 0 : 1;
     for (const t of toks) {
@@ -2646,9 +2678,9 @@ function coaCard(c){
       <div class="coa-lot">${esc(c.lot)}</div>
       <div class="coa-prod">${esc(c.product || "")}</div>
       <div class="coa-facts">
-        ${c.date ? `<span>Tested <b>${esc(coaDate(c.date))}</b></span>` : ""}
+        ${c.date ? `<span>Issued <b>${esc(coaDate(c.date))}</b></span>` : ""}
         ${c.purity ? `<span>Purity <b>${esc(c.purity)}%</b></span>` : ""}
-        ${c.content ? `<span>Content <b>${esc(c.content)}</b></span>` : ""}
+        ${c.content ? `<span>Content <b>${esc(coaContent(c))}</b></span>` : ""}
       </div>
       <div class="coa-tags"><span class="coa-st ${st}">${st === "pass" ? "Passed" : st === "fail" ? "Did not pass" : "Results pending"}</span>${(c.tests || []).map(t => `<span class="coa-tag">${esc(t)}</span>`).join("")}</div>
     </div>
@@ -2656,6 +2688,12 @@ function coaCard(c){
       ${c.file ? `<a class="coa-btn primary" href="#coa/${encodeURIComponent(c.lot)}">View COA</a>${coaInCloud(c) ? `<a class="coa-btn" href="#" data-coadl="${esc(c.lot)}">Download</a>` : `<a class="coa-btn" href="${COA_DIR + encodeURIComponent(c.file)}" download>Download</a>`}` : `<span class="coa-note">Certificate coming soon</span>`}
     </div>
   </article>`;
+}
+// a product we sell that has no certificate in the library (searched by name)
+function noCoaFor(q){
+  const n = coaNorm(q); if (n.length < 3) return "";
+  const p = PRODUCTS.find(p => coaNorm(p.name + p.spec).includes(n) && !lotsOf(p).length);
+  return p ? p.name : "";
 }
 let coaMissed = "";                                       // a scanned lot number that isn't in the library
 function renderCoaResults(){
@@ -2665,6 +2703,7 @@ function renderCoaResults(){
   const rows = coaMatches(q);
   $("coaCount").textContent = q ? `${rows.length} match${rows.length === 1 ? "" : "es"}` : `${coaList.length} verified lot${coaList.length === 1 ? "" : "s"}`;
   $("coaResults").innerHTML = rows.length ? (coaMissed && !q ? `<div class="coa-empty" role="status"><b>Lot ${esc(coaMissed)} isn't listed under that number</b>Find your product below and open its certificate, or message us on WhatsApp for help.</div>` : "") + rows.map(coaCard).join("")
+    : noCoaFor(q) ? `<div class="coa-empty"><b>No certificate is posted for ${esc(noCoaFor(q))} yet</b><a class="wa-link" href="${WA_URL}" target="_blank" rel="noopener">Message us on WhatsApp</a> with your lot number and we'll help.</div>`
     : `<div class="coa-empty"><b>No lot found for "${esc(q)}"</b>Check the lot number printed on your vial label (for example RT30-08-26). Still stuck? Message us on WhatsApp.</div>`;
 }
 let coaQT; $("coaQ").addEventListener("input", () => { clearTimeout(coaQT); coaQT = setTimeout(renderCoaResults, 80); });
@@ -2685,7 +2724,7 @@ async function openCoa(lot){
   const my = ++coaTok;
   Stats.hit("c-coa");
   $("cvLot").textContent = c.lot;
-  $("cvSub").textContent = [was && "Previously labeled " + was, c.product, c.date && "Tested " + coaDate(c.date), c.purity && c.purity + "% purity"].filter(Boolean).join(" · ");
+  $("cvSub").textContent = [was && "Previously labeled " + was, c.product, c.date && "Issued " + coaDate(c.date), c.purity && c.purity + "% purity"].filter(Boolean).join(" · ");
   $("cvDl").hidden = true;
   const prod = byId[c.productId];
   $("cvShop").hidden = !prod;
@@ -2747,7 +2786,7 @@ async function fillProductLots(p){
   tp.classList.toggle("none", !(top && top.purity));
   tp.innerHTML = `<h2>Lot verification</h2>` + (top
     ? `${top.purity ? `<strong>${esc(top.purity)}%</strong><em>Purity</em>` : ""}<div>Lot ${esc(top.lot)}<br>${link}</div>`
-    : `<div>${/test/i.test(p.tested || "") ? esc(p.tested) : "This lot's certificate will be posted here."}<br><a class="sp-link" href="#coa">Browse the COA Library</a></div>`);
+    : `<div>${/test/i.test(p.tested || "") ? esc(p.tested) : "The certificate for this lot isn't posted yet."}<br><a class="sp-link" href="#coa">Browse the COA Library</a></div>`);
   $("pdTest").innerHTML = top ? `<span>${top.purity ? `Testing: ${esc(top.purity)}% purity` : "Tested"}</span> · <span>Lot ${esc(top.lot)}</span> ${link}` : `<a class="sp-link" href="#coa" style="margin:0">COA Library</a>`;
   box.innerHTML = lots.length > 1 || (lots.length && PRODUCT_PAGE[p.id]) ? `<div class="pd-lots-k">Certificates of analysis</div>` + lots.map(lotRow).join("") : "";
 }
@@ -2755,7 +2794,7 @@ const lotsOf = p => (coaList || []).filter(c => c.productId === p.id).sort((a, b
 const lotRow = c => `<a class="pd-lot" href="#coa/${encodeURIComponent(c.lot)}"><span class="pd-lot-l">${coaThumb(c) ? `<img class="pd-lot-th" src="${esc(coaThumb(c))}" alt="" loading="lazy" width="360" height="466">` : ""}${esc(c.lot)}</span><span>${c.purity ? esc(c.purity) + "% · " : ""}View COA →</span></a>`;
 function lotsHtml(p){
   const lots = lotsOf(p);
-  return `<div class="pd-lots-k">Verified lots</div>` + (lots.length ? lots.map(lotRow).join("") : `<div class="pd-lot-none">The COA for this product's current lot will be posted here.</div>`);
+  return `<div class="pd-lots-k">Verified lots</div>` + (lots.length ? lots.map(lotRow).join("") : `<div class="pd-lot-none">The certificate for this product's current lot isn't posted yet.</div>`);
 }
 
 // ----- Research articles: /research/ and /research/<slug>/ (pages made by tools/build-pages.mjs) -----
