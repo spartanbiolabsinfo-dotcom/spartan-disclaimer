@@ -2732,7 +2732,7 @@ const PRODUCT_PAGE = window.PRODUCT_PAGE || {};
 function productTitle(p){ return p.seoTitle || (PRODUCT_PAGE[p.id] || {}).title || `${p.name} ${p.spec} | Research Peptide with COA | Spartan Biolabs`; }
 function researchLink(p){
   const s = (RESEARCH.byPid || {})[p.id], b = (RESEARCH.brief || {})[p.id];
-  if (s && b) return `<div class="pd-brief"><div class="pd-lots-k">In plain terms</div><p>${esc(b)}</p><a href="/research/${s}/">Read the full research profile →</a></div>`;
+  if (s && b) return `<div class="pd-brief"><div class="pd-lots-k">At a glance</div><p>${esc(b)}</p><a href="/research/${s}/">Read the full research profile →</a></div>`;
   return s ? `<a class="pd-research" href="/research/${s}/"><b>Read the ${esc(p.name)} research article</b><span>→</span></a>` : "";
 }
 async function renderResearch(slug){
