@@ -928,8 +928,9 @@
   .pd-body .pd-faq details p{margin:0 0 16px;color:#4f4a3f}
   .pd-cert{align-self:start}
   .pd-cert-top{display:block;margin:12px 0 0;border-radius:12px;overflow:hidden;background:#dedad0;text-decoration:none;color:var(--text)}
-  .pd-cert-pic{display:block;height:250px;overflow:hidden;padding:22px 30px 0}
-  .pd-cert-pic img{display:block;width:100%;height:auto;max-width:330px;margin:0 auto;box-shadow:0 6px 24px rgba(28,24,16,.22);transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+  /* the top strip of the page, with the lab's name, is cut off here on purpose */
+  .pd-cert-pic{display:block;height:250px;overflow:hidden;padding:0 30px}
+  .pd-cert-pic img{display:block;width:100%;height:auto;max-width:330px;margin:-13% auto 0;box-shadow:0 6px 24px rgba(28,24,16,.22);transition:transform .35s cubic-bezier(.2,.7,.2,1)}
   .pd-cert-top:hover img{transform:translateY(-8px)}
   .pd-cert-t{position:relative;display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;background:var(--text);color:#fff;padding:14px 18px}
   .pd-cert-t b{font:600 16px ui-monospace,Menlo,Consolas,monospace}
