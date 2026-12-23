@@ -7,12 +7,12 @@ export default {
     ["What's in each vial", `
 <p>One vial holds two peptides as a single lyophilized (freeze-dried) powder:</p>
 <ul>
-  <li><b>CJC-1295 without DAC, 5 mg.</b> Also sold as Mod GRF (1-29). A 29-amino-acid analog of growth hormone-releasing hormone (GHRH).</li>
-  <li><b>Ipamorelin, 5 mg.</b> A five-amino-acid peptide that acts on the ghrelin receptor (GHS-R1a).</li>
+  <li><b>CJC-1295 without DAC, 5 mg.</b> Also sold as Mod GRF (1-29). A synthetic 29-amino-acid peptide based on growth hormone-releasing hormone (GHRH).</li>
+  <li><b>Ipamorelin, 5 mg.</b> A synthetic five-amino-acid peptide (CAS 170851-70-4).</li>
 </ul>
-<p>That is 10 mg of peptide in total. Researchers pair the two because they act on two different receptors in the growth hormone axis.</p>`],
+<p>That is 10 mg of peptide in total.</p>`],
     ["No DAC, not the DAC version", `
-<p>"CJC-1295" is used for two different compounds. The DAC version carries an extra group that binds albumin and lasts for days. This vial is the <b>no-DAC</b> form, which is cleared much faster. The <a href="/research/cjc-1295-ipamorelin/">CJC-1295 / Ipamorelin research profile</a> explains the difference and summarizes the published studies.</p>`],
+<p>"CJC-1295" is used for two different compounds. The DAC version has an extra chemical group (a "drug affinity complex") attached, which makes it a different molecule. This vial is the <b>no-DAC</b> form. The <a href="/research/cjc-1295-ipamorelin/">CJC-1295 / Ipamorelin research profile</a> has the identifiers for both.</p>`],
     ["How each lot is checked", `
 <p>Every lot is tested by an independent lab before it ships. The certificate of analysis (COA) for your lot is posted in our <a href="/#coa">COA Library</a>, where you can look it up by the lot number on the vial label, and a copy comes in the box.</p>`],
     ["Storage", `

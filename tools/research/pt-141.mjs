@@ -17,7 +17,7 @@ export default {
     ["Molecular weight", "≈ 1025.2 g/mol"],
     ["Appearance", "White lyophilized powder"],
   ],
-  brief: "PT-141 (bremelanotide) acts on melanocortin receptors in the brain. It has been studied mainly for its effects on sexual desire and arousal, and a version of it was later approved as a prescription drug.",
+  brief: "PT-141 is the early code name for bremelanotide, a small synthetic cyclic peptide of seven amino acids. It is supplied as a white powder, and every lot is independently tested.",
   body: `
 <h3>What it is</h3>
 <p>PT-141 is a synthetic analog of alpha-melanocyte-stimulating hormone (α-MSH), a hormone of the melanocortin family. Seven amino acids are closed into a ring by a lactam bridge between aspartic acid and lysine, which makes the molecule rigid and resistant to breakdown. It is closely related to melanotan II and is thought to be its active metabolite: the two differ only at the C-terminus.</p>

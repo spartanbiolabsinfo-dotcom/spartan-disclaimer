@@ -17,7 +17,7 @@ export default {
     ["Appearance", "Blue to violet lyophilized powder"],
     ["Solubility", "Soluble in water"],
   ],
-  brief: "GHK-Cu is a small, naturally occurring peptide that carries copper. Researchers have studied it mostly for skin and wound repair, collagen production and tissue remodeling, largely in cell and animal studies.",
+  brief: "GHK-Cu is a three-amino-acid peptide (Gly-His-Lys) bound to copper, which makes the powder blue. Every lot is independently tested, with its certificate posted by lot number.",
   body: `
 <h3>What it is</h3>
 <p>GHK is a tripeptide made of three amino acids: glycine, histidine and lysine. It binds copper(II) ions very strongly, and the resulting copper complex is called GHK-Cu. The copper is held by the nitrogen atoms of the glycine amino group, the histidine ring and the peptide backbone, which gives the compound its characteristic blue color in powder and in solution.</p>
